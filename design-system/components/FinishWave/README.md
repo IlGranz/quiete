@@ -4,7 +4,7 @@ The finish wave closes something big: the end of a workout, a finished week, a p
 
 **Motion: the Finish wave.**
 1. A soft iridescent aura (pastel pink, lilac, sky, mint, peach) lights up on the pressed button in `dur-base` and keeps breathing.
-2. A wave rolls out of the button over the whole area, about `dur-gentle` × 1.9: it starts slowly and gathers speed. A blurred pastel spectral edge rides its front; behind it the screen sinks into a dark frosted haze (backdrop blur 18px, darkened).
+2. `dur-instant` later a wave rolls out of the button over the whole area, about `dur-gentle` × 1.9: it sets off at once and gathers speed. A blurred pastel spectral edge rides its front; behind it the screen sinks into a dark frosted haze (backdrop blur 18px, darkened).
 3. When the wave has passed the middle, the summary breathes in line by line (Breath, `stagger` × 2) and the first button gets focus. Fires `q-finish`.
 4. Back/Done fades it all out in 360ms; Escape does the same.
 

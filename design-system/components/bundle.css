@@ -341,13 +341,11 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-morph__icon svg { grid-area: 1 / 1; width: 24px; height: 24px; opacity: 0; transform: scale(0.6); transition: opacity var(--dur-quick) var(--ease-soft), transform var(--dur-base) var(--ease-settle); }
 .q-morph:not([data-state="idle"]) { padding: 0; }
 .q-morph:not([data-state="idle"]) .q-morph__label { opacity: 0; filter: blur(4px); transform: scale(0.9); }
-.q-morph[data-state="loading"] .q-morph__spin,
+.q-morph[data-state="loading"] .q-morph__breathe,
 .q-morph[data-state="done"] .q-morph__ok,
 .q-morph[data-state="error"] .q-morph__err { opacity: 1; transform: none; transition-delay: var(--dur-quick); }
-@keyframes q-spin { to { rotate: 360deg; } }
-@keyframes q-arc { 0%, 100% { stroke-dasharray: 10 60; } 50% { stroke-dasharray: 34 60; } }
-.q-morph__spin circle { stroke-dasharray: 20 60; animation: q-arc 1.4s var(--ease-glide) infinite; }
-.q-morph[data-state="loading"] .q-morph__spin { animation: q-spin 1.1s var(--ease-glide) infinite; }
+/* while loading, a small Breathe cloud takes the place of a spinner */
+.q-morph__breathe { grid-area: 1 / 1; width: 44px; aspect-ratio: 1; color: currentColor; opacity: 0; transform: scale(0.6); transition: opacity var(--dur-quick) var(--ease-soft), transform var(--dur-base) var(--ease-settle); }
 .q-morph__ok path, .q-morph__err path { stroke-dasharray: 24; stroke-dashoffset: 24; }
 .q-morph[data-state="done"] .q-morph__ok path,
 .q-morph[data-state="error"] .q-morph__err path { animation: q-draw var(--dur-slow) var(--ease-settle) var(--dur-quick) forwards; }
@@ -443,7 +441,7 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
   -webkit-mask-image: radial-gradient(circle at var(--ox) var(--oy), transparent calc(var(--r) - var(--band) * 1.7), #000 calc(var(--r) - var(--band) * 0.55), rgba(0, 0, 0, 0.7) calc(var(--r) - var(--band) * 0.15), transparent calc(var(--r) + 2px));
   mask-image: radial-gradient(circle at var(--ox) var(--oy), transparent calc(var(--r) - var(--band) * 1.7), #000 calc(var(--r) - var(--band) * 0.55), rgba(0, 0, 0, 0.7) calc(var(--r) - var(--band) * 0.15), transparent calc(var(--r) + 2px)); }
 .q-finish__aura { position: absolute; z-index: 8; left: var(--ox); top: var(--oy); width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; background: conic-gradient(var(--q-iris)); filter: blur(26px); mix-blend-mode: screen; opacity: 0; scale: 0.2; }
-.q-finish.is-finishing .q-finish__aura { animation: q-aura-in var(--dur-slow) var(--ease-soft) forwards, q-aura-spin 6s linear infinite, q-aura-breathe 2.6s ease-in-out var(--dur-slow) infinite alternate; }
+.q-finish.is-finishing .q-finish__aura { animation: q-aura-in var(--dur-base) var(--ease-soft) forwards, q-aura-spin 6s linear infinite, q-aura-breathe 2.6s ease-in-out var(--dur-base) infinite alternate; }
 .q-finish.is-summary .q-finish__aura { opacity: 0.55; transition: opacity var(--dur-gentle) var(--ease-soft); }
 @keyframes q-aura-in { to { opacity: 0.95; scale: 1; } }
 @keyframes q-aura-spin { to { rotate: 1turn; } }
@@ -464,7 +462,7 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
    while soft ripples move over it. Drawn on a canvas in the element's text color (accent-ink by
    default). For loading screens and sections, not inside buttons. Quiete.breathe() runs it. */
 .q-breathe { position: relative; display: inline-block; width: 160px; aspect-ratio: 1; color: var(--accent-ink); }
-.q-breathe canvas { display: block; width: 100%; height: 100%; }
+.q-breathe canvas, .q-morph__breathe canvas { display: block; width: 100%; height: 100%; }
 .q-breathe--sm { width: 72px; }
 .q-breathe--lg { width: 280px; }
 .q-breathe--ink { color: var(--ink); }

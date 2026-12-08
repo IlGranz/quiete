@@ -72,7 +72,21 @@
     opts = opts || {};
     var status = opts.status || (btn.nextElementSibling && btn.nextElementSibling.classList.contains('q-morph-status') ? btn.nextElementSibling : null);
     if (!btn.dataset.state) btn.dataset.state = 'idle';
+    // The loading look is a small Breathe cloud; an old spinner svg is swapped for it.
+    var icon = btn.querySelector('.q-morph__icon');
+    var cloud = btn.querySelector('.q-morph__breathe');
+    if (icon && !cloud) {
+      cloud = doc.createElement('span');
+      cloud.className = 'q-morph__breathe';
+      var old = icon.querySelector('.q-morph__spin');
+      if (old) icon.replaceChild(cloud, old); else icon.insertBefore(cloud, icon.firstChild);
+    }
+    var breath = cloud ? breathe(cloud, { manual: true, count: 150 }) : null;
     function set(state, msg, isError) {
+      if (breath) {
+        if (state === 'loading') breath.start();
+        else setTimeout(function () { if (btn.dataset.state !== 'loading') breath.stop(); }, ms('--dur-base', 320));
+      }
       if (state !== 'idle' && btn.dataset.state === 'idle') {
         btn.style.width = btn.offsetWidth + 'px';
         void btn.offsetWidth;
@@ -429,13 +443,13 @@
       set(0, 20, 0);
       el.classList.add('is-finishing');
       if (reduced()) { set(far + 400, 40, 0); return showSummary(); }
-      var lead = ms('--dur-base', 320);              // the aura lights up first
+      var lead = ms('--dur-instant', 100);           // the aura lights up a beat before
       var dur = opts.duration || ms('--dur-gentle', 900) * 1.9;
       var end = far + 260, t0 = performance.now() + lead;
       cancelAnimationFrame(raf);
       (function tick(now) {
         var p = Math.max(0, Math.min(1, (now - t0) / dur));
-        var e = p * p * (0.6 + 0.4 * p);               // slow start, then it gathers speed
+        var e = 0.22 * p + 0.78 * p * p;               // sets off at once, then gathers speed
         var r = 16 + (end - 16) * e;
         set(r, 22 + r * 0.14, (now / 14) % 360);
         if (p > 0.62) showSummary();
@@ -460,7 +474,8 @@
   }
 
   /* ---------- Breathe: particle loader ----------
-     Quiete.breathe(el, {count}) draws into a canvas inside el; returns {stop}. Points sit on a
+     Quiete.breathe(el, {count, manual}) draws into a canvas inside el; returns {start, stop,
+     destroy}. With manual: true it waits for start() (the loading button does this). Points sit on a
      Fibonacci sphere; each frame they are pushed along their normal by a slow breath plus two
      travelling ripples, turned, put in perspective and drawn in depth layers (far = faint, small). */
   function breathe(el, opts) {
@@ -471,6 +486,7 @@
     var ctx = canvas.getContext('2d');
     if (!ctx) return { stop: function () {} };
     var LAYERS = 9, W = 1, H = 1, dpr = 1, raf = 0, running = false, onScreen = true, color = '', frames = 0;
+    var wanted = !opts.manual;
     var px = new Float32Array(0), py = new Float32Array(0), size = new Float32Array(0), layer = new Uint8Array(0);
     var base = [];
     var t0 = performance.now();
@@ -488,11 +504,12 @@
       px = new Float32Array(n); py = new Float32Array(n); size = new Float32Array(n); layer = new Uint8Array(n);
     }
     function resize() {
+      // layout size, not the on-screen box: a parent may be scaling it in or out
       var b = el.getBoundingClientRect();
-      W = Math.max(1, b.width); H = Math.max(1, b.height);
+      W = Math.max(1, el.offsetWidth || b.width); H = Math.max(1, el.offsetHeight || b.height);
       dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      var n = opts.count || Math.max(260, Math.min(6000, Math.round(W * H * 0.085)));
+      var n = opts.count || Math.max(90, Math.min(6000, Math.round(W * H * 0.085)));
       if (n * 4 !== base.length) build(n);
       color = getComputedStyle(el).color;
       draw(performance.now());
@@ -503,7 +520,9 @@
       ctx.clearRect(0, 0, W, H);
       if (++frames % 60 === 0) color = getComputedStyle(el).color;
       ctx.fillStyle = color;
-      var R = Math.min(W, H) * 0.33, dot = Math.max(0.55, R / 120);
+      // small clouds (inside a button) get bigger, brighter points so they still read
+      var small = Math.min(W, H) < 80, floor = small ? 0.35 : 0.1;
+      var R = Math.min(W, H) * 0.33, dot = Math.max(small ? 0.9 : 0.55, R / 120);
       var inhale = 0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 4.2);   // one breath every 4.2 s
       var swell = 1 + 0.09 * inhale, ripple = 0.06 + 0.09 * inhale, twist = 0.55 * Math.sin(t * 0.45);
       var ay = t * 0.32, ax = 0.42 + 0.1 * Math.sin(t * 0.27);
@@ -524,7 +543,7 @@
         size[i] = dot * base[k + 3] * f;
       }
       for (var L = 0; L < LAYERS; L++) {
-        ctx.globalAlpha = 0.1 + 0.8 * L / (LAYERS - 1);
+        ctx.globalAlpha = floor + (0.9 - floor) * L / (LAYERS - 1);
         ctx.beginPath();
         for (var j = 0; j < n; j++) {
           if (layer[j] !== L) continue;
@@ -546,7 +565,7 @@
     }
     function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
     function update() {
-      var should = onScreen && !doc.hidden && !reduced();
+      var should = wanted && onScreen && !doc.hidden && !reduced();
       if (should && !running) { running = true; raf = requestAnimationFrame(loop); }
       else if (!should && running) { running = false; cancelAnimationFrame(raf); }
     }
@@ -558,8 +577,10 @@
     doc.addEventListener('visibilitychange', update);
     update();
     return {
-      stop: function () {
-        running = false; cancelAnimationFrame(raf);
+      start: function () { wanted = true; t0 = performance.now(); resize(); update(); },
+      stop: function () { wanted = false; update(); },
+      destroy: function () {
+        wanted = false; update();
         if (ro) ro.disconnect(); if (io) io.disconnect();
         doc.removeEventListener('visibilitychange', update);
       }

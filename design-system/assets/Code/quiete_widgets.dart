@@ -3,7 +3,7 @@
 //
 //   QGround        tells QField which color is behind it (bg by default, surface in cards)
 //   QField         text field whose label rises letter by letter and stops on the border
-//   QMorphButton   loading button: label -> spinner -> check or alert -> label
+//   QMorphButton   loading button: label -> breathing particle cloud -> check or alert -> label
 //   QMeltDelete    delete with confirmation; a close button melts out of the pill and comes away
 //   QSegment       segmented control with the fluid move (slow start, speeds up, blurs out)
 //   QTabBar        bottom navigation bar with the same fluid move
@@ -285,12 +285,8 @@ class _QMorphButtonState extends State<QMorphButton> {
       case _Morph.idle:
         icon = Text(widget.label, key: const ValueKey('l'), style: labelStyle.copyWith(color: fg), maxLines: 1);
       case _Morph.loading:
-        icon = SizedBox(
-          key: const ValueKey('s'),
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(strokeWidth: 2.25, strokeCap: StrokeCap.round, color: fg),
-        );
+        // the Breathe cloud takes the place of a spinner
+        icon = QBreathe(key: const ValueKey('s'), size: 40, color: fg);
       case _Morph.done:
         icon = _DrawnIcon(key: const ValueKey('d'), color: fg, check: true);
       case _Morph.error:
@@ -1214,7 +1210,7 @@ class QBlurStackState extends State<QBlurStack> with TickerProviderStateMixin {
 
 /// Finish wave: the moment a big task ends. Call `key.currentState!.play(from: buttonKey)`: a soft
 /// iridescent aura lights up on the button, then a wave rolls out of it over the whole [child],
-/// slow at first and gathering speed, with a pastel spectral edge on its front and a dark frosted
+/// setting off at once and gathering speed, with a pastel spectral edge on its front and a dark frosted
 /// haze behind it. The [summary] lines then breathe in one by one. `reset()` fades it all out.
 class QFinishWave extends StatefulWidget {
   const QFinishWave({super.key, required this.child, required this.summary, this.borderRadius = QRadius.lg});
@@ -1237,7 +1233,7 @@ const _qIris = [
 ];
 
 class QFinishWaveState extends State<QFinishWave> with TickerProviderStateMixin {
-  static final _lead = QDur.base; // the aura lights up first
+  static final _lead = QDur.instant; // the aura lights up a beat before the wave
   static final _travel = QDur.gentle * 1.9;
   late final AnimationController _wave = AnimationController(vsync: this, duration: _lead + _travel);
   late final AnimationController _aura = AnimationController(vsync: this, duration: const Duration(seconds: 6));
@@ -1326,11 +1322,11 @@ class QFinishWaveState extends State<QFinishWave> with TickerProviderStateMixin 
                     .map((k) => (k - o).distance)
                     .reduce(math.max);
                 final p = _p;
-                final e = p * p * (0.6 + 0.4 * p); // slow start, then it gathers speed
+                final e = 0.22 * p + 0.78 * p * p; // sets off at once, then gathers speed
                 final r = _reduce(context) ? far + 400 : 16 + (far + 260 - 16) * e;
                 final band = 22 + r * 0.14;
                 final auraIn = QCurves.soft.transform(
-                    (_wave.value * _wave.duration!.inMilliseconds / QDur.slow.inMilliseconds).clamp(0.0, 1.0));
+                    (_wave.value * _wave.duration!.inMilliseconds / QDur.base.inMilliseconds).clamp(0.0, 1.0));
                 return Opacity(
                   opacity: 1 - _leave.value,
                   child: Stack(children: [
@@ -1494,7 +1490,7 @@ class _QBreatheState extends State<QBreathe> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
-    final n = (widget.size * widget.size * 0.085).round().clamp(260, 3000);
+    final n = (widget.size * widget.size * 0.085).round().clamp(90, 3000);
     if (_base.length != n * 4) _build(n);
     return RepaintBoundary(
       child: SizedBox.square(
@@ -1519,7 +1515,8 @@ class _BreathePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = clock.value * span, n = base.length ~/ 4;
     final w = size.width, h = size.height;
-    final rad = math.min(w, h) * 0.33, dot = math.max(0.55, rad / 120);
+    final small = math.min(w, h) < 80, floor = small ? 0.35 : 0.1; // small clouds: bigger, brighter points
+    final rad = math.min(w, h) * 0.33, dot = math.max(small ? 0.9 : 0.55, rad / 120);
     final inhale = 0.5 - 0.5 * math.cos(t * math.pi * 2 / 4.2);
     final swell = 1 + 0.09 * inhale, ripple = 0.06 + 0.09 * inhale, twist = 0.55 * math.sin(t * 0.45);
     final ay = t * 0.32, ax = 0.42 + 0.1 * math.sin(t * 0.27);
@@ -1552,7 +1549,7 @@ class _BreathePainter extends CustomPainter {
         ui.PointMode.points,
         Float32List.sublistView(buf[l], 0, count[l] * 2),
         Paint()
-          ..color = color.withValues(alpha: 0.1 + 0.8 * l / (_layers - 1))
+          ..color = color.withValues(alpha: floor + (0.9 - floor) * l / (_layers - 1))
           ..strokeWidth = 2 * dot * (0.75 + 0.35 * l / (_layers - 1))
           ..strokeCap = StrokeCap.round,
       );

@@ -75,7 +75,7 @@ Animations are Quiete's strongest signature: a whole section, **Motion**, descri
 
 - Pressed: squashed (scale 1.02 × 0.94) with `shadow-clay-pressed`, in `dur-instant`. Disabled: opacity 0.4, no shadow, no animation.
 - Keyboard focus: a solid 3px `focus` ring, 2px away from the element, following the element's corner radius.
-- Loading: a skeleton on `surface-sunken` with a slow wave, not a spinner, when the shape of the content is already known. A spinner lives only inside the loading button, for the action that was just tapped.
+- Loading: a skeleton on `surface-sunken` with a slow wave, not a spinner, when the shape of the content is already known. Otherwise the Breathe particle loader; inside the loading button it takes the place of a spinner, for the action that was just tapped.
 
 ## Iconography
 
