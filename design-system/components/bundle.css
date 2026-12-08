@@ -480,6 +480,26 @@ html.q-theming * { transition: none !important; }
 .q-themeswitch__gym, :root[data-theme^="gym"] .q-themeswitch__recipes { opacity: 0; scale: 0.4; rotate: -90deg; }
 :root[data-theme^="gym"] .q-themeswitch__gym { opacity: 1; scale: 1; rotate: 0deg; }
 
+/* ---------- Halo: a card whose task is complete ----------
+   Add is-on to a q-halo card (or call Quiete.halo(el).set(true)): an accent glow breathes in
+   around it (dur-slow, ease-soft), then settles into a faint steady halo (dur-gentle,
+   ease-fluid). Removing is-on fades it out. Cards that start on get q-halo--settled from
+   Quiete.mount, so they show the settled halo without the breath. The glow is an outer
+   shadow only, so it never covers the card. */
+.q-halo { position: relative; }
+.q-halo::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 32px 6px color-mix(in srgb, var(--accent) 55%, transparent);
+  opacity: 0; transition: opacity var(--dur-base) var(--ease-fluid);
+}
+.q-halo.is-on::before { opacity: 0.3; animation: q-halo-breath calc(var(--dur-slow) + var(--dur-gentle)) both; }
+.q-halo.is-on.q-halo--settled::before { animation: none; }
+@keyframes q-halo-breath {
+  0% { opacity: 0; animation-timing-function: var(--ease-soft); }
+  37% { opacity: 1; animation-timing-function: var(--ease-fluid); }
+  100% { opacity: 0.3; }
+}
+
 /* Set for one frame by bundle.js to place things without animating. */
 .q-no-anim, .q-no-anim * { transition: none !important; }
 
@@ -495,6 +515,8 @@ html.q-theming * { transition: none !important; }
   .q-finish.is-finishing .q-finish__aura { animation: q-aura-in var(--dur-quick) linear forwards; }
   .q-finish__ring { display: none; }
   .q-themeswitch svg { transition-duration: 1ms; }
+  .q-halo.is-on::before { animation: none; }
+  .q-halo::before { transition-duration: 1ms; }
   .q-breathe canvas { animation: q-breathe-pulse 4s ease-in-out infinite alternate; }
 }
 @keyframes q-fade { from { opacity: 0; } to { opacity: 1; } }

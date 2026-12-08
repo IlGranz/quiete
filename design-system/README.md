@@ -86,4 +86,4 @@ Animations are Quiete's strongest signature: a whole section, **Motion**, descri
 
 ## Components
 
-The base components (Button, Card, Field, Chip, Switch, TabBar, Toast) and the motion components (LoadingButton, DeleteButton, Segment, BottomSheet, BlurStack, FinishWave, Breathe, ThemeSwitch) each have a live preview and usage guidelines. The CSS classes live in `project/components/bundle.css` and the behaviors in `project/components/bundle.js`, ready to copy; the React Native versions are in `quiete_native.tsx` (the Flutter ones in `quiete_theme.dart` and `quiete_widgets.dart` are frozen), see **Code**.
+The base components (Button, Card, Field, Chip, Switch, TabBar, Toast) and the motion components (LoadingButton, DeleteButton, Segment, BottomSheet, BlurStack, FinishWave, Halo, Breathe, ThemeSwitch) each have a live preview and usage guidelines. The CSS classes live in `project/components/bundle.css` and the behaviors in `project/components/bundle.js`, ready to copy; the React Native versions are in `quiete_native.tsx` (the Flutter ones in `quiete_theme.dart` and `quiete_widgets.dart` are frozen), see **Code**.

@@ -621,6 +621,18 @@
     });
   }
 
+  /* ---------- halo ---------- */
+  // A card already complete when mounted shows the settled halo, without the breath.
+  function halo(el) {
+    if (el.classList.contains('is-on')) el.classList.add('q-halo--settled');
+    return {
+      set: function (on) {
+        el.classList.remove('q-halo--settled');
+        el.classList.toggle('is-on', !!on);
+      }
+    };
+  }
+
   /* ---------- mount ---------- */
   function once(node, key) {
     if (node['_q' + key]) return false;
@@ -634,6 +646,7 @@
     each(root, '.q-tabbar', function (n) { if (once(n, 't')) tabbar(n); });
     each(root, '.q-finish', function (n) { if (once(n, 'w')) finish(n); });
     each(root, '.q-breathe', function (n) { if (once(n, 'b')) breathe(n); });
+    each(root, '.q-halo', function (n) { if (once(n, 'h')) n._qHalo = halo(n); });
     each(root, '.q-themeswitch', function (n) { if (once(n, 'x')) themeSwitch(n); });
     each(root, '[data-q-theme]', function (n) { if (once(n, 'y')) n.addEventListener('click', function () { theme(n.getAttribute('data-q-theme'), n); }); });
   }
@@ -649,6 +662,7 @@
     blurStack: blurStack,
     finish: finish,
     breathe: breathe,
+    halo: function (el) { return el._qHalo || (el._qHalo = halo(el)); },
     theme: theme,
     reducedMotion: reduced
   };

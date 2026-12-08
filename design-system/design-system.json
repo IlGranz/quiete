@@ -32,10 +32,10 @@
     "Code"
   ],
   "lastChange": {
-    "at": "2026-12-08T15:00:00Z",
+    "at": "2026-12-08T22:00:00Z",
     "by": "Claude",
     "via": "Claude Code",
-    "note": "React Native: QFloatingTabBar floats the tab bar over the page, qTabBarSpace gives the bottom room to leave."
+    "note": "New Halo motion and component: an accent glow breathes in behind a card whose task is complete (web q-halo, React Native QHalo)."
   },
   "layout": "files",
   "libraries": [],

@@ -1,0 +1,32 @@
+<!-- @dsCard group="Feedback" height=380 subtitle="Halo: a soft glow breathes in behind a card when its task is complete" -->
+<div id="halo" class="q-app" style="padding:32px;min-height:100%;box-sizing:border-box;display:grid;gap:24px;align-content:start">
+  <article class="q-card q-halo" id="halo-card">
+    <p class="q-card__title">Bench press</p>
+    <p class="q-card__meta">3 sets × 8 · tap each set when it is done</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
+      <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Set 1</button>
+      <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Set 2</button>
+      <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Set 3</button>
+    </div>
+  </article>
+  <article class="q-card q-halo is-on">
+    <p class="q-card__title">Barbell row</p>
+    <p class="q-card__meta">3 sets × 10 · already complete: settled halo, no breath</p>
+  </article>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('halo');
+  window.Quiete && Quiete.mount(root);
+  var card = document.getElementById('halo-card');
+  card.addEventListener('click', function (e) {
+    var chip = e.target.closest('.q-chip');
+    if (!chip) return;
+    var on = !chip.classList.contains('is-on');
+    chip.classList.toggle('is-on', on);
+    chip.setAttribute('aria-pressed', String(on));
+    var all = card.querySelectorAll('.q-chip').length === card.querySelectorAll('.q-chip.is-on').length;
+    Quiete.halo(card).set(all);
+  });
+})();
+</script>
