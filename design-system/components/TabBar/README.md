@@ -16,6 +16,6 @@ The bottom navigation bar is a clay pill on `surface` (`shadow-clay`), with an `
 
 **Credits**: the motion is inspired by the "fluid tab interaction" demo by Enzo Manuel Mangano (reactiive.io); the code here is written from scratch.
 
-**React Native**: `<QTabBar items={[{ label: 'Today', icon: (color, size) => <House color={color} size={size} /> }, …]} index={i} onChange={go} />` in `quiete_native.tsx`. The pill squashes and blurs on the way (the blur needs Android 12+); a long label shrinks to fit its cell; `iconOnly` hides the labels, which stay as accessibility labels.
+**React Native**: `<QTabBar items={[{ label: 'Today', icon: (color, size) => <House color={color} size={size} /> }, …]} index={i} onChange={go} />` in `quiete_native.tsx`. The pill squashes and blurs on the way (the blur needs Android 12+); a long label shrinks to fit its cell; `iconOnly` hides the labels, which stay as accessibility labels. For the bar at the bottom of an app use `<QFloatingTabBar bottomInset={insets.bottom} … />`: only the oval floats over the page, with nothing behind it, so the page scrolls under the bar and shows all around it. Add `qTabBarSpace(insets.bottom)` to the bottom padding of every scrolling screen under it.
 
 **Flutter** (frozen, no longer updated): `QTabBar(items: [...], index: i, onChanged: ...)` in `quiete_widgets.dart` (pill on `QCurves.fluid`, `ImageFiltered` blur pulse, `ClipPath` crossover of the labels).

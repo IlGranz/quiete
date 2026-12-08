@@ -32,10 +32,10 @@
     "Code"
   ],
   "lastChange": {
-    "at": "2026-12-08T12:00:00Z",
+    "at": "2026-12-08T15:00:00Z",
     "by": "Claude",
     "via": "Claude Code",
-    "note": "React Native: the fluid pill blurs on the way, the finish wave haze blurs on Android, the Melt is no longer cut at the edges, the tab bar gets iconOnly."
+    "note": "React Native: QFloatingTabBar floats the tab bar over the page, qTabBarSpace gives the bottom room to leave."
   },
   "layout": "files",
   "libraries": [],
