@@ -276,6 +276,29 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-tabbar__ink > span { transition: scale var(--dur-base) var(--ease-settle); }
 .q-tabbar .is-held, .q-segment .is-held { scale: 0.96; }
 
+/* ---------- Tab bar, glass variant (q-tabbar--glass) — candidate, not yet chosen ----------
+   A dark bar where the selection is a drop of glass. Touched, the drop inflates past the bar,
+   follows the finger, stretches with speed and settles back into its cell; a tap inflates it,
+   glides it over and lets it deflate once it has landed. What is seen through the drop is a
+   magnified copy of the bar (cheap refraction that works in every browser). Quiete.tabbar()
+   picks this behaviour when the bar has the q-tabbar--glass class. */
+.q-tabbar--glass { --q-gbar: var(--ink); --q-gicon: color-mix(in srgb, var(--bg) 46%, var(--ink)); --q-gsel: var(--bg); --q-grim: rgba(0, 0, 0, 0); padding: 0 var(--space-2); min-height: 68px; background: var(--q-gbar); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.16), inset 0 0 0 1px var(--q-grim); touch-action: none; user-select: none; -webkit-user-select: none; }
+[data-theme^="gym"] .q-tabbar--glass { --q-gbar: var(--surface-raised); --q-gicon: var(--ink-faint); --q-gsel: var(--ink); --q-grim: var(--line); }
+.q-tabbar--glass .q-tabbar__tab { color: var(--q-gicon); transition: color var(--dur-base) var(--ease-soft); }
+.q-tabbar--glass .q-tabbar__tab[aria-selected="true"] { color: var(--q-gsel); }
+.q-tabbar--glass .q-tabbar__label { display: none; }
+.q-tabbar--glass .q-tabbar__tab[aria-selected="true"] .q-tabbar__label { display: block; }
+.q-tabbar__lens, .q-tabbar__drop-shadow { position: absolute; top: 50%; left: 0; width: var(--lw, 0px); height: var(--lh, 0px); translate: calc(var(--lx, 0px) - 50%) -50%; scale: var(--sx, 1) var(--sy, 1); border-radius: var(--lr, 999px); pointer-events: none; }
+.q-tabbar__lens { z-index: 2; overflow: hidden; }
+.q-tabbar__drop-shadow { z-index: 1; box-shadow: 0 calc(14px * var(--lift, 0)) calc(30px * var(--lift, 0)) rgba(0, 0, 0, calc(0.3 * var(--lift, 0))); }
+.q-tabbar__view { position: absolute; top: 50%; left: 50%; width: var(--bw, 100%); height: var(--bh, 100%); translate: calc(-1 * var(--lx, 0px)) -50%; transform-origin: var(--lx, 0px) 50%; scale: var(--mag, 1); }
+.q-tabbar__view .q-tabbar { position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--q-grim); }
+.q-tabbar__view .q-tabbar__tab { color: var(--q-gsel); }
+.q-tabbar__view .q-tabbar__label { display: block; }
+.q-tabbar__glass { position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(120% 90% at 25% 0%, rgba(255, 255, 255, calc(0.22 * var(--lift, 0) + 0.06)), transparent 55%), radial-gradient(90% 70% at 80% 110%, rgba(255, 255, 255, calc(0.12 * var(--lift, 0))), transparent 60%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, calc(0.18 + 0.55 * var(--lift, 0))), inset 2px 2px 1px -1px rgba(255, 255, 255, calc(0.8 * var(--lift, 0))), inset -2px 2px 0 -0.5px rgba(80, 165, 255, calc(0.7 * var(--lift, 0))), inset -2px -2px 0 -0.5px rgba(255, 170, 90, calc(0.55 * var(--lift, 0))), inset -10px 0 14px -6px rgba(0, 0, 0, calc(0.55 * var(--lift, 0))), inset 0 0 calc(6px + 10px * var(--lift, 0)) rgba(0, 0, 0, calc(0.12 + 0.2 * var(--lift, 0))), inset 0 14px 20px -14px rgba(255, 255, 255, calc(0.7 * var(--lift, 0))); }
+
 /* ---------- Toast ---------- */
 @keyframes q-toast-in {
   from { opacity: 0; transform: translateY(24px) scale(0.92); filter: blur(4px); }

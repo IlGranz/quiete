@@ -424,6 +424,29 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-tabbar__ink > span { transition: scale var(--dur-base) var(--ease-settle); }
 .q-tabbar .is-held, .q-segment .is-held { scale: 0.96; }
 
+/* ---------- Tab bar, glass variant (q-tabbar--glass) — candidate, not yet chosen ----------
+   A dark bar where the selection is a drop of glass. Touched, the drop inflates past the bar,
+   follows the finger, stretches with speed and settles back into its cell; a tap inflates it,
+   glides it over and lets it deflate once it has landed. What is seen through the drop is a
+   magnified copy of the bar (cheap refraction that works in every browser). Quiete.tabbar()
+   picks this behaviour when the bar has the q-tabbar--glass class. */
+.q-tabbar--glass { --q-gbar: var(--ink); --q-gicon: color-mix(in srgb, var(--bg) 46%, var(--ink)); --q-gsel: var(--bg); --q-grim: rgba(0, 0, 0, 0); padding: 0 var(--space-2); min-height: 68px; background: var(--q-gbar); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.16), inset 0 0 0 1px var(--q-grim); touch-action: none; user-select: none; -webkit-user-select: none; }
+[data-theme^="gym"] .q-tabbar--glass { --q-gbar: var(--surface-raised); --q-gicon: var(--ink-faint); --q-gsel: var(--ink); --q-grim: var(--line); }
+.q-tabbar--glass .q-tabbar__tab { color: var(--q-gicon); transition: color var(--dur-base) var(--ease-soft); }
+.q-tabbar--glass .q-tabbar__tab[aria-selected="true"] { color: var(--q-gsel); }
+.q-tabbar--glass .q-tabbar__label { display: none; }
+.q-tabbar--glass .q-tabbar__tab[aria-selected="true"] .q-tabbar__label { display: block; }
+.q-tabbar__lens, .q-tabbar__drop-shadow { position: absolute; top: 50%; left: 0; width: var(--lw, 0px); height: var(--lh, 0px); translate: calc(var(--lx, 0px) - 50%) -50%; scale: var(--sx, 1) var(--sy, 1); border-radius: var(--lr, 999px); pointer-events: none; }
+.q-tabbar__lens { z-index: 2; overflow: hidden; }
+.q-tabbar__drop-shadow { z-index: 1; box-shadow: 0 calc(14px * var(--lift, 0)) calc(30px * var(--lift, 0)) rgba(0, 0, 0, calc(0.3 * var(--lift, 0))); }
+.q-tabbar__view { position: absolute; top: 50%; left: 50%; width: var(--bw, 100%); height: var(--bh, 100%); translate: calc(-1 * var(--lx, 0px)) -50%; transform-origin: var(--lx, 0px) 50%; scale: var(--mag, 1); }
+.q-tabbar__view .q-tabbar { position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--q-grim); }
+.q-tabbar__view .q-tabbar__tab { color: var(--q-gsel); }
+.q-tabbar__view .q-tabbar__label { display: block; }
+.q-tabbar__glass { position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(120% 90% at 25% 0%, rgba(255, 255, 255, calc(0.22 * var(--lift, 0) + 0.06)), transparent 55%), radial-gradient(90% 70% at 80% 110%, rgba(255, 255, 255, calc(0.12 * var(--lift, 0))), transparent 60%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, calc(0.18 + 0.55 * var(--lift, 0))), inset 2px 2px 1px -1px rgba(255, 255, 255, calc(0.8 * var(--lift, 0))), inset -2px 2px 0 -0.5px rgba(80, 165, 255, calc(0.7 * var(--lift, 0))), inset -2px -2px 0 -0.5px rgba(255, 170, 90, calc(0.55 * var(--lift, 0))), inset -10px 0 14px -6px rgba(0, 0, 0, calc(0.55 * var(--lift, 0))), inset 0 0 calc(6px + 10px * var(--lift, 0)) rgba(0, 0, 0, calc(0.12 + 0.2 * var(--lift, 0))), inset 0 14px 20px -14px rgba(255, 255, 255, calc(0.7 * var(--lift, 0))); }
+
 /* ---------- Toast ---------- */
 @keyframes q-toast-in {
   from { opacity: 0; transform: translateY(24px) scale(0.92); filter: blur(4px); }
@@ -885,7 +908,141 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     return { select: select };
   }
   function segment(el, onChange) { return fluid(el, 'q-segment', onChange); }
-  function tabbar(el, onChange) { return fluid(el, 'q-tabbar', onChange); }
+  function tabbar(el, onChange) {
+    return el.classList.contains('q-tabbar--glass') ? glassBar(el, onChange) : fluid(el, 'q-tabbar', onChange);
+  }
+
+  /* ---------- Glass tab bar (q-tabbar--glass) — candidate next to the fluid one ----------
+     The selection is a drop of glass driven by two springs: x (its centre) and lift (0 resting
+     in the cell, 1 inflated past the bar). Through it you see a magnified copy of the bar.
+     Touch: it inflates where it is and follows only once the finger moves. Release or tap: the
+     tab under the finger is chosen, the drop glides over and deflates once it has landed (and
+     after a short minimum, so a quick tap still shows the whole move). */
+  function glassBar(el, onChange) {
+    var tabs = Array.prototype.slice.call(el.querySelectorAll('.q-tabbar__tab'));
+    if (!tabs.length) return { select: function () {} };
+    // labels: wrap loose text so the bar can show only the selected one
+    tabs.forEach(function (b) {
+      Array.prototype.slice.call(b.childNodes).forEach(function (n) {
+        if (n.nodeType === 3 && n.textContent.trim()) {
+          var s = doc.createElement('span'); s.className = 'q-tabbar__label'; s.textContent = n.textContent.trim();
+          b.replaceChild(s, n);
+        }
+      });
+    });
+    var sel = Math.max(0, tabs.findIndex(function (b) { return b.getAttribute('aria-selected') === 'true'; }));
+    // the copy seen through the drop: built before the drop exists, never focusable or announced
+    var copy = el.cloneNode(true);
+    copy.removeAttribute('id'); copy.removeAttribute('style'); copy.removeAttribute('role'); copy.removeAttribute('aria-label');
+    copy._qt = true;
+    Array.prototype.forEach.call(copy.querySelectorAll('button'), function (b) { b.tabIndex = -1; b.removeAttribute('role'); b.removeAttribute('id'); });
+    var shade = doc.createElement('span'); shade.className = 'q-tabbar__drop-shadow';
+    var lens = doc.createElement('span'); lens.className = 'q-tabbar__lens';
+    var view = doc.createElement('span'); view.className = 'q-tabbar__view';
+    var glass = doc.createElement('span'); glass.className = 'q-tabbar__glass';
+    [shade, lens].forEach(function (n) { n.setAttribute('aria-hidden', 'true'); });
+    view.inert = true;
+    view.appendChild(copy); lens.appendChild(view); lens.appendChild(glass);
+    el.appendChild(shade); el.appendChild(lens);
+    var copyTabs = copy.querySelectorAll('.q-tabbar__tab');
+
+    var x = 0, vx = 0, tx = 0, lift = 0, vl = 0, tl = 0, raf = 0, last = 0, dragging = false;
+    var landing = false, liftedAt = 0, MIN_LIFT = 700;
+    function centre(i) { var t = tabs[i]; return t.offsetLeft + t.offsetWidth / 2; }
+    function nearest(px) { var best = 0, d = 1e9; tabs.forEach(function (t, i) { var dd = Math.abs(centre(i) - px); if (dd < d) { d = dd; best = i; } }); return best; }
+    function clamp(px) { return Math.max(centre(0), Math.min(centre(tabs.length - 1), px)); }
+    function mark(i) {
+      tabs.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
+      Array.prototype.forEach.call(copyTabs, function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+    }
+    function select(i) {
+      if (i === sel) return;
+      sel = i; mark(i);
+      if (onChange) onChange(i);
+      el.dispatchEvent(new CustomEvent('q-change', { bubbles: true, detail: { index: i } }));
+    }
+    function measure() {
+      view.style.setProperty('--bw', el.offsetWidth + 'px');
+      view.style.setProperty('--bh', el.offsetHeight + 'px');
+    }
+    function render() {
+      var cell = tabs[0].offsetWidth, h = el.offsetHeight;
+      var w = cell - 10 + 50 * lift, hh = h - 16 + (h * 0.45 + 16) * lift;
+      var speed = Math.min(1, Math.abs(vx) / 2600);          // px/s -> 0..1
+      var sx = 1 + 0.22 * speed, sy = 1 - 0.14 * speed;       // liquid stretch along the motion
+      [lens, shade].forEach(function (n) {
+        n.style.setProperty('--lx', x + 'px'); n.style.setProperty('--lw', w + 'px'); n.style.setProperty('--lh', hh + 'px');
+        n.style.setProperty('--lr', ((h - 16) / 2 + 8 * lift) + 'px');
+        n.style.setProperty('--sx', sx); n.style.setProperty('--sy', sy); n.style.setProperty('--lift', lift);
+      });
+      view.style.setProperty('--lx', x + 'px');
+      view.style.setProperty('--mag', 1 + 0.14 * lift);
+    }
+    function settle() { x = tx; lift = tl; vx = vl = 0; render(); }
+    function step(now) {
+      var dt = Math.min(0.032, (now - last) / 1000 || 0.016); last = now;
+      var k = dragging ? 900 : 110, c = 2 * Math.sqrt(k) * (dragging ? 1 : 0.76);
+      var kl = 220, cl = 2 * Math.sqrt(kl) * 0.64;
+      // small sub-steps keep the stiff drag spring stable when frames come late
+      for (var left = dt; left > 1e-6; left -= 0.008) {
+        var h = Math.min(0.008, left);
+        vx += (-(x - tx) * k - vx * c) * h; x += vx * h;
+        vl += (-(lift - tl) * kl - vl * cl) * h; lift += vl * h;
+      }
+      if (landing && Math.abs(x - tx) < 8 && Math.abs(vx) < 260 && now - liftedAt > MIN_LIFT) { landing = false; tl = 0; }
+      render();
+      if (landing || dragging || Math.abs(x - tx) > 0.2 || Math.abs(vx) > 2 || Math.abs(lift - tl) > 0.002 || Math.abs(vl) > 0.01) raf = requestAnimationFrame(step);
+      else { settle(); raf = 0; }
+    }
+    function kick() {
+      if (reduced()) { tl = 0; landing = false; settle(); return; }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+    }
+    // go to a tab without a finger (keyboard, code): a small lift on the way
+    function go(i) {
+      select(i); tx = centre(i); tl = 0.6; landing = true; liftedAt = performance.now() - MIN_LIFT + 220; kick();
+    }
+
+    var pid = null, startX = 0, moved = false;
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button > 0) return;
+      pid = e.pointerId; try { el.setPointerCapture(pid); } catch (err) {}
+      startX = e.clientX; moved = false; dragging = true;
+      tl = 1; landing = false; liftedAt = performance.now(); kick();
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== pid) return;
+      if (Math.abs(e.clientX - startX) > 4) moved = true;
+      if (!moved) return;
+      tx = clamp(e.clientX - el.getBoundingClientRect().left);
+      select(nearest(tx));
+    });
+    function up(e) {
+      if (e.pointerId !== pid) return;
+      pid = null; dragging = false;
+      var px = moved ? tx : e.clientX - el.getBoundingClientRect().left;
+      if (e.type === 'pointerup') select(nearest(px));
+      tx = centre(sel); landing = true; kick();
+    }
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    tabs.forEach(function (b, i) {
+      // Enter / Space on a focused tab (a click with no pointer behind it)
+      b.addEventListener('click', function (e) { if (e.detail === 0) go(i); });
+    });
+    el.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      var n = (sel + d + tabs.length) % tabs.length;
+      go(n); tabs[n].focus();
+    });
+
+    mark(sel); measure();
+    x = tx = centre(sel); render();
+    if (window.ResizeObserver) new ResizeObserver(function () { measure(); tx = centre(sel); if (!raf) { x = tx; render(); } }).observe(el);
+    return { select: go };
+  }
 
   /* ---------- Sheet: bottom sheet ---------- */
   function sheet(el) {
@@ -1577,8 +1734,22 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile
     </button>
   </nav>
+  <nav id="bar-glass" class="q-tabbar q-tabbar--glass" role="tablist" aria-label="Sections (glass)" style="max-width:420px;margin:28px auto 0">
+    <button class="q-tabbar__tab" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Today
+    </button>
+    <button class="q-tabbar__tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search
+    </button>
+    <button class="q-tabbar__tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Shopping
+    </button>
+    <button class="q-tabbar__tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile
+    </button>
+  </nav>
 </div>
-<script>window.Quiete && Quiete.mount(document.getElementById('bar'));</script>
+<script>window.Quiete && Quiete.mount(document.querySelector('.q-app'));</script>
 </div></section>
 <section class="pv-sec"><h2 class="pv-h">Theme switch</h2><div class="pv-box"><div id="ts" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;justify-items:center;align-content:center">
   <button class="q-themeswitch" type="button" aria-label="Switch between Recipes and Gym" data-q-themes="recipes gym-yellow">

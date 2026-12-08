@@ -1,4 +1,4 @@
-<!-- @dsCard group="Navigation" height=170 subtitle="Fluid tab bar: slow start, speeds up, blurs out as it lands" -->
+<!-- @dsCard group="Navigation" height=300 subtitle="Two candidates: fluid pill (top) and glass drop (bottom)" -->
 <div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <nav id="bar" class="q-tabbar" role="tablist" aria-label="Sections" style="max-width:420px;margin:0 auto">
     <button class="q-tabbar__tab" role="tab" aria-selected="true">
@@ -14,5 +14,19 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile
     </button>
   </nav>
+  <nav id="bar-glass" class="q-tabbar q-tabbar--glass" role="tablist" aria-label="Sections (glass)" style="max-width:420px;margin:28px auto 0">
+    <button class="q-tabbar__tab" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Today
+    </button>
+    <button class="q-tabbar__tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search
+    </button>
+    <button class="q-tabbar__tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Shopping
+    </button>
+    <button class="q-tabbar__tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile
+    </button>
+  </nav>
 </div>
-<script>window.Quiete && Quiete.mount(document.getElementById('bar'));</script>
+<script>window.Quiete && Quiete.mount(document.querySelector('.q-app'));</script>
