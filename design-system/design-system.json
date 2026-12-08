@@ -31,10 +31,10 @@
     "Code"
   ],
   "lastChange": {
-    "at": "2026-12-08T03:40:00Z",
+    "at": "2026-12-08T04:10:00Z",
     "by": "Claude",
     "via": "Claude Code",
-    "note": "TabBar: new glass variant (q-tabbar--glass, QTabBar(glass: true)) as a candidate next to the fluid one."
+    "note": "TabBar: the fluid variant is kept; the glass candidate is removed."
   },
   "layout": "files",
   "libraries": [],

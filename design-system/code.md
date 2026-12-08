@@ -5,10 +5,10 @@ The ready-to-copy files for the apps are in the **Code** asset group. They are g
 | File | For | Contents |
 | --- | --- | --- |
 | `project/assets/Code/quiete.css` | Web | CSS variables for every theme (`data-theme`), spacing, radii, shadows, durations, curves, type classes `q-display`, `q-body`… |
-| `project/components/bundle.css` | Web | The components (`q-btn`, `q-card`, `q-field`, `q-chip`, `q-switch`, `q-tabbar` (and `q-tabbar--glass`), `q-toast`, `q-morph`, `q-melt`, `q-segment`, `q-sheet`, `q-blurstack`, `q-finish`, `q-breathe`, `q-themeswitch`) and the animations (`q-breath`, `q-press`, `q-exit`, `q-milestone`) |
-| `project/components/bundle.js` | Web | `window.Quiete`: the behaviors of the field, loading button, delete button, segment, tab bar (fluid and glass), bottom sheet, blur stack, finish wave, breathe loader and theme switch. No dependencies; written by hand |
+| `project/components/bundle.css` | Web | The components (`q-btn`, `q-card`, `q-field`, `q-chip`, `q-switch`, `q-tabbar`, `q-toast`, `q-morph`, `q-melt`, `q-segment`, `q-sheet`, `q-blurstack`, `q-finish`, `q-breathe`, `q-themeswitch`) and the animations (`q-breath`, `q-press`, `q-exit`, `q-milestone`) |
+| `project/components/bundle.js` | Web | `window.Quiete`: the behaviors of the field, loading button, delete button, segment, tab bar, bottom sheet, blur stack, finish wave, breathe loader and theme switch. No dependencies; written by hand |
 | `project/assets/Code/quiete_theme.dart` | Flutter | `QTheme.build(...)`, colors `QColors`, `QSpace`, `QRadius`, `QDur`, `QCurves`, `QText`, the `QShadows` and the widgets `QClay` (clay surface), `QPressable` (Press) and `QBreath` (Breath) |
-| `project/assets/Code/quiete_widgets.dart` | Flutter | Written by hand, next to the theme: `QField`, `QGround`, `QMorphButton`, `QMeltDelete`, `QSegment`, `QTabBar` (and `glass: true`), `showQSheet`, `QBlurStack`, `QFinishWave`, `QBreathe`, `QThemeReveal` |
+| `project/assets/Code/quiete_widgets.dart` | Flutter | Written by hand, next to the theme: `QField`, `QGround`, `QMorphButton`, `QMeltDelete`, `QSegment`, `QTabBar`, `showQSheet`, `QBlurStack`, `QFinishWave`, `QBreathe`, `QThemeReveal` |
 | `project/assets/Code/quiete.tokens.js` | React Native / JS | The same as a JavaScript object, with curves ready for `Easing.bezier` and the clay shadows as strings for `boxShadow` (React Native 0.76+) |
 
 ## Web
