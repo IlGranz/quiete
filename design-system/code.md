@@ -5,8 +5,10 @@ The ready-to-copy files for the apps are in the **Code** asset group. They are g
 | File | For | Contents |
 | --- | --- | --- |
 | `project/assets/Code/quiete.css` | Web | CSS variables for every theme (`data-theme`), spacing, radii, shadows, durations, curves, type classes `q-display`, `q-body`… |
-| `project/components/bundle.css` | Web | The components (`q-btn`, `q-card`, `q-field`, `q-chip`, `q-switch`, `q-tabbar`, `q-toast`) and the animations (`q-breath`, `q-press`, `q-exit`, `q-milestone`) |
+| `project/components/bundle.css` | Web | The components (`q-btn`, `q-card`, `q-field`, `q-chip`, `q-switch`, `q-tabbar`, `q-toast`, `q-morph`, `q-melt`, `q-segment`, `q-sheet`, `q-blurstack`, `q-glass`) and the animations (`q-breath`, `q-press`, `q-exit`, `q-milestone`) |
+| `project/components/bundle.js` | Web | `window.Quiete`: the behaviors of the field, loading button, delete button, segment, bottom sheet, blur stack and glass wave. No dependencies; written by hand |
 | `project/assets/Code/quiete_theme.dart` | Flutter | `QTheme.build(...)`, colors `QColors`, `QSpace`, `QRadius`, `QDur`, `QCurves`, `QText`, the `QShadows` and the widgets `QClay` (clay surface), `QPressable` (Press) and `QBreath` (Breath) |
+| `project/assets/Code/quiete_widgets.dart` | Flutter | Written by hand, next to the theme: `QField`, `QGround`, `QMorphButton`, `QMeltDelete`, `QSegment`, `showQSheet`, `QBlurStack`, `QGlassWave` |
 | `project/assets/Code/quiete.tokens.js` | React Native / JS | The same as a JavaScript object, with curves ready for `Easing.bezier` and the clay shadows as strings for `boxShadow` (React Native 0.76+) |
 
 ## Web
@@ -16,22 +18,28 @@ The ready-to-copy files for the apps are in the **Code** asset group. They are g
   <head>
     <link rel="stylesheet" href="quiete.css">
     <link rel="stylesheet" href="bundle.css">
+    <script src="bundle.js" defer></script>
   </head>
   <body class="q-app">
     <main class="q-breath-list">
       <article class="q-card">…</article>
     </main>
+    <label class="q-field">
+      <input class="q-field__input" placeholder="e.g. 100">
+      <span class="q-field__label">Weight (kg)</span>
+    </label>
     <button class="q-btn q-btn--primary q-btn--block">Start workout</button>
   </body>
 </html>
 ```
 
 - Pick the theme **once**, with `data-theme` on `<html>`.
+- `bundle.js` wires what is already in the page when it loads; after you add markup, call `Quiete.mount(container)`.
 - In your own CSS always use the variables: `color: var(--ink-muted)`, `padding: var(--space-4)`, `transition: transform var(--dur-base) var(--ease-soft)`.
 
 ## Flutter
 
-Add `google_fonts` to `pubspec.yaml`, copy `quiete_theme.dart` into `lib/` and:
+Add `google_fonts` to `pubspec.yaml`, copy `quiete_theme.dart` and `quiete_widgets.dart` into `lib/` and:
 
 ```dart
 MaterialApp(
@@ -50,6 +58,12 @@ QBreath(
     child: QClay(color: c.tintWarm, child: Text('Mushroom risotto')),
   ),
 );
+
+QGround(
+  color: c.surface, // inside a card: the field label cuts the border with this color
+  child: QField(label: 'Weight (kg)', keyboardType: TextInputType.number),
+);
+QMorphButton(label: 'Save workout', doneText: 'Saved', onPressed: save);
 ```
 
 ## React Native

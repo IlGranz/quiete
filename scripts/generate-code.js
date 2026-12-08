@@ -286,12 +286,11 @@ ${themes.map(th => `        QAppTheme.${enumName(th)} => QShadows.${enumName(th)
           textStyle: WidgetStatePropertyAll(QText.callout.copyWith(fontWeight: FontWeight.w600)),
         ),
       ),
-      // Text fields as in the "Pasti e spesa" app: put the label ABOVE the field
-      // (a Text in QText.callout, weight 500, 4px gap) rather than using labelText.
+      // Text fields as in the "Pasti e spesa" app: transparent, 1.5px border that takes the
+      // focus color. Use QField (quiete_widgets.dart) for the label that rises letter by letter.
       inputDecorationTheme: InputDecorationTheme(
-        filled: true,
+        filled: false,
         isDense: true,
-        fillColor: c.surface,
         hintStyle: QText.body.copyWith(color: c.inkMuted),
         helperStyle: QText.caption.copyWith(color: c.inkMuted, fontWeight: FontWeight.w400),
         errorStyle: QText.caption.copyWith(color: c.danger, fontWeight: FontWeight.w400),
@@ -300,10 +299,9 @@ ${themes.map(th => `        QAppTheme.${enumName(th)} => QShadows.${enumName(th)
           borderRadius: BorderRadius.circular(QRadius.md),
           borderSide: BorderSide(color: c.lineField, width: 1.5),
         ),
-        // Flutter cannot offset an outline: the 3px focus ring becomes a 2px focus border.
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(QRadius.md),
-          borderSide: BorderSide(color: c.focus, width: 2),
+          borderSide: BorderSide(color: c.focus, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(QRadius.md),
@@ -311,7 +309,7 @@ ${themes.map(th => `        QAppTheme.${enumName(th)} => QShadows.${enumName(th)
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(QRadius.md),
-          borderSide: BorderSide(color: c.danger, width: 2),
+          borderSide: BorderSide(color: c.danger, width: 1.5),
         ),
       ),
       switchTheme: SwitchThemeData(

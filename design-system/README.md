@@ -64,7 +64,7 @@ One typeface for everything: **Manrope** (Google Fonts), weights 400 to 800. It 
 
 ## Motion
 
-Animations are Quiete's strongest signature: a whole section, **Motion**, describes the six brand moves with exact values. In short:
+Animations are Quiete's strongest signature: a whole section, **Motion**, describes the brand moves with exact values. In short:
 
 - Durations `dur-instant` → `dur-gentle`, curves `ease-soft` (default), `ease-glide`, `ease-settle`, `ease-exit`.
 - Elements enter with the **Breath** (they rise 12px, come into focus and fade in), staggered by `stagger`.
@@ -75,7 +75,7 @@ Animations are Quiete's strongest signature: a whole section, **Motion**, descri
 
 - Pressed: squashed (scale 1.02 × 0.94) with `shadow-clay-pressed`, in `dur-instant`. Disabled: opacity 0.4, no shadow, no animation.
 - Keyboard focus: a solid 3px `focus` ring, 2px away from the element, following the element's corner radius.
-- Loading: a skeleton on `surface-sunken` with a slow wave, not a spinner, when the shape of the content is already known.
+- Loading: a skeleton on `surface-sunken` with a slow wave, not a spinner, when the shape of the content is already known. A spinner lives only inside the loading button, for the action that was just tapped.
 
 ## Iconography
 
@@ -86,4 +86,4 @@ Animations are Quiete's strongest signature: a whole section, **Motion**, descri
 
 ## Components
 
-The base components (Button, Card, Field, Chip, Switch, TabBar, Toast) each have a live preview and usage guidelines. The CSS classes live in `project/components/bundle.css`, ready to copy; the same rules apply to the Flutter widgets, see **Code**.
+The base components (Button, Card, Field, Chip, Switch, TabBar, Toast) and the motion components (LoadingButton, DeleteButton, Segment, BottomSheet, BlurStack, GlassWave) each have a live preview and usage guidelines. The CSS classes live in `project/components/bundle.css` and the behaviors in `project/components/bundle.js`, ready to copy; the Flutter versions are in `quiete_theme.dart` and `quiete_widgets.dart`, see **Code**.

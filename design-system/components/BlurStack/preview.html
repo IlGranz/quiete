@@ -1,0 +1,27 @@
+<!-- @dsCard group="Motion" height=360 subtitle="Blur stack: each card is blurred by its own movement" -->
+<div id="bs" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
+  <div class="q-blurstack" style="width:min(100%,360px)">
+    <button class="q-btn q-btn--primary q-blurstack__add" type="button" aria-label="Log a set">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>
+    </button>
+  </div>
+</div>
+<script>
+  (function () {
+    if (!window.Quiete) return;
+    var sets = [['Squat', '5 × 5 · 100 kg'], ['Bench press', '4 × 8 · 72.5 kg'], ['Deadlift', '3 × 5 · 140 kg'], ['Pull-ups', '4 × 10'], ['Overhead press', '4 × 6 · 47.5 kg'], ['Rows', '4 × 10 · 60 kg']];
+    var tints = ['', 'var(--tint-warm)', 'var(--tint-cool)', 'var(--accent-soft)'];
+    var n = 0;
+    Quiete.blurStack(document.querySelector('#bs .q-blurstack'), {
+      make: function () {
+        var s = sets[n % sets.length], d = document.createElement('div');
+        d.style.background = tints[n % tints.length] || '';
+        d.innerHTML = '<div style="flex:1"><p class="q-card__title" style="margin:0"></p><p class="q-card__meta q-num"></p></div>';
+        d.querySelector('.q-card__title').textContent = s[0];
+        d.querySelector('.q-card__meta').textContent = s[1];
+        n++;
+        return d;
+      }
+    });
+  })();
+</script>

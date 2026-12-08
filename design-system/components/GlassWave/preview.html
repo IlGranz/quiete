@@ -1,0 +1,30 @@
+<!-- @dsCard group="Motion" height=420 subtitle="Glass wave: the screen is swept into a haze under the summary" -->
+<div id="gw" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
+  <div class="q-glass q-card" style="width:min(100%,360px);padding:16px;display:grid;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <p class="q-card__title">This week</p>
+      <button class="q-btn q-btn--primary q-btn--sm" type="button" data-q-sweep>Finish week</button>
+    </div>
+    <div id="gw-board" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px" aria-label="Workouts this week, by day and session"></div>
+    <div class="q-glass__card q-card" style="width:76%;text-align:center;box-shadow:var(--shadow-clay),var(--shadow-float)">
+      <p class="q-card__meta" style="margin:0">Week complete</p>
+      <p class="q-num" style="margin:4px 0;font:800 34px/40px var(--font-sans);letter-spacing:-0.02em">5 of 5</p>
+      <p class="q-card__meta" style="margin:0 0 12px">workouts · 12,450 kg lifted</p>
+      <button class="q-btn q-btn--soft q-btn--sm" type="button" data-q-reset>Back</button>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var board = document.getElementById('gw-board');
+    var fills = ['var(--tint-warm)', 'var(--tint-cool)'];
+    for (var r = 0; r < 5; r++) for (var c = 0; c < 7; c++) {
+      var t = document.createElement('i');
+      t.className = 'q-glass__tile';
+      var on = (r * 7 + c) % 3 !== 1;
+      t.style.cssText = 'display:block;aspect-ratio:1;border-radius:10px;background:' + (on ? fills[(r + c) % 2] : 'var(--surface-sunken)') + (on && (r + c) % 5 === 0 ? ';background:var(--accent-soft)' : '');
+      board.appendChild(t);
+    }
+    window.Quiete && Quiete.mount(document.getElementById('gw'));
+  })();
+</script>

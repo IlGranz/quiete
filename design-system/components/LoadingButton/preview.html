@@ -1,0 +1,35 @@
+<!-- @dsCard group="Actions" height=220 subtitle="The Morph: label, spinner, check or alert, and back" -->
+<div class="q-app" style="padding:24px;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start;min-height:100%;box-sizing:border-box">
+  <div style="display:grid;justify-items:center">
+    <button id="m-ok" class="q-btn q-btn--primary q-morph" type="button">
+      <span class="q-morph__label">Save workout</span>
+      <span class="q-morph__icon" aria-hidden="true">
+        <svg class="q-morph__spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="12" cy="12" r="9"/></svg>
+        <svg class="q-morph__ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <svg class="q-morph__err" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M12 6v8M12 18v.01"/></svg>
+      </span>
+    </button>
+    <p class="q-morph-status" aria-live="polite"></p>
+  </div>
+  <div style="display:grid;justify-items:center">
+    <button id="m-err" class="q-btn q-btn--soft q-morph" type="button">
+      <span class="q-morph__label">Sync recipes</span>
+      <span class="q-morph__icon" aria-hidden="true">
+        <svg class="q-morph__spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="12" cy="12" r="9"/></svg>
+        <svg class="q-morph__ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <svg class="q-morph__err" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M12 6v8M12 18v.01"/></svg>
+      </span>
+    </button>
+    <p class="q-morph-status" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+  (function () {
+    if (!window.Quiete) return;
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    var ok = Quiete.morph(document.getElementById('m-ok'), { done: 'Saved · 12,450 kg today' });
+    var err = Quiete.morph(document.getElementById('m-err'), { error: 'No connection, try again' });
+    document.getElementById('m-ok').addEventListener('click', function () { ok.run(function () { return wait(1400); }); });
+    document.getElementById('m-err').addEventListener('click', function () { err.run(function () { return wait(1200).then(function () { throw new Error(); }); }); });
+  })();
+</script>

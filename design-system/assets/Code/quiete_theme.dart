@@ -241,6 +241,7 @@ abstract final class QRadius {
 abstract final class QDur {
   static const instant = Duration(milliseconds: 100);
   static const quick = Duration(milliseconds: 180);
+  static const letter = Duration(milliseconds: 260);
   static const base = Duration(milliseconds: 320);
   static const slow = Duration(milliseconds: 520);
   static const gentle = Duration(milliseconds: 900);
@@ -252,6 +253,7 @@ abstract final class QCurves {
   static const glide = Cubic(0.65, 0, 0.35, 1);
   static const settle = Cubic(0.34, 1.4, 0.64, 1);
   static const exit = Cubic(0.55, 0, 0.75, 0.2);
+  static const sheet = Cubic(0.32, 0.72, 0, 1);
 }
 
 /// Clay shadows. Flutter has no inset BoxShadow: the outer shadows come from the tokens,
@@ -420,12 +422,11 @@ abstract final class QTheme {
           textStyle: WidgetStatePropertyAll(QText.callout.copyWith(fontWeight: FontWeight.w600)),
         ),
       ),
-      // Text fields as in the "Pasti e spesa" app: put the label ABOVE the field
-      // (a Text in QText.callout, weight 500, 4px gap) rather than using labelText.
+      // Text fields as in the "Pasti e spesa" app: transparent, 1.5px border that takes the
+      // focus color. Use QField (quiete_widgets.dart) for the label that rises letter by letter.
       inputDecorationTheme: InputDecorationTheme(
-        filled: true,
+        filled: false,
         isDense: true,
-        fillColor: c.surface,
         hintStyle: QText.body.copyWith(color: c.inkMuted),
         helperStyle: QText.caption.copyWith(color: c.inkMuted, fontWeight: FontWeight.w400),
         errorStyle: QText.caption.copyWith(color: c.danger, fontWeight: FontWeight.w400),
@@ -434,10 +435,9 @@ abstract final class QTheme {
           borderRadius: BorderRadius.circular(QRadius.md),
           borderSide: BorderSide(color: c.lineField, width: 1.5),
         ),
-        // Flutter cannot offset an outline: the 3px focus ring becomes a 2px focus border.
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(QRadius.md),
-          borderSide: BorderSide(color: c.focus, width: 2),
+          borderSide: BorderSide(color: c.focus, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(QRadius.md),
@@ -445,7 +445,7 @@ abstract final class QTheme {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(QRadius.md),
-          borderSide: BorderSide(color: c.danger, width: 2),
+          borderSide: BorderSide(color: c.danger, width: 1.5),
         ),
       ),
       switchTheme: SwitchThemeData(

@@ -1,18 +1,29 @@
-<!-- @dsCard group="Input" height=330 subtitle="As in the Pasti e spesa app: label above, soft border" -->
-<div class="q-app" style="padding:24px;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));min-height:100%;box-sizing:border-box;align-content:start">
+<!-- @dsCard group="Input" height=420 subtitle="As in the Pasti e spesa app: the label rises letter by letter and stops on the border" -->
+<div id="fields" class="q-app" style="padding:24px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));min-height:100%;box-sizing:border-box;align-content:start">
   <label class="q-field">
+    <input class="q-field__input" type="text" placeholder="e.g. Pasta and chickpeas" />
     <span class="q-field__label">Recipe name</span>
-    <input class="q-field__input" placeholder="e.g. Pasta and chickpeas" />
     <span class="q-field__help">Shown in the list and in the shopping list.</span>
   </label>
   <label class="q-field is-error">
+    <input class="q-field__input q-num" type="text" value="0" inputmode="decimal" placeholder=" " />
     <span class="q-field__label">Weight (kg)</span>
-    <input class="q-field__input q-num" value="0" inputmode="decimal" />
     <span class="q-field__help">Enter a weight greater than zero.</span>
   </label>
+  <div class="q-card" style="grid-column:1/-1;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+    <p class="q-card__title" style="grid-column:1/-1">Message for WhatsApp</p>
+    <label class="q-field">
+      <input class="q-field__input" type="tel" placeholder="e.g. 333 123 4567" autocomplete="off" />
+      <span class="q-field__label">Shopper's number</span>
+    </label>
+    <label class="q-field">
+      <input class="q-field__input" type="text" placeholder="Hi mum! Here's the list:" />
+      <span class="q-field__label">Opening greeting</span>
+    </label>
+  </div>
   <label class="q-field" style="grid-column:1/-1">
-    <span class="q-field__label">Ingredients, one per line</span>
     <textarea class="q-field__input" placeholder="200 g chicken breast&#10;1 courgette&#10;olive oil"></textarea>
+    <span class="q-field__label">Ingredients, one per line</span>
   </label>
 </div>
-<script>/* Focus a field with the keyboard to see the focus ring. */</script>
+<script>window.Quiete && Quiete.mount(document.getElementById('fields'));</script>

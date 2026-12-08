@@ -1,0 +1,14 @@
+<!-- @dsCard group="Navigation" height=200 subtitle="Fluid segment: the label colors swap exactly where the pill passes" -->
+<div id="seg" class="q-app" style="padding:24px;display:grid;gap:20px;justify-items:center;align-content:center;min-height:100%;box-sizing:border-box">
+  <div class="q-segment" role="tablist" aria-label="Period" style="width:min(100%,380px)">
+    <button class="q-segment__item" role="tab" aria-selected="true">Week</button>
+    <button class="q-segment__item" role="tab">Month</button>
+    <button class="q-segment__item" role="tab">Year</button>
+  </div>
+  <div class="q-segment q-segment--soft" role="tablist" aria-label="Meal" style="width:min(100%,380px)">
+    <button class="q-segment__item" role="tab">Breakfast</button>
+    <button class="q-segment__item" role="tab" aria-selected="true">Lunch</button>
+    <button class="q-segment__item" role="tab">Dinner</button>
+  </div>
+</div>
+<script>window.Quiete && Quiete.mount(document.getElementById('seg'));</script>

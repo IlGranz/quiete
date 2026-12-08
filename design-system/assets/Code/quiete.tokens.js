@@ -123,6 +123,7 @@ export const quiete = {
   "duration": {
     "instant": 100,
     "quick": 180,
+    "letter": 260,
     "base": 320,
     "slow": 520,
     "gentle": 900,
@@ -152,6 +153,12 @@ export const quiete = {
       0,
       0.75,
       0.2
+    ],
+    "sheet": [
+      0.32,
+      0.72,
+      0,
+      1
     ]
   },
   "type": {

@@ -34,6 +34,7 @@
   --radius-full: 999px;
   --dur-instant: 100ms;
   --dur-quick: 180ms;
+  --dur-letter: 260ms;
   --dur-base: 320ms;
   --dur-slow: 520ms;
   --dur-gentle: 900ms;
@@ -42,6 +43,7 @@
   --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
   --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root, [data-theme="recipes"] {
@@ -155,6 +157,8 @@
   --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
   --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-letter: 260ms;
   --font-sans: Manrope, "Segoe UI", system-ui, sans-serif;
 }
 
@@ -259,28 +263,87 @@
 .q-card__title { font: 600 17px/24px var(--font-sans); margin: 0; }
 .q-card__meta { font: 500 13px/18px var(--font-sans); color: var(--ink-muted); margin: var(--space-1) 0 0; }
 
-/* ---------- Field (as in the "Pasti e spesa" app) ---------- */
-.q-field { display: block; }
-.q-field__label { display: block; margin-bottom: 4px; font: 500 14px/20px var(--font-sans); color: var(--ink); }
+/* ---------- Field (as in the "Pasti e spesa" app) ----------
+   The label sits inside the field. On focus, or once there is text, it rises letter by letter
+   and stops on the border, cutting it with the color of the ground behind (--q-ground).
+   Quiete.field() in bundle.js splits the label into letters; without it the label rises whole.
+   The input needs a placeholder (a single space is enough) for :placeholder-shown.
+   Floating label after Uiverse.io by alexruix - https://uiverse.io/alexruix/slippery-snail-18
+   MIT License, Copyright (c) alexruix (Alex Ruiz)
+   Letter-by-letter rise after Uiverse.io by AbanoubMagdy1 - https://uiverse.io/AbanoubMagdy1/afraid-yak-99
+   MIT License, Copyright (c) AbanoubMagdy1 (Abanoub Magdy) */
+.q-app { --q-ground: var(--bg); }
+.q-card { --q-ground: var(--surface); }
+.q-card--warm { --q-ground: var(--tint-warm); }
+.q-card--cool { --q-ground: var(--tint-cool); }
+.q-card--accent { --q-ground: var(--accent-soft); }
+.q-field { position: relative; display: block; padding-top: 10px; }
 .q-field__input {
   display: block;
   width: 100%;
   box-sizing: border-box;
   min-height: 44px;
+  margin: 0;
   padding: 11px 12px;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--line-field);
-  background: var(--surface);
+  background: rgba(0, 0, 0, 0);
   color: var(--ink);
   font: 400 16px/1.5 var(--font-sans);
   transition: border-color var(--dur-quick) var(--ease-soft);
 }
 textarea.q-field__input { min-height: 140px; resize: vertical; }
-.q-field__input::placeholder { color: var(--ink-muted); }
-.q-field__input:focus { outline: none; }
-.q-field__input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.q-field__input:focus, .q-field__input:focus-visible { outline: none; border-color: var(--focus); }
+.q-field__input::placeholder { color: var(--ink-muted); opacity: 0; transition: opacity var(--dur-quick) var(--ease-soft); }
+.q-field__input:focus::placeholder { opacity: 0.7; }
+.q-field__label {
+  position: absolute;
+  left: 9px;
+  top: 20px;
+  display: flex;
+  margin: 0;
+  pointer-events: none;
+  white-space: pre;
+  color: var(--ink-muted);
+  font: 400 16px/24px var(--font-sans);
+}
+.q-field__chr {
+  display: inline-block;
+  background: var(--q-ground);
+  transition:
+    transform var(--dur-letter, 260ms) var(--ease-soft),
+    font-size var(--dur-letter, 260ms) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft);
+  transition-delay: calc(var(--i, 0) * var(--q-step, 20ms));
+}
+/* pad only the outer letters, so the cut in the border never covers a neighbouring letter */
+.q-field__chr:first-child { box-shadow: -3px 0 0 var(--q-ground); }
+.q-field__chr:last-child { box-shadow: 3px 0 0 var(--q-ground); }
+.q-field__input:focus + .q-field__label .q-field__chr,
+.q-field__input:not(:placeholder-shown) + .q-field__label .q-field__chr {
+  transform: translateY(-22px);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-ink);
+}
+/* Without bundle.js the label rises in one piece. */
+.q-field__label:not(.is-split) {
+  left: 6px;
+  padding: 0 3px;
+  background: var(--q-ground);
+  transition: transform var(--dur-letter, 260ms) var(--ease-soft), font-size var(--dur-letter, 260ms) var(--ease-soft), color var(--dur-quick) var(--ease-soft);
+}
+.q-field__input:focus + .q-field__label:not(.is-split),
+.q-field__input:not(:placeholder-shown) + .q-field__label:not(.is-split) {
+  transform: translateY(-22px);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-ink);
+}
 .q-field__help { display: block; margin-top: 6px; font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
 .q-field.is-error .q-field__input { border-color: var(--danger); }
+.q-field.is-error .q-field__label .q-field__chr,
+.q-field.is-error .q-field__label:not(.is-split),
 .q-field.is-error .q-field__help { color: var(--danger); }
 
 /* ---------- Chip (with Drop) ---------- */
@@ -441,6 +504,110 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
   animation: q-skeleton-wave 1.6s var(--ease-glide) infinite;
 }
 
+/* ---------- Morph: loading button ----------
+   The pill shrinks into a clay circle with a spinner, then shows a check (done) or an alert
+   (error) with a status line under it, and grows back to its label. Quiete.morph() runs it. */
+.q-morph { position: relative; overflow: hidden; transition: width var(--dur-slow) var(--ease-glide), padding var(--dur-slow) var(--ease-glide), transform var(--dur-base) var(--ease-settle), box-shadow var(--dur-base) var(--ease-soft), background-color var(--dur-base) var(--ease-soft), color var(--dur-base) var(--ease-soft); }
+.q-morph__label { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; transition: opacity var(--dur-quick) var(--ease-soft), filter var(--dur-base) var(--ease-soft), transform var(--dur-base) var(--ease-soft); }
+.q-morph__icon { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.q-morph__icon svg { grid-area: 1 / 1; width: 24px; height: 24px; opacity: 0; transform: scale(0.6); transition: opacity var(--dur-quick) var(--ease-soft), transform var(--dur-base) var(--ease-settle); }
+.q-morph:not([data-state="idle"]) { padding: 0; }
+.q-morph:not([data-state="idle"]) .q-morph__label { opacity: 0; filter: blur(4px); transform: scale(0.9); }
+.q-morph[data-state="loading"] .q-morph__spin,
+.q-morph[data-state="done"] .q-morph__ok,
+.q-morph[data-state="error"] .q-morph__err { opacity: 1; transform: none; transition-delay: var(--dur-quick); }
+@keyframes q-spin { to { rotate: 360deg; } }
+@keyframes q-arc { 0%, 100% { stroke-dasharray: 10 60; } 50% { stroke-dasharray: 34 60; } }
+.q-morph__spin circle { stroke-dasharray: 20 60; animation: q-arc 1.4s var(--ease-glide) infinite; }
+.q-morph[data-state="loading"] .q-morph__spin { animation: q-spin 1.1s var(--ease-glide) infinite; }
+.q-morph__ok path, .q-morph__err path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+.q-morph[data-state="done"] .q-morph__ok path,
+.q-morph[data-state="error"] .q-morph__err path { animation: q-draw var(--dur-slow) var(--ease-settle) var(--dur-quick) forwards; }
+.q-morph[data-state="error"] { background: var(--surface); color: var(--danger); box-shadow: var(--shadow-clay); }
+.q-morph[data-state="loading"], .q-morph[data-state="done"], .q-morph[data-state="error"] { pointer-events: none; }
+.q-morph-status { min-height: 18px; margin: var(--space-2) 0 0; font: 500 13px/18px var(--font-sans); color: var(--ink-muted); text-align: center; opacity: 0; transform: translateY(-4px); transition: opacity var(--dur-base) var(--ease-soft), transform var(--dur-base) var(--ease-soft); }
+.q-morph-status.is-on { opacity: 1; transform: none; }
+.q-morph-status.is-error { color: var(--danger); }
+
+/* ---------- Melt: delete with confirmation ----------
+   "Delete" slides aside, turns dark and reads "Confirm" while a round close button melts out
+   of its side (a gooey join drawn by the SVG filter Quiete.melt() adds once).
+   Markup order: main button, close button, then the goo layer. */
+.q-melt { --q-melt-w: 132px; --q-melt-gap: 8px; position: relative; isolation: isolate; display: inline-grid; width: calc(var(--q-melt-w) + var(--q-melt-gap) + 52px); height: 52px; }
+.q-melt__goo { position: absolute; inset: -12px; z-index: -1; filter: url(#q-goo) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.14)); pointer-events: none; }
+.q-melt__pill, .q-melt__dot { position: absolute; top: 12px; height: 52px; border-radius: var(--radius-full); background: var(--surface); }
+.q-melt__pill { left: 12px; width: var(--q-melt-w); }
+.q-melt__dot { left: calc(12px + var(--q-melt-w) - 52px); width: 52px; background: var(--ink); scale: 0.4; opacity: 0; }
+.q-melt__main, .q-melt__close { position: absolute; top: 0; height: 52px; border: 0; border-radius: var(--radius-full); background: rgba(0, 0, 0, 0); cursor: pointer; font: 700 15px/22px var(--font-sans); padding: 0; }
+.q-melt__main { left: 0; width: var(--q-melt-w); display: grid; place-items: center; color: var(--danger); }
+.q-melt__main > span { grid-area: 1 / 1; transition: opacity var(--dur-quick) var(--ease-soft), filter var(--dur-base) var(--ease-soft), transform var(--dur-base) var(--ease-soft); }
+.q-melt__main > span + span { opacity: 0; filter: blur(4px); transform: translateY(8px); color: var(--bg); }
+.q-melt__close { left: calc(var(--q-melt-w) - 52px); width: 52px; display: grid; place-items: center; color: var(--bg); opacity: 0; pointer-events: none; }
+.q-melt__close svg { width: 20px; height: 20px; }
+.q-melt__pill, .q-melt__main { translate: calc((var(--q-melt-gap) + 52px) / 2) 0; transition: translate var(--dur-slow) var(--ease-settle), background-color var(--dur-base) var(--ease-soft), scale var(--dur-base) var(--ease-settle); }
+.q-melt__dot, .q-melt__close { translate: calc((var(--q-melt-gap) + 52px) / 2) 0; transition: translate var(--dur-slow) var(--ease-settle), scale var(--dur-slow) var(--ease-settle), opacity var(--dur-quick) var(--ease-soft); }
+.q-melt.is-armed .q-melt__pill, .q-melt.is-armed .q-melt__main { translate: 0 0; }
+.q-melt.is-armed .q-melt__pill { background: var(--ink); }
+.q-melt.is-armed .q-melt__main > span:first-child { opacity: 0; filter: blur(4px); transform: translateY(-8px); }
+.q-melt.is-armed .q-melt__main > span + span { opacity: 1; filter: none; transform: none; }
+.q-melt.is-armed .q-melt__dot, .q-melt.is-armed .q-melt__close { translate: calc(var(--q-melt-gap) + 52px) 0; scale: 1; }
+.q-melt.is-armed .q-melt__dot { opacity: 1; }
+.q-melt.is-armed .q-melt__close { opacity: 1; pointer-events: auto; transition-delay: 0s, 0s, var(--dur-quick); }
+.q-melt__main:active ~ .q-melt__goo .q-melt__pill, .q-melt__main:active { scale: 1.02 0.94; }
+.q-melt.is-gone { animation: q-exit var(--dur-base) var(--ease-exit) both; }
+
+/* ---------- Segment: fluid segmented control ----------
+   The pill slides to the pressed cell and the label colors swap exactly where it passes:
+   a second copy of the labels, in the pill's text color, is clipped to the pill. */
+.q-segment { --x: 0px; --w: 0px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: var(--radius-full); background: var(--surface-sunken); box-shadow: var(--shadow-clay-pressed); isolation: isolate; }
+.q-segment__pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: var(--w); translate: var(--x) 0; border-radius: var(--radius-full); background: var(--accent); box-shadow: var(--shadow-clay-accent); z-index: -1; transition: translate var(--dur-base) var(--ease-glide), width var(--dur-base) var(--ease-glide); }
+.q-segment__item, .q-segment__ink > span { min-height: 44px; display: grid; place-items: center; padding: 0 var(--space-3); font: 600 14px/20px var(--font-sans); white-space: nowrap; }
+.q-segment__item { border: 0; border-radius: var(--radius-full); background: rgba(0, 0, 0, 0); color: var(--ink-muted); cursor: pointer; }
+.q-segment__ink { position: absolute; inset: 4px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; color: var(--on-accent); pointer-events: none; clip-path: inset(0 calc(100% - var(--x) - var(--w)) 0 var(--x) round 999px); transition: clip-path var(--dur-base) var(--ease-glide); }
+.q-segment--soft .q-segment__pill { background: var(--surface-raised); box-shadow: var(--shadow-clay-sm); }
+.q-segment--soft .q-segment__ink { color: var(--accent-ink); }
+
+/* ---------- Sheet: bottom sheet ----------
+   Rises with ease-sheet, follows the finger, closes with a drag down or a tap on the scrim,
+   and springs its height to each page. Quiete.sheet() runs it. Add .q-sheet--local to keep
+   it inside a positioned parent instead of the viewport. */
+.q-sheet { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+.q-sheet--local { position: absolute; }
+.q-sheet__scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity var(--dur-slow) var(--ease-soft); }
+.q-sheet__panel { --q-ground: var(--surface-raised); position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%; overflow: hidden; background: var(--surface-raised); color: var(--ink); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-float); transform: translateY(105%); transition: transform var(--dur-slow) var(--ease-sheet, cubic-bezier(0.32, 0.72, 0, 1)), height var(--dur-slow) var(--ease-settle); touch-action: none; }
+.q-sheet.is-open { pointer-events: auto; }
+.q-sheet.is-open .q-sheet__scrim { opacity: 1; }
+.q-sheet.is-open .q-sheet__panel { transform: none; transition-duration: var(--dur-gentle), var(--dur-slow); }
+.q-sheet.is-dragging .q-sheet__panel { transition: none; }
+.q-sheet__grip { width: 40px; height: 5px; margin: var(--space-3) auto var(--space-2); border-radius: var(--radius-full); background: var(--line-strong); }
+.q-sheet__track { display: flex; align-items: flex-start; transition: transform var(--dur-slow) var(--ease-glide); }
+.q-sheet__page { flex: 0 0 100%; box-sizing: border-box; padding: var(--space-2) var(--space-5) var(--space-5); }
+.q-sheet__dots { display: flex; justify-content: center; gap: 6px; padding-bottom: var(--space-4); }
+.q-sheet__dots i { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--line-strong); transition: width var(--dur-base) var(--ease-glide), background-color var(--dur-base) var(--ease-soft); }
+.q-sheet__dots i.is-on { width: 18px; background: var(--accent-ink); }
+
+/* ---------- Blur stack: motion-blurred list ----------
+   New items come out of the add button and fly to the bottom of the list, the others slide up,
+   the oldest leaves upwards; each one is blurred along its own movement. Quiete.blurStack() runs it. */
+.q-blurstack { --q-row: 76px; --q-rows: 3; position: relative; height: calc(var(--q-row) * var(--q-rows) + 48px); }
+.q-blurstack__item { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--q-row) - 12px); box-sizing: border-box; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-clay); will-change: transform, filter; }
+.q-blurstack__add { position: absolute; right: var(--space-4); bottom: 0; width: 56px; height: 56px; padding: 0; z-index: 2; }
+
+/* ---------- Glass wave: sweep into haze ----------
+   On a finished task a glass band sweeps across the screen, the tiles ripple as it passes, and
+   a frosted haze stays under a summary card. Quiete.glassWave() runs it. */
+.q-glass { position: relative; overflow: hidden; isolation: isolate; }
+.q-glass__wave { position: absolute; inset: 0 -60% 0 -160%; z-index: 3; pointer-events: none; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); background: linear-gradient(100deg, color-mix(in srgb, var(--bg) 46%, transparent) 0 52%, color-mix(in srgb, var(--surface-raised) 80%, transparent) 55.5%, transparent 59%); -webkit-mask-image: linear-gradient(100deg, #000 0 55%, rgba(0, 0, 0, 0.5) 57.5%, transparent 59%); mask-image: linear-gradient(100deg, #000 0 55%, rgba(0, 0, 0, 0.5) 57.5%, transparent 59%); translate: -12% 0; opacity: 0; }
+.q-glass.is-swept .q-glass__wave { opacity: 1; translate: 40% 0; transition: translate calc(var(--dur-gentle) * 1.4) var(--ease-soft), opacity var(--dur-quick) var(--ease-soft); }
+.q-glass.is-resetting .q-glass__wave { opacity: 0; transition: opacity var(--dur-slow) var(--ease-soft); }
+@keyframes q-ripple { 0%, 100% { scale: 1; } 40% { scale: 0.9; } 70% { scale: 1.04; } }
+.q-glass.is-swept .q-glass__tile { animation: q-ripple var(--dur-slow) var(--ease-soft) both; animation-delay: var(--d, 0ms); }
+.q-glass__card { position: absolute; z-index: 4; left: 50%; top: 50%; translate: -50% -50%; opacity: 0; pointer-events: none; }
+.q-glass.is-swept .q-glass__card { pointer-events: auto; animation: q-breath var(--dur-slow) var(--ease-soft) calc(var(--dur-gentle) * 0.9) both; }
+
+/* Set for one frame by bundle.js to place things without animating. */
+.q-no-anim, .q-no-anim * { transition: none !important; }
+
 /* ---------- Reduced motion: keep fades only ---------- */
 @media (prefers-reduced-motion: reduce) {
   .q-breath, .q-breath-list > *, .q-toast { animation-name: q-fade; animation-duration: var(--dur-quick); }
@@ -448,6 +615,10 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
   .q-chip::before, .q-switch::after, .q-tabbar__pill { transition-duration: 1ms; }
   .q-skeleton, .q-milestone__wave, .q-milestone > * { animation: none; }
   .q-milestone__check path { animation-duration: 1ms; }
+  .q-field__chr { transition-delay: 0s; }
+  .q-morph, .q-melt *, .q-segment__pill, .q-segment__ink, .q-sheet__panel, .q-sheet__track { transition-duration: 1ms !important; }
+  .q-glass.is-swept .q-glass__tile { animation: none; }
+  .q-glass.is-swept .q-glass__wave { transition-duration: var(--dur-quick); }
 }
 @keyframes q-fade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -461,6 +632,404 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 .pv-h { margin: 0 0 8px; font: 700 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
 .pv-box { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-clay-pressed); }
 </style>
+<script>
+/* Quiete — web behaviors for the components in bundle.css. No dependencies.
+   Load it after bundle.css; everything lives on window.Quiete.
+   Quiete.mount(root) wires every component it finds inside root (default: document).
+   Each helper can also be called on its own and returns a small controller. */
+(function () {
+  'use strict';
+  var doc = document;
+
+  function reduced() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  // Reads a duration token (e.g. "--dur-slow") in ms, with a fallback.
+  function ms(name, fallback) {
+    var v = getComputedStyle(doc.documentElement).getPropertyValue(name).trim();
+    if (!v) return fallback;
+    return parseFloat(v) * (v.indexOf('ms') > -1 ? 1 : 1000);
+  }
+  function each(root, sel, fn) {
+    Array.prototype.forEach.call((root || doc).querySelectorAll(sel), fn);
+  }
+  // One hidden SVG holds the shared filters (gooey join, vertical motion blur levels).
+  var BLUR_LEVELS = 10;
+  function filters() {
+    if (doc.getElementById('q-filters')) return;
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('id', 'q-filters');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('width', '0');
+    svg.setAttribute('height', '0');
+    svg.style.position = 'absolute';
+    var html = '<filter id="q-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>' +
+      '<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/>' +
+      '<feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>';
+    for (var i = 1; i <= BLUR_LEVELS; i++) {
+      html += '<filter id="q-vblur-' + i + '" x="-10%" y="-60%" width="120%" height="220%">' +
+        '<feGaussianBlur stdDeviation="0 ' + (i * 1.4).toFixed(1) + '"/></filter>';
+    }
+    svg.innerHTML = html;
+    (doc.body || doc.documentElement).appendChild(svg);
+  }
+
+  /* ---------- Field: label rising letter by letter ---------- */
+  function field(label) {
+    var lab = label.querySelector('.q-field__label');
+    var input = label.querySelector('.q-field__input');
+    if (!lab || !input || lab.classList.contains('is-split')) return;
+    if (lab.previousElementSibling !== input) input.after(lab);
+    if (!input.getAttribute('placeholder')) input.setAttribute('placeholder', ' ');
+    var text = lab.textContent.trim();
+    lab.setAttribute('aria-hidden', 'true');
+    if (!input.getAttribute('aria-label')) input.setAttribute('aria-label', text);
+    lab.textContent = '';
+    Array.prototype.forEach.call(text, function (c, i) {
+      var s = doc.createElement('span');
+      s.className = 'q-field__chr';
+      s.style.setProperty('--i', i);
+      s.textContent = c;
+      lab.appendChild(s);
+    });
+    // Letters start one after another: 35ms apart at most, the whole word within dur-letter.
+    lab.style.setProperty('--q-step', Math.min(35, ms('--dur-letter', 260) / Math.max(text.length, 1)) + 'ms');
+    lab.classList.add('is-split');
+  }
+
+  /* ---------- Morph: loading button ----------
+     Quiete.morph(button).run(task) — task returns a Promise (or a value); resolved = done,
+     rejected = error. opts: {done: 'Saved', error: 'Could not save', hold: 1500}. */
+  function morph(btn, opts) {
+    opts = opts || {};
+    var status = opts.status || (btn.nextElementSibling && btn.nextElementSibling.classList.contains('q-morph-status') ? btn.nextElementSibling : null);
+    if (!btn.dataset.state) btn.dataset.state = 'idle';
+    function set(state, msg, isError) {
+      if (state !== 'idle' && btn.dataset.state === 'idle') {
+        btn.style.width = btn.offsetWidth + 'px';
+        void btn.offsetWidth;
+        btn.style.width = btn.offsetHeight + 'px';
+      }
+      if (state === 'idle') {
+        var from = btn.offsetWidth;
+        // measure the resting width on a hidden copy: the real one is still mid-transition
+        var ghost = btn.cloneNode(true);
+        ghost.removeAttribute('id');
+        ghost.dataset.state = 'idle';
+        ghost.style.cssText = 'position:absolute;visibility:hidden;transition:none;width:auto';
+        btn.parentNode.insertBefore(ghost, btn);
+        var to = ghost.offsetWidth;
+        ghost.remove();
+        btn.style.width = from + 'px';
+        void btn.offsetWidth;
+        btn.style.width = to + 'px';
+        setTimeout(function () { if (btn.dataset.state === 'idle') btn.style.width = ''; }, ms('--dur-slow', 520) + 50);
+      }
+      btn.dataset.state = state;
+      btn.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+      if (status) {
+        status.textContent = msg || '';
+        status.classList.toggle('is-on', !!msg);
+        status.classList.toggle('is-error', !!isError);
+      }
+    }
+    function run(task) {
+      if (btn.dataset.state !== 'idle') return Promise.resolve();
+      set('loading', opts.loading || '');
+      var hold = opts.hold || 1500;
+      return Promise.resolve().then(task).then(function () {
+        set('done', opts.done || '');
+      }, function (e) {
+        set('error', (e && e.message) || opts.error || '', true);
+      }).then(function () {
+        return new Promise(function (r) { setTimeout(r, hold); });
+      }).then(function () { set('idle', ''); });
+    }
+    return { run: run, set: set };
+  }
+
+  /* ---------- Melt: delete with confirmation ----------
+     Quiete.melt(el, onConfirm). First tap arms it, "Confirm" calls onConfirm and fires a
+     "q-confirm" event on el, the X (or Escape) disarms. */
+  function melt(el, onConfirm) {
+    filters();
+    var main = el.querySelector('.q-melt__main');
+    var close = el.querySelector('.q-melt__close');
+    var faces = main.children;
+    var w = 0;
+    for (var i = 0; i < faces.length; i++) w = Math.max(w, faces[i].scrollWidth);
+    el.style.setProperty('--q-melt-w', Math.max(120, Math.ceil(w) + 48) + 'px');
+    function arm(on) {
+      el.classList.toggle('is-armed', on);
+      main.setAttribute('aria-label', on ? faces[faces.length - 1].textContent : faces[0].textContent);
+      if (on) close.focus({ preventScroll: true });
+    }
+    main.addEventListener('click', function () {
+      if (!el.classList.contains('is-armed')) return arm(true);
+      if (typeof onConfirm === 'function') onConfirm(el);
+      el.dispatchEvent(new CustomEvent('q-confirm', { bubbles: true }));
+    });
+    close.addEventListener('click', function () { arm(false); main.focus({ preventScroll: true }); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') arm(false); });
+    return { arm: arm };
+  }
+
+  /* ---------- Segment: fluid segmented control ---------- */
+  function segment(el, onChange) {
+    var items = Array.prototype.slice.call(el.querySelectorAll('.q-segment__item'));
+    var ink = el.querySelector('.q-segment__ink');
+    if (!ink) {
+      ink = doc.createElement('div');
+      ink.className = 'q-segment__ink';
+      ink.setAttribute('aria-hidden', 'true');
+      items.forEach(function (b) { var s = doc.createElement('span'); s.textContent = b.textContent.trim(); ink.appendChild(s); });
+      el.appendChild(ink);
+    }
+    if (!el.querySelector('.q-segment__pill')) {
+      var p = doc.createElement('span');
+      p.className = 'q-segment__pill';
+      p.setAttribute('aria-hidden', 'true');
+      el.insertBefore(p, el.firstChild);
+    }
+    function place(b, instant) {
+      if (instant) el.classList.add('q-no-anim');
+      el.style.setProperty('--x', (b.offsetLeft - 4) + 'px');
+      el.style.setProperty('--w', b.offsetWidth + 'px');
+      if (instant) { void el.offsetWidth; el.classList.remove('q-no-anim'); }
+    }
+    function select(i) {
+      items.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
+      place(items[i]);
+      if (onChange) onChange(i);
+    }
+    items.forEach(function (b, i) {
+      b.addEventListener('click', function () { select(i); });
+      b.addEventListener('keydown', function (e) {
+        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        var n = (i + d + items.length) % items.length;
+        select(n); items[n].focus();
+      });
+    });
+    var start = Math.max(0, items.findIndex(function (b) { return b.getAttribute('aria-selected') === 'true'; }));
+    items.forEach(function (b, j) { b.setAttribute('aria-selected', j === start ? 'true' : 'false'); b.tabIndex = j === start ? 0 : -1; });
+    place(items[start], true);
+    if (window.ResizeObserver) new ResizeObserver(function () {
+      var cur = items.findIndex(function (b) { return b.getAttribute('aria-selected') === 'true'; });
+      place(items[Math.max(0, cur)], true);
+    }).observe(el);
+    return { select: select };
+  }
+
+  /* ---------- Sheet: bottom sheet ---------- */
+  function sheet(el) {
+    var panel = el.querySelector('.q-sheet__panel');
+    var scrim = el.querySelector('.q-sheet__scrim');
+    var track = el.querySelector('.q-sheet__track');
+    var pages = track ? Array.prototype.slice.call(track.children) : [];
+    var dots = el.querySelector('.q-sheet__dots');
+    var page = 0, lastFocus = null;
+    if (dots && !dots.children.length && pages.length > 1) pages.forEach(function () { dots.appendChild(doc.createElement('i')); });
+
+    // grip above the pages + dots below them
+    function chrome() { return (track ? track.offsetTop : 0) + (dots ? dots.offsetHeight : 0); }
+    function fit() {
+      if (!pages.length) return;
+      panel.style.height = (chrome() + pages[page].offsetHeight) + 'px';
+    }
+    function go(i) {
+      if (!pages.length) return;
+      page = Math.max(0, Math.min(pages.length - 1, i));
+      var from = panel.offsetHeight, extra = chrome();
+      track.style.transform = 'translateX(' + (-100 * page) + '%)';
+      panel.style.height = from + 'px';
+      void panel.offsetHeight;
+      panel.style.height = (extra + pages[page].offsetHeight) + 'px';
+      if (dots) Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle('is-on', j === page); });
+      pages.forEach(function (p, j) { p.inert = j !== page; });
+    }
+    function open() {
+      lastFocus = doc.activeElement;
+      panel.style.height = '';
+      el.classList.add('is-open');
+      go(0);
+      panel.setAttribute('tabindex', '-1');
+      setTimeout(function () { panel.focus({ preventScroll: true }); }, 50);
+    }
+    function close() {
+      el.classList.remove('is-open');
+      panel.style.transform = '';
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+    scrim.addEventListener('click', close);
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    each(el, '[data-q-close]', function (b) { b.addEventListener('click', close); });
+    each(el, '[data-q-next]', function (b) { b.addEventListener('click', function () { go(page + 1); }); });
+    each(el, '[data-q-prev]', function (b) { b.addEventListener('click', function () { go(page - 1); }); });
+
+    // Drag: vertical moves the sheet, horizontal turns the page.
+    var sx = 0, sy = 0, axis = null, t0 = 0, dy = 0, dx = 0, id = null;
+    panel.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || e.target.closest('input, textarea, select, button, a')) return;
+      id = e.pointerId; sx = e.clientX; sy = e.clientY; axis = null; dy = dx = 0; t0 = performance.now();
+    });
+    panel.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== id) return;
+      dx = e.clientX - sx; dy = e.clientY - sy;
+      if (!axis && Math.abs(dx) + Math.abs(dy) > 8) {
+        axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
+        panel.setPointerCapture(id);
+        el.classList.add('is-dragging');
+      }
+      if (axis === 'y') {
+        var y = dy > 0 ? dy : dy / 4; // a little give when pulled up
+        panel.style.transform = 'translateY(' + y + 'px)';
+        scrim.style.opacity = String(Math.max(0, 1 - Math.max(0, dy) / panel.offsetHeight));
+      } else if (axis === 'x' && track) {
+        var edge = (page === 0 && dx > 0) || (page === pages.length - 1 && dx < 0);
+        track.style.transition = 'none';
+        track.style.transform = 'translateX(calc(' + (-100 * page) + '% + ' + (edge ? dx / 3 : dx) + 'px))';
+      }
+    });
+    function end(e) {
+      if (e.pointerId !== id) return;
+      id = null;
+      el.classList.remove('is-dragging');
+      scrim.style.opacity = '';
+      var v = dy / Math.max(1, performance.now() - t0);
+      if (axis === 'y') {
+        panel.style.transform = '';
+        if (dy > panel.offsetHeight * 0.3 || v > 0.6) close();
+      } else if (axis === 'x' && track) {
+        track.style.transition = '';
+        if (dx < -50) go(page + 1); else if (dx > 50) go(page - 1); else go(page);
+      }
+      axis = null;
+    }
+    panel.addEventListener('pointerup', end);
+    panel.addEventListener('pointercancel', end);
+    return { open: open, close: close, go: go, fit: fit };
+  }
+
+  /* ---------- Blur stack: motion-blurred list ----------
+     Quiete.blurStack(el, {make: function () { return node; }, max: 3}).add() */
+  function blurStack(el, opts) {
+    opts = opts || {};
+    filters();
+    var max = opts.max || parseInt(getComputedStyle(el).getPropertyValue('--q-rows'), 10) || 3;
+    var add = el.querySelector('.q-blurstack__add');
+    var items = [];
+    function rowH() { return parseFloat(getComputedStyle(el).getPropertyValue('--q-row')) || 76; }
+    // Moves a card with the Web Animations API and blurs it along its speed, frame by frame.
+    function fly(node, frames, dur, easing) {
+      var a = node.animate(frames, { duration: dur, easing: easing, fill: 'forwards' });
+      if (reduced()) return a;
+      var lastY = null, lastT = 0;
+      (function tick(t) {
+        var y = node.getBoundingClientRect().top;
+        if (lastY !== null) {
+          var v = Math.abs(y - lastY) / Math.max(1, t - lastT); // px per ms
+          var lvl = Math.min(BLUR_LEVELS, Math.round(v * 6));
+          node.style.filter = lvl > 0 ? 'url(#q-vblur-' + lvl + ')' : '';
+        }
+        lastY = y; lastT = t;
+        if (a.playState === 'running' || a.playState === 'pending') requestAnimationFrame(tick);
+        else node.style.filter = '';
+      })(performance.now());
+      return a;
+    }
+    function push() {
+      var node = opts.make ? opts.make(items.length) : doc.createElement('div');
+      node.classList.add('q-blurstack__item');
+      el.insertBefore(node, add);
+      var h = rowH();
+      var slot = Math.min(items.length, max - 1);
+      var ab = add.getBoundingClientRect(), eb = el.getBoundingClientRect();
+      var startY = ab.top - eb.top + ab.height / 2 - (h - 12) / 2;
+      var startX = (ab.left + ab.width / 2) - (eb.left + eb.width / 2);
+      var slow = reduced() ? 1 : 1;
+      if (items.length >= max) {
+        var old = items.shift();
+        fly(old, [{ transform: 'translateY(0px)', opacity: 1 }, { transform: 'translateY(' + (-h * 0.8) + 'px) scale(0.94)', opacity: 0 }], ms('--dur-slow', 520) * slow, 'cubic-bezier(0.55, 0, 0.75, 0.2)')
+          .finished.then(function () { old.remove(); });
+        items.forEach(function (n, i) {
+          fly(n, [{ transform: 'translateY(' + ((i + 1) * h) + 'px)' }, { transform: 'translateY(' + (i * h) + 'px)' }], ms('--dur-slow', 520), 'cubic-bezier(0.34, 1.4, 0.64, 1)');
+        });
+      }
+      items.push(node);
+      return fly(node, [
+        { transform: 'translate(' + startX + 'px,' + startY + 'px) scale(0.2)', opacity: 0, borderRadius: '999px' },
+        { transform: 'translate(' + (startX * 0.4) + 'px,' + (startY * 0.7 + slot * h * 0.3) + 'px) scale(0.7)', opacity: 1, offset: 0.35 },
+        { transform: 'translate(0px,' + (slot * h) + 'px) scale(1)', opacity: 1, borderRadius: '24px' }
+      ], ms('--dur-gentle', 900) * 0.8, 'cubic-bezier(0.22, 1, 0.36, 1)');
+    }
+    if (add) add.addEventListener('click', function () { push(); });
+    return { add: push };
+  }
+
+  /* ---------- Glass wave: sweep into haze ---------- */
+  function glassWave(el) {
+    var tiles = el.querySelectorAll('.q-glass__tile');
+    if (!el.querySelector('.q-glass__wave')) {
+      var w = doc.createElement('div');
+      w.className = 'q-glass__wave';
+      w.setAttribute('aria-hidden', 'true');
+      el.appendChild(w);
+    }
+    function delays() {
+      var eb = el.getBoundingClientRect(), dur = ms('--dur-gentle', 900) * 1.4;
+      Array.prototype.forEach.call(tiles, function (t) {
+        var b = t.getBoundingClientRect();
+        // when the slanted edge of the wave reaches the tile's centre
+        var x = (b.left - eb.left + b.width / 2 + (b.top - eb.top) * 0.18) / (eb.width * 1.2);
+        t.style.setProperty('--d', Math.round(Math.max(0, x) * dur * 0.75) + 'ms');
+      });
+    }
+    function sweep() {
+      el.classList.remove('is-resetting');
+      delays();
+      void el.offsetWidth;
+      el.classList.add('is-swept');
+    }
+    function reset() {
+      el.classList.add('is-resetting');
+      setTimeout(function () { el.classList.remove('is-swept', 'is-resetting'); }, ms('--dur-slow', 520));
+    }
+    each(el, '[data-q-sweep]', function (b) { b.addEventListener('click', sweep); });
+    each(el, '[data-q-reset]', function (b) { b.addEventListener('click', reset); });
+    return { sweep: sweep, reset: reset };
+  }
+
+  /* ---------- mount ---------- */
+  function once(node, key) {
+    if (node['_q' + key]) return false;
+    node['_q' + key] = true;
+    return true;
+  }
+  function mount(root) {
+    each(root, '.q-field', function (n) { if (once(n, 'f')) field(n); });
+    each(root, '.q-melt', function (n) { if (once(n, 'm')) melt(n); });
+    each(root, '.q-segment', function (n) { if (once(n, 's')) segment(n); });
+    each(root, '.q-glass', function (n) { if (once(n, 'g')) glassWave(n); });
+  }
+
+  window.Quiete = {
+    mount: mount,
+    field: field,
+    morph: morph,
+    melt: melt,
+    segment: segment,
+    sheet: sheet,
+    blurStack: blurStack,
+    glassWave: glassWave,
+    reducedMotion: reduced
+  };
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { mount(doc); });
+  else mount(doc);
+})();
+
+</script>
 </head>
 <body class="q-app">
 <header class="pv-top">
@@ -489,6 +1058,65 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div>
 <script>/* Press feedback is pure CSS: tap a button to feel it. */</script>
 </div></section>
+<section class="pv-sec"><h2 class="pv-h">Loading button</h2><div class="pv-box"><div class="q-app" style="padding:24px;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start;min-height:100%;box-sizing:border-box">
+  <div style="display:grid;justify-items:center">
+    <button id="m-ok" class="q-btn q-btn--primary q-morph" type="button">
+      <span class="q-morph__label">Save workout</span>
+      <span class="q-morph__icon" aria-hidden="true">
+        <svg class="q-morph__spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="12" cy="12" r="9"/></svg>
+        <svg class="q-morph__ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <svg class="q-morph__err" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M12 6v8M12 18v.01"/></svg>
+      </span>
+    </button>
+    <p class="q-morph-status" aria-live="polite"></p>
+  </div>
+  <div style="display:grid;justify-items:center">
+    <button id="m-err" class="q-btn q-btn--soft q-morph" type="button">
+      <span class="q-morph__label">Sync recipes</span>
+      <span class="q-morph__icon" aria-hidden="true">
+        <svg class="q-morph__spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="12" cy="12" r="9"/></svg>
+        <svg class="q-morph__ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <svg class="q-morph__err" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M12 6v8M12 18v.01"/></svg>
+      </span>
+    </button>
+    <p class="q-morph-status" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+  (function () {
+    if (!window.Quiete) return;
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    var ok = Quiete.morph(document.getElementById('m-ok'), { done: 'Saved · 12,450 kg today' });
+    var err = Quiete.morph(document.getElementById('m-err'), { error: 'No connection, try again' });
+    document.getElementById('m-ok').addEventListener('click', function () { ok.run(function () { return wait(1400); }); });
+    document.getElementById('m-err').addEventListener('click', function () { err.run(function () { return wait(1200).then(function () { throw new Error(); }); }); });
+  })();
+</script>
+</div></section>
+<section class="pv-sec"><h2 class="pv-h">Delete button</h2><div class="pv-box"><div id="del" class="q-app" style="padding:24px;display:grid;place-items:center;gap:12px;min-height:100%;box-sizing:border-box">
+  <div class="q-melt">
+    <button class="q-melt__main" type="button"><span>Delete</span><span>Confirm</span></button>
+    <button class="q-melt__close" type="button" aria-label="Cancel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="q-melt__goo" aria-hidden="true"><i class="q-melt__pill"></i><i class="q-melt__dot"></i></div>
+  </div>
+  <p id="del-msg" class="q-muted" style="margin:0;font-size:13px;min-height:18px" aria-live="polite"></p>
+</div>
+<script>
+  (function () {
+    if (!window.Quiete) return;
+    var root = document.getElementById('del');
+    Quiete.mount(root);
+    var el = root.querySelector('.q-melt'), msg = document.getElementById('del-msg');
+    el.addEventListener('q-confirm', function () {
+      el.classList.add('is-gone');
+      msg.textContent = 'Recipe deleted';
+      setTimeout(function () { el.classList.remove('is-gone', 'is-armed'); msg.textContent = ''; }, 1600);
+    });
+  })();
+</script>
+</div></section>
 <section class="pv-sec"><h2 class="pv-h">Cards</h2><div class="pv-box"><div class="q-app" style="padding:28px;min-height:100%;box-sizing:border-box">
   <div id="lista" class="q-breath-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;align-items:start">
     <article class="q-card q-card--tap q-card--warm">
@@ -516,23 +1144,73 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   });
 </script>
 </div></section>
-<section class="pv-sec"><h2 class="pv-h">Text fields</h2><div class="pv-box"><div class="q-app" style="padding:24px;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));min-height:100%;box-sizing:border-box;align-content:start">
+<section class="pv-sec"><h2 class="pv-h">Bottom sheet</h2><div class="pv-box"><div id="sh" class="q-app" style="position:relative;overflow:hidden;height:500px;display:grid;place-items:center;box-sizing:border-box">
+  <button class="q-btn q-btn--primary" type="button" id="sh-open">Plan this week</button>
+  <div class="q-sheet q-sheet--local" id="sh-sheet">
+    <div class="q-sheet__scrim"></div>
+    <section class="q-sheet__panel" role="dialog" aria-modal="true" aria-label="Plan this week">
+      <div class="q-sheet__grip"></div>
+      <div class="q-sheet__track">
+        <div class="q-sheet__page">
+          <p class="q-headline" style="margin:0 0 4px;font:600 17px/24px var(--font-sans)">How many dinners?</p>
+          <p class="q-muted" style="margin:0 0 16px;font-size:14px">Swipe or tap Next to keep going.</p>
+          <button class="q-btn q-btn--soft q-btn--block" type="button" data-q-next>Next</button>
+        </div>
+        <div class="q-sheet__page">
+          <p style="margin:0 0 12px;font:600 17px/24px var(--font-sans)">Pick the recipes</p>
+          <div style="display:grid;gap:10px;margin-bottom:16px">
+            <div class="q-card q-card--warm" style="padding:12px 16px"><p class="q-card__title">Mushroom risotto</p><p class="q-card__meta">35 min · serves 4</p></div>
+            <div class="q-card q-card--cool" style="padding:12px 16px"><p class="q-card__title">Pasta and chickpeas</p><p class="q-card__meta">30 min · serves 4</p></div>
+            <div class="q-card" style="padding:12px 16px"><p class="q-card__title">Lemon chicken</p><p class="q-card__meta">25 min · serves 2</p></div>
+          </div>
+          <button class="q-btn q-btn--soft q-btn--block" type="button" data-q-next>Next</button>
+        </div>
+        <div class="q-sheet__page">
+          <p style="margin:0 0 4px;font:600 17px/24px var(--font-sans)">All set</p>
+          <p class="q-muted" style="margin:0 0 16px;font-size:14px">3 dinners added to the shopping list.</p>
+          <button class="q-btn q-btn--primary q-btn--block" type="button" data-q-close>Done</button>
+        </div>
+      </div>
+      <div class="q-sheet__dots"></div>
+    </section>
+  </div>
+</div>
+<script>
+  (function () {
+    if (!window.Quiete) return;
+    var s = Quiete.sheet(document.getElementById('sh-sheet'));
+    document.getElementById('sh-open').addEventListener('click', s.open);
+  })();
+</script>
+</div></section>
+<section class="pv-sec"><h2 class="pv-h">Text fields</h2><div class="pv-box"><div id="fields" class="q-app" style="padding:24px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));min-height:100%;box-sizing:border-box;align-content:start">
   <label class="q-field">
+    <input class="q-field__input" type="text" placeholder="e.g. Pasta and chickpeas" />
     <span class="q-field__label">Recipe name</span>
-    <input class="q-field__input" placeholder="e.g. Pasta and chickpeas" />
     <span class="q-field__help">Shown in the list and in the shopping list.</span>
   </label>
   <label class="q-field is-error">
+    <input class="q-field__input q-num" type="text" value="0" inputmode="decimal" placeholder=" " />
     <span class="q-field__label">Weight (kg)</span>
-    <input class="q-field__input q-num" value="0" inputmode="decimal" />
     <span class="q-field__help">Enter a weight greater than zero.</span>
   </label>
+  <div class="q-card" style="grid-column:1/-1;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+    <p class="q-card__title" style="grid-column:1/-1">Message for WhatsApp</p>
+    <label class="q-field">
+      <input class="q-field__input" type="tel" placeholder="e.g. 333 123 4567" autocomplete="off" />
+      <span class="q-field__label">Shopper's number</span>
+    </label>
+    <label class="q-field">
+      <input class="q-field__input" type="text" placeholder="Hi mum! Here's the list:" />
+      <span class="q-field__label">Opening greeting</span>
+    </label>
+  </div>
   <label class="q-field" style="grid-column:1/-1">
-    <span class="q-field__label">Ingredients, one per line</span>
     <textarea class="q-field__input" placeholder="200 g chicken breast&#10;1 courgette&#10;olive oil"></textarea>
+    <span class="q-field__label">Ingredients, one per line</span>
   </label>
 </div>
-<script>/* Focus a field with the keyboard to see the focus ring. */</script>
+<script>window.Quiete && Quiete.mount(document.getElementById('fields'));</script>
 </div></section>
 <section class="pv-sec"><h2 class="pv-h">Chips</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px">
@@ -578,6 +1256,20 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
   });
 </script>
+</div></section>
+<section class="pv-sec"><h2 class="pv-h">Segment</h2><div class="pv-box"><div id="seg" class="q-app" style="padding:24px;display:grid;gap:20px;justify-items:center;align-content:center;min-height:100%;box-sizing:border-box">
+  <div class="q-segment" role="tablist" aria-label="Period" style="width:min(100%,380px)">
+    <button class="q-segment__item" role="tab" aria-selected="true">Week</button>
+    <button class="q-segment__item" role="tab">Month</button>
+    <button class="q-segment__item" role="tab">Year</button>
+  </div>
+  <div class="q-segment q-segment--soft" role="tablist" aria-label="Meal" style="width:min(100%,380px)">
+    <button class="q-segment__item" role="tab">Breakfast</button>
+    <button class="q-segment__item" role="tab" aria-selected="true">Lunch</button>
+    <button class="q-segment__item" role="tab">Dinner</button>
+  </div>
+</div>
+<script>window.Quiete && Quiete.mount(document.getElementById('seg'));</script>
 </div></section>
 <section class="pv-sec"><h2 class="pv-h">Tab bar</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <nav id="bar" class="q-tabbar" role="tablist" style="max-width:420px">
@@ -767,6 +1459,63 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
       })(t0);
     }
     document.getElementById('tbtn').addEventListener('click', celebrate);
+  })();
+</script>
+</div></section>
+<section class="pv-sec"><h2 class="pv-h">Blur stack</h2><div class="pv-box"><div id="bs" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
+  <div class="q-blurstack" style="width:min(100%,360px)">
+    <button class="q-btn q-btn--primary q-blurstack__add" type="button" aria-label="Log a set">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>
+    </button>
+  </div>
+</div>
+<script>
+  (function () {
+    if (!window.Quiete) return;
+    var sets = [['Squat', '5 × 5 · 100 kg'], ['Bench press', '4 × 8 · 72.5 kg'], ['Deadlift', '3 × 5 · 140 kg'], ['Pull-ups', '4 × 10'], ['Overhead press', '4 × 6 · 47.5 kg'], ['Rows', '4 × 10 · 60 kg']];
+    var tints = ['', 'var(--tint-warm)', 'var(--tint-cool)', 'var(--accent-soft)'];
+    var n = 0;
+    Quiete.blurStack(document.querySelector('#bs .q-blurstack'), {
+      make: function () {
+        var s = sets[n % sets.length], d = document.createElement('div');
+        d.style.background = tints[n % tints.length] || '';
+        d.innerHTML = '<div style="flex:1"><p class="q-card__title" style="margin:0"></p><p class="q-card__meta q-num"></p></div>';
+        d.querySelector('.q-card__title').textContent = s[0];
+        d.querySelector('.q-card__meta').textContent = s[1];
+        n++;
+        return d;
+      }
+    });
+  })();
+</script>
+</div></section>
+<section class="pv-sec"><h2 class="pv-h">Glass wave</h2><div class="pv-box"><div id="gw" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
+  <div class="q-glass q-card" style="width:min(100%,360px);padding:16px;display:grid;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <p class="q-card__title">This week</p>
+      <button class="q-btn q-btn--primary q-btn--sm" type="button" data-q-sweep>Finish week</button>
+    </div>
+    <div id="gw-board" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px" aria-label="Workouts this week, by day and session"></div>
+    <div class="q-glass__card q-card" style="width:76%;text-align:center;box-shadow:var(--shadow-clay),var(--shadow-float)">
+      <p class="q-card__meta" style="margin:0">Week complete</p>
+      <p class="q-num" style="margin:4px 0;font:800 34px/40px var(--font-sans);letter-spacing:-0.02em">5 of 5</p>
+      <p class="q-card__meta" style="margin:0 0 12px">workouts · 12,450 kg lifted</p>
+      <button class="q-btn q-btn--soft q-btn--sm" type="button" data-q-reset>Back</button>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var board = document.getElementById('gw-board');
+    var fills = ['var(--tint-warm)', 'var(--tint-cool)'];
+    for (var r = 0; r < 5; r++) for (var c = 0; c < 7; c++) {
+      var t = document.createElement('i');
+      t.className = 'q-glass__tile';
+      var on = (r * 7 + c) % 3 !== 1;
+      t.style.cssText = 'display:block;aspect-ratio:1;border-radius:10px;background:' + (on ? fills[(r + c) % 2] : 'var(--surface-sunken)') + (on && (r + c) % 5 === 0 ? ';background:var(--accent-soft)' : '');
+      board.appendChild(t);
+    }
+    window.Quiete && Quiete.mount(document.getElementById('gw'));
   })();
 </script>
 </div></section>

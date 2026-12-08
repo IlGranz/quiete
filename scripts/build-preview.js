@@ -6,9 +6,13 @@ const proj = process.argv[2] || path.join(__dirname, '..', 'design-system');
 const outFile = process.argv[3] || path.join(__dirname, '..', 'index.html');
 const css = fs.readFileSync(path.join(proj, 'assets/Code/quiete.css'), 'utf8');
 const bundle = fs.readFileSync(path.join(proj, 'components/bundle.css'), 'utf8');
+const js = fs.readFileSync(path.join(proj, 'components/bundle.js'), 'utf8');
+if (/<\/script|<!--/i.test(js)) throw new Error('bundle.js must not contain a closing script tag or an HTML comment opener');
 const comps = [
-  ['Buttons', 'Button'], ['Cards', 'Card'], ['Text fields', 'Field'], ['Chips', 'Chip'],
-  ['Switch', 'Switch'], ['Tab bar', 'TabBar'], ['Toast', 'Toast'], ['Motion', 'Motion'],
+  ['Buttons', 'Button'], ['Loading button', 'LoadingButton'], ['Delete button', 'DeleteButton'],
+  ['Cards', 'Card'], ['Bottom sheet', 'BottomSheet'], ['Text fields', 'Field'], ['Chips', 'Chip'],
+  ['Switch', 'Switch'], ['Segment', 'Segment'], ['Tab bar', 'TabBar'], ['Toast', 'Toast'],
+  ['Motion', 'Motion'], ['Blur stack', 'BlurStack'], ['Glass wave', 'GlassWave'],
 ];
 const sections = comps.map(([title, c]) => {
   const html = fs.readFileSync(path.join(proj, 'components', c, 'preview.html'), 'utf8').split('\n').slice(1).join('\n');
@@ -37,6 +41,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 .pv-h { margin: 0 0 8px; font: 700 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
 .pv-box { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-clay-pressed); }
 </style>
+<script>
+${js}
+</script>
 </head>
 <body class="q-app">
 <header class="pv-top">

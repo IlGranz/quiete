@@ -1,0 +1,39 @@
+<!-- @dsCard group="Content" height=520 subtitle="The Sheet: rises softly, springs to each page, drag down to close" -->
+<div id="sh" class="q-app" style="position:relative;overflow:hidden;height:500px;display:grid;place-items:center;box-sizing:border-box">
+  <button class="q-btn q-btn--primary" type="button" id="sh-open">Plan this week</button>
+  <div class="q-sheet q-sheet--local" id="sh-sheet">
+    <div class="q-sheet__scrim"></div>
+    <section class="q-sheet__panel" role="dialog" aria-modal="true" aria-label="Plan this week">
+      <div class="q-sheet__grip"></div>
+      <div class="q-sheet__track">
+        <div class="q-sheet__page">
+          <p class="q-headline" style="margin:0 0 4px;font:600 17px/24px var(--font-sans)">How many dinners?</p>
+          <p class="q-muted" style="margin:0 0 16px;font-size:14px">Swipe or tap Next to keep going.</p>
+          <button class="q-btn q-btn--soft q-btn--block" type="button" data-q-next>Next</button>
+        </div>
+        <div class="q-sheet__page">
+          <p style="margin:0 0 12px;font:600 17px/24px var(--font-sans)">Pick the recipes</p>
+          <div style="display:grid;gap:10px;margin-bottom:16px">
+            <div class="q-card q-card--warm" style="padding:12px 16px"><p class="q-card__title">Mushroom risotto</p><p class="q-card__meta">35 min · serves 4</p></div>
+            <div class="q-card q-card--cool" style="padding:12px 16px"><p class="q-card__title">Pasta and chickpeas</p><p class="q-card__meta">30 min · serves 4</p></div>
+            <div class="q-card" style="padding:12px 16px"><p class="q-card__title">Lemon chicken</p><p class="q-card__meta">25 min · serves 2</p></div>
+          </div>
+          <button class="q-btn q-btn--soft q-btn--block" type="button" data-q-next>Next</button>
+        </div>
+        <div class="q-sheet__page">
+          <p style="margin:0 0 4px;font:600 17px/24px var(--font-sans)">All set</p>
+          <p class="q-muted" style="margin:0 0 16px;font-size:14px">3 dinners added to the shopping list.</p>
+          <button class="q-btn q-btn--primary q-btn--block" type="button" data-q-close>Done</button>
+        </div>
+      </div>
+      <div class="q-sheet__dots"></div>
+    </section>
+  </div>
+</div>
+<script>
+  (function () {
+    if (!window.Quiete) return;
+    var s = Quiete.sheet(document.getElementById('sh-sheet'));
+    document.getElementById('sh-open').addEventListener('click', s.open);
+  })();
+</script>

@@ -19,7 +19,7 @@ Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); onl
 - **Type:** Manrope (Google Fonts), tabular figures for numbers.
 - **Shape:** 4px spacing grid, generous radii, pill-shaped buttons.
 - **Material:** claymorphism. Surfaces look puffy (outer shadow, inner light on top, inner shade at the bottom) and squash when pressed. Text fields stay flat on purpose.
-- **Motion:** six signature moves (Breath, Press, Drop, Slide, Expand, Milestone) with shared durations and easing curves; reduced-motion falls back to fades only.
+- **Motion:** signature moves (Breath, Press, Drop, Slide, Expand, Milestone, Rise, Morph, Melt, Crossover, Sheet, Blur, Glass wave) with shared durations and easing curves; reduced-motion falls back to fades only.
 
 ## Repository layout
 
@@ -28,8 +28,8 @@ Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); onl
 | `index.html` | The interactive preview page served by GitHub Pages |
 | `design-system/tokens.json` | The single source of truth for every token |
 | `design-system/README.md`, `motion.md`, `app-themes.md`, `code.md` | The brand book |
-| `design-system/components/` | Per-component guidelines and live previews, plus `bundle.css` with all component styles |
-| `design-system/assets/Code/` | Ready-to-copy code: `quiete.css` (web), `quiete_theme.dart` (Flutter), `quiete.tokens.js` (React Native / JS) |
+| `design-system/components/` | Per-component guidelines and live previews, plus `bundle.css` (all component styles) and `bundle.js` (their behaviors, no dependencies) |
+| `design-system/assets/Code/` | Ready-to-copy code: `quiete.css` (web), `quiete_theme.dart` and `quiete_widgets.dart` (Flutter), `quiete.tokens.js` (React Native / JS) |
 | `scripts/` | Generators for the code files and the preview page |
 
 The brand book refers to files as `project/…`: in this repository that folder is `design-system/`.
@@ -44,6 +44,7 @@ The design system is also kept as a Claude design-system artifact; this reposito
 <html data-theme="recipes">
   <link rel="stylesheet" href="quiete.css">
   <link rel="stylesheet" href="bundle.css">
+  <script src="bundle.js" defer></script>
   <body class="q-app">
     <button class="q-btn q-btn--primary">Salva</button>
   </body>
@@ -73,4 +74,4 @@ const c = quiete.themes.recipes;
    node scripts/build-preview.js
    ```
 
-3. Copy the updated files from `design-system/assets/Code/` (and `design-system/components/bundle.css` for the web) into every app.
+3. Copy the updated files from `design-system/assets/Code/` (and `design-system/components/bundle.css` and `bundle.js` for the web) into every app.
