@@ -741,7 +741,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
       var old = icon.querySelector('.q-morph__spin');
       if (old) icon.replaceChild(cloud, old); else icon.insertBefore(cloud, icon.firstChild);
     }
-    var breath = cloud ? breathe(cloud, { manual: true, count: 150 }) : null;
+    var breath = cloud ? breathe(cloud, { manual: true, count: 150, spin: 4.5 }) : null;
     function set(state, msg, isError) {
       if (breath) {
         if (state === 'loading') breath.start();
@@ -1134,7 +1134,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   }
 
   /* ---------- Breathe: particle loader ----------
-     Quiete.breathe(el, {count, manual}) draws into a canvas inside el; returns {start, stop,
+     Quiete.breathe(el, {count, manual, spin}) draws into a canvas inside el; returns {start, stop,
      destroy}. With manual: true it waits for start() (the loading button does this). Points sit on a
      Fibonacci sphere; each frame they are pushed along their normal by a slow breath plus two
      travelling ripples, turned, put in perspective and drawn in depth layers (far = faint, small). */
@@ -1146,7 +1146,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     var ctx = canvas.getContext('2d');
     if (!ctx) return { stop: function () {} };
     var LAYERS = 9, W = 1, H = 1, dpr = 1, raf = 0, running = false, onScreen = true, color = '', frames = 0;
-    var wanted = !opts.manual;
+    var wanted = !opts.manual, spin = opts.spin || 1; // spin: turning speed, x the calm default
     var px = new Float32Array(0), py = new Float32Array(0), size = new Float32Array(0), layer = new Uint8Array(0);
     var base = [];
     var t0 = performance.now();
@@ -1185,7 +1185,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
       var R = Math.min(W, H) * 0.33, dot = Math.max(small ? 0.9 : 0.55, R / 120);
       var inhale = 0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 4.2);   // one breath every 4.2 s
       var swell = 1 + 0.09 * inhale, ripple = 0.06 + 0.09 * inhale, twist = 0.55 * Math.sin(t * 0.45);
-      var ay = t * 0.32, ax = 0.42 + 0.1 * Math.sin(t * 0.27);
+      var ay = t * 0.32 * spin, ax = 0.42 + 0.1 * Math.sin(t * 0.27);
       var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
       for (var i = 0; i < n; i++) {
         var k = i * 4, x = base[k], y = base[k + 1], z = base[k + 2];

@@ -286,7 +286,7 @@ class _QMorphButtonState extends State<QMorphButton> {
         icon = Text(widget.label, key: const ValueKey('l'), style: labelStyle.copyWith(color: fg), maxLines: 1);
       case _Morph.loading:
         // the Breathe cloud takes the place of a spinner
-        icon = QBreathe(key: const ValueKey('s'), size: 40, color: fg);
+        icon = QBreathe(key: const ValueKey('s'), size: 40, color: fg, spin: 4.5);
       case _Morph.done:
         icon = _DrawnIcon(key: const ValueKey('d'), color: fg, check: true);
       case _Morph.error:
@@ -1445,9 +1445,11 @@ class _WavePainter extends CustomPainter {
 /// and out (one breath every 4.2 s) while two ripples travel over it, drawn in depth layers in
 /// [color] (accent-ink by default). Still with reduced motion.
 class QBreathe extends StatefulWidget {
-  const QBreathe({super.key, this.size = 160, this.color});
+  const QBreathe({super.key, this.size = 160, this.color, this.spin = 1});
   final double size;
   final Color? color;
+  /// Turning speed, times the calm default (the loading button uses 4.5).
+  final double spin;
   @override
   State<QBreathe> createState() => _QBreatheState();
 }
@@ -1496,7 +1498,7 @@ class _QBreatheState extends State<QBreathe> with SingleTickerProviderStateMixin
       child: SizedBox.square(
         dimension: widget.size,
         child: CustomPaint(
-          painter: _BreathePainter(_clock, widget.color ?? _colors(context).accentInk, _base, _hour.toDouble()),
+          painter: _BreathePainter(_clock, widget.color ?? _colors(context).accentInk, _base, _hour.toDouble(), widget.spin),
         ),
       ),
     );
@@ -1504,11 +1506,11 @@ class _QBreatheState extends State<QBreathe> with SingleTickerProviderStateMixin
 }
 
 class _BreathePainter extends CustomPainter {
-  _BreathePainter(this.clock, this.color, this.base, this.span) : super(repaint: clock);
+  _BreathePainter(this.clock, this.color, this.base, this.span, this.spin) : super(repaint: clock);
   final Animation<double> clock;
   final Color color;
   final Float32List base;
-  final double span;
+  final double span, spin;
   static const _layers = 9;
 
   @override
@@ -1519,7 +1521,7 @@ class _BreathePainter extends CustomPainter {
     final rad = math.min(w, h) * 0.33, dot = math.max(small ? 0.9 : 0.55, rad / 120);
     final inhale = 0.5 - 0.5 * math.cos(t * math.pi * 2 / 4.2);
     final swell = 1 + 0.09 * inhale, ripple = 0.06 + 0.09 * inhale, twist = 0.55 * math.sin(t * 0.45);
-    final ay = t * 0.32, ax = 0.42 + 0.1 * math.sin(t * 0.27);
+    final ay = t * 0.32 * spin, ax = 0.42 + 0.1 * math.sin(t * 0.27);
     final cy = math.cos(ay), sy = math.sin(ay), cx = math.cos(ax), sx = math.sin(ax);
     final buf = List.generate(_layers, (_) => Float32List(n * 2));
     final count = List.filled(_layers, 0);
@@ -1563,7 +1565,7 @@ class _BreathePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BreathePainter old) => old.color != color || old.base != base;
+  bool shouldRepaint(_BreathePainter old) => old.color != color || old.base != base || old.spin != spin;
 }
 
 /// Theme switch with a circular reveal. Wrap the app's content once, for example

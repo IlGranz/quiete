@@ -4,7 +4,7 @@ The loading button shows the whole life of an action in one place: its label shr
 
 **Use**: `Quiete.morph(button, {done: 'Saved', error: 'No connection, try again'}).run(task)` where `task` returns a Promise; resolved means done, rejected means error (an `Error` message overrides the error text).
 
-**Motion: the Morph.** The pill narrows to a 52px circle in `dur-slow` · `ease-glide` while the label blurs and fades; a small Breathe cloud (44px, about 150 particles) fades in and breathes while the task runs; it stops drawing as soon as the button leaves the loading state. The check or alert draws itself with `ease-settle`. On error the button turns into a `surface` circle with `danger` ink. Back to idle the label comes into focus again.
+**Motion: the Morph.** The pill narrows to a 52px circle in `dur-slow` · `ease-glide` while the label blurs and fades; a small Breathe cloud (44px, about 150 particles, turning 4.5 times faster than the calm default) fades in and breathes while the task runs; it stops drawing as soon as the button leaves the loading state. The check or alert draws itself with `ease-settle`. On error the button turns into a `surface` circle with `danger` ink. Back to idle the label comes into focus again.
 
 **What you provide**: a verb label, the task, short done and error texts.
 
