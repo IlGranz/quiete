@@ -1,8 +1,8 @@
-The bottom navigation bar is a clay pill on `surface` (`shadow-clay`), with an `accent-soft` recess (`shadow-clay-pressed`) that slides from one item to the next.
+The bottom navigation bar is a clay pill on `surface` (`shadow-clay`), with an `accent-soft` recess (`shadow-clay-pressed`) that moves from one item to the next with the fluid move shared with the segmented control.
 
-**Structure**: `<nav class="q-tabbar" role="tablist">` containing a `q-tabbar__pill` (decorative) and 3–5 `q-tabbar__tab` (`role="tab"`, `aria-selected`), each with a 22px Lucide icon and a one-word label.
+**Structure**: `<nav class="q-tabbar" role="tablist">` containing 3–5 `q-tabbar__tab` (`role="tab"`, `aria-selected`), each with a 22px Lucide icon and a one-word label. `Quiete.mount()` (or `Quiete.tabbar(el)`) adds the pill and a colored copy of the labels.
 
-**The Slide**: when the item changes, the pill stretches toward the new position, then narrows onto the chosen item (`ease-glide`, a little longer than `dur-base`). The active item turns `accent-ink` and its icon lifts by one pixel.
+**Motion: the fluid move.** The pill travels for `dur-gentle` on `ease-fluid` (0.4, 0, 0.2, 1): it sets off slowly, speeds up and lands softly. While it travels it blurs a little (up to 5px) and comes back sharp as it lands, and the two labels involved blur and sharpen with it. The label colors swap exactly where the pill passes. A held item sinks to 0.96. Fires `q-change` with `detail.index`.
 
 **What you provide**: the items (icon + label), the active item, the navigation.
 
@@ -14,4 +14,6 @@ The bottom navigation bar is a clay pill on `surface` (`shadow-clay`), with an `
 - More than 5 items, or items without a label.
 - A pill filled with `accent`: it stays `accent-soft`; the filled accent is for the main action.
 
-In Flutter: a `Stack` with `AnimatedPositioned` (or `AnimatedAlign`) for the pill, curve `QCurves.glide`.
+**Credits**: the motion is inspired by the "fluid tab interaction" demo by Enzo Manuel Mangano (reactiive.io); the code here is written from scratch.
+
+**Flutter**: `QTabBar(items: [...], index: i, onChanged: ...)` in `quiete_widgets.dart` (pill on `QCurves.fluid`, `ImageFiltered` blur pulse, `ClipPath` crossover of the labels).

@@ -12,14 +12,14 @@ Quiete is the shared design system for my personal apps: one typeface, one spaci
 | `gym-yellow` | Gym | Dark, warm black with yellow |
 | `gym-blue` | Gym (variant) | Dark, cool black with light blue |
 
-Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); only the values change. An app picks one theme and never switches it.
+Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); only the values change. An app usually keeps one theme; the theme switch (a circular reveal from the button) is for places that show more than one, like the preview page.
 
 ## What is shared
 
 - **Type:** Manrope (Google Fonts), tabular figures for numbers.
 - **Shape:** 4px spacing grid, generous radii, pill-shaped buttons.
 - **Material:** claymorphism. Surfaces look puffy (outer shadow, inner light on top, inner shade at the bottom) and squash when pressed. Text fields stay flat on purpose.
-- **Motion:** signature moves (Breath, Press, Drop, Slide, Expand, Milestone, Rise, Morph, Melt, Crossover, Sheet, Blur, Glass wave) with shared durations and easing curves; reduced-motion falls back to fades only.
+- **Motion:** signature moves (Breath, Press, Drop, Fluid, Expand, Milestone, Rise, Morph, Melt, Sheet, Blur, Finish wave, Breathe, Reveal) with shared durations and easing curves; reduced-motion falls back to fades only.
 
 ## Repository layout
 

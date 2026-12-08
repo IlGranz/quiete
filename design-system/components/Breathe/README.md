@@ -1,0 +1,17 @@
+Breathe is the loader for screens and sections: a cloud of particles on a slowly turning sphere that breathes in and out, about one breath every 4 seconds, while soft ripples travel over it. Calm on purpose: something is happening, nothing is wrong.
+
+**Structure**: `<div class="q-breathe"></div>` inside a `role="status"` wrapper with an `aria-label` (or a visible line of text). `Quiete.mount()` (or `Quiete.breathe(el)`) adds a canvas and draws into it in the element's text color: `accent-ink` by default, `q-breathe--ink` for `ink`. Sizes: default 160px, `q-breathe--sm` 72px, `q-breathe--lg` 280px, or any width (it stays square). The number of particles follows the size (about 260 to 6,000).
+
+**Motion**: points sit on a Fibonacci sphere; each frame they are pushed along their normal by the breath (+9% at full inhale) and two travelling ripples, the sphere turns slowly on a tilted axis, and the points are drawn in depth layers (far ones faint and small). It pauses when off screen or in a hidden tab. With reduced motion it draws one still frame that only fades gently.
+
+**Do**
+- Use it when the wait is longer than about half a second: a list loading, a sync, an import.
+- Pair it with a short line of text that says what is loading.
+
+**Don't**
+- Put it inside buttons: the Morph button has its own small spinner.
+- Show two at once in the same view.
+
+**Credits**: inspired by the "particle breath" effect on limot.dev; the code here is written from scratch.
+
+**Flutter**: `QBreathe(size: 160)` in `quiete_widgets.dart` (a `CustomPainter` on a repeating ticker, same math).

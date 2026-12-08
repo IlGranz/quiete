@@ -29,9 +29,11 @@
     svg.setAttribute('width', '0');
     svg.setAttribute('height', '0');
     svg.style.position = 'absolute';
-    var html = '<filter id="q-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>' +
-      '<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/>' +
-      '<feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>';
+    // q-goo: blur + a steep alpha threshold make the bridge between shapes (about a 1px edge);
+    // the crisp shapes are then laid back on top, so their outline never goes soft or grey.
+    var html = '<filter id="q-goo" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>' +
+      '<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -12" result="g"/>' +
+      '<feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
     for (var i = 1; i <= BLUR_LEVELS; i++) {
       html += '<filter id="q-vblur-' + i + '" x="-10%" y="-60%" width="120%" height="220%">' +
         '<feGaussianBlur stdDeviation="0 ' + (i * 1.4).toFixed(1) + '"/></filter>';
@@ -124,7 +126,7 @@
     var faces = main.children;
     var w = 0;
     for (var i = 0; i < faces.length; i++) w = Math.max(w, faces[i].scrollWidth);
-    el.style.setProperty('--q-melt-w', Math.max(120, Math.ceil(w) + 48) + 'px');
+    el.style.setProperty('--q-melt-w', Math.max(140, Math.ceil(w) + 56) + 'px');
     function arm(on) {
       el.classList.toggle('is-armed', on);
       main.setAttribute('aria-label', on ? faces[faces.length - 1].textContent : faces[0].textContent);
@@ -140,33 +142,54 @@
     return { arm: arm };
   }
 
-  /* ---------- Segment: fluid segmented control ---------- */
-  function segment(el, onChange) {
-    var items = Array.prototype.slice.call(el.querySelectorAll('.q-segment__item'));
-    var ink = el.querySelector('.q-segment__ink');
+  /* ---------- Fluid pill: segmented control and tab bar ----------
+     The pill sets off slowly, speeds up and lands softly; on the way it blurs a little and comes
+     back sharp as it lands (the "blur out"), together with the two labels involved. */
+  function fluid(el, cls, onChange) {
+    var items = Array.prototype.slice.call(el.querySelectorAll('.' + cls + '__' + (cls === 'q-tabbar' ? 'tab' : 'item')));
+    if (!items.length) return { select: function () {} };
+    var ink = el.querySelector('.' + cls + '__ink');
     if (!ink) {
       ink = doc.createElement('div');
-      ink.className = 'q-segment__ink';
+      ink.className = cls + '__ink';
       ink.setAttribute('aria-hidden', 'true');
-      items.forEach(function (b) { var s = doc.createElement('span'); s.textContent = b.textContent.trim(); ink.appendChild(s); });
+      items.forEach(function (b) { var s = doc.createElement('span'); s.innerHTML = b.innerHTML; ink.appendChild(s); });
       el.appendChild(ink);
     }
-    if (!el.querySelector('.q-segment__pill')) {
-      var p = doc.createElement('span');
-      p.className = 'q-segment__pill';
-      p.setAttribute('aria-hidden', 'true');
-      el.insertBefore(p, el.firstChild);
+    var pill = el.querySelector('.' + cls + '__pill');
+    if (!pill) {
+      pill = doc.createElement('span');
+      pill.className = cls + '__pill';
+      pill.setAttribute('aria-hidden', 'true');
+      el.insertBefore(pill, el.firstChild);
     }
+    var copies = ink.children;
+    function current() { return Math.max(0, items.findIndex(function (b) { return b.getAttribute('aria-selected') === 'true'; })); }
     function place(b, instant) {
       if (instant) el.classList.add('q-no-anim');
-      el.style.setProperty('--x', (b.offsetLeft - 4) + 'px');
+      var pad = parseFloat(getComputedStyle(el).paddingLeft) || 0;
+      el.style.setProperty('--x', (b.offsetLeft - pad) + 'px');
       el.style.setProperty('--w', b.offsetWidth + 'px');
       if (instant) { void el.offsetWidth; el.classList.remove('q-no-anim'); }
     }
+    function pulse(node, px, dur) {
+      if (!node || !node.animate) return;
+      node.animate([{ filter: 'blur(0px)' }, { filter: 'blur(' + px + 'px)', offset: 0.42 }, { filter: 'blur(0px)' }],
+        { duration: dur, easing: 'ease-in-out' });
+    }
     function select(i) {
+      var prev = current();
       items.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
+      if (i === prev) return;
       place(items[i]);
+      if (!reduced()) {
+        var dur = ms('--dur-gentle', 900);
+        pulse(pill, 5, dur);
+        if (pill.animate) pill.animate([{ scale: '1' }, { scale: '1.05 0.9', offset: 0.42 }, { scale: '1' }], { duration: dur, easing: 'ease-in-out' });
+        [prev, i].forEach(function (k) { pulse(items[k], 2.5, dur); pulse(copies[k], 2.5, dur); });
+      }
       if (onChange) onChange(i);
+      el.dispatchEvent(new CustomEvent('q-change', { bubbles: true, detail: { index: i } }));
     }
     items.forEach(function (b, i) {
       b.addEventListener('click', function () { select(i); });
@@ -176,16 +199,19 @@
         var n = (i + d + items.length) % items.length;
         select(n); items[n].focus();
       });
+      // held: the cell (and its colored copy) sinks to 0.96
+      function hold(on) { b.classList.toggle('is-held', on); if (copies[i]) copies[i].classList.toggle('is-held', on); }
+      b.addEventListener('pointerdown', function () { hold(true); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { b.addEventListener(t, function () { hold(false); }); });
     });
-    var start = Math.max(0, items.findIndex(function (b) { return b.getAttribute('aria-selected') === 'true'; }));
+    var start = current();
     items.forEach(function (b, j) { b.setAttribute('aria-selected', j === start ? 'true' : 'false'); b.tabIndex = j === start ? 0 : -1; });
     place(items[start], true);
-    if (window.ResizeObserver) new ResizeObserver(function () {
-      var cur = items.findIndex(function (b) { return b.getAttribute('aria-selected') === 'true'; });
-      place(items[Math.max(0, cur)], true);
-    }).observe(el);
+    if (window.ResizeObserver) new ResizeObserver(function () { place(items[current()], true); }).observe(el);
     return { select: select };
   }
+  function segment(el, onChange) { return fluid(el, 'q-segment', onChange); }
+  function tabbar(el, onChange) { return fluid(el, 'q-tabbar', onChange); }
 
   /* ---------- Sheet: bottom sheet ---------- */
   function sheet(el) {
@@ -194,38 +220,51 @@
     var track = el.querySelector('.q-sheet__track');
     var pages = track ? Array.prototype.slice.call(track.children) : [];
     var dots = el.querySelector('.q-sheet__dots');
-    var page = 0, lastFocus = null;
+    var page = 0, lastFocus = null, homeTimer = 0;
+    var CLOSE_AT = 100; // px dragged down to close on release
     if (dots && !dots.children.length && pages.length > 1) pages.forEach(function () { dots.appendChild(doc.createElement('i')); });
 
     // grip above the pages + dots below them
     function chrome() { return (track ? track.offsetTop : 0) + (dots ? dots.offsetHeight : 0); }
-    function fit() {
-      if (!pages.length) return;
-      panel.style.height = (chrome() + pages[page].offsetHeight) + 'px';
+    function heightAt(pos) { // pos: page position, may be fractional while swiping
+      var i = Math.max(0, Math.min(pages.length - 1, Math.floor(pos))), j = Math.min(pages.length - 1, i + 1), f = pos - i;
+      return chrome() + pages[i].offsetHeight * (1 - f) + pages[j].offsetHeight * f;
     }
-    function go(i) {
-      if (!pages.length) return;
-      page = Math.max(0, Math.min(pages.length - 1, i));
-      var from = panel.offsetHeight, extra = chrome();
-      track.style.transform = 'translateX(' + (-100 * page) + '%)';
-      panel.style.height = from + 'px';
-      void panel.offsetHeight;
-      panel.style.height = (extra + pages[page].offsetHeight) + 'px';
-      if (dots) Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle('is-on', j === page); });
-      pages.forEach(function (p, j) { p.inert = j !== page; });
+    function mark(i) {
+      if (i === page && dots && dots.querySelector('.is-on')) return;
+      page = i;
+      if (dots) Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle('is-on', j === i); });
+      el.dispatchEvent(new CustomEvent('q-page', { bubbles: true, detail: { index: i } }));
     }
+    function fit() { if (pages.length) panel.style.height = heightAt(page) + 'px'; }
+    function go(i, instant) {
+      if (!pages.length) return;
+      i = Math.max(0, Math.min(pages.length - 1, i));
+      track.scrollTo({ left: i * track.clientWidth, behavior: instant || reduced() ? 'auto' : 'smooth' });
+      mark(i);
+      panel.style.height = heightAt(i) + 'px';
+    }
+    // The height follows the swipe: it chases the blend of the two pages in view.
+    if (track) track.addEventListener('scroll', function () {
+      var pos = track.scrollLeft / Math.max(1, track.clientWidth);
+      if (el.classList.contains('is-open')) panel.style.height = heightAt(pos) + 'px';
+      mark(Math.round(pos));
+    }, { passive: true });
     function open() {
+      clearTimeout(homeTimer);
       lastFocus = doc.activeElement;
-      panel.style.height = '';
       el.classList.add('is-open');
-      go(0);
+      go(page, true);
       panel.setAttribute('tabindex', '-1');
       setTimeout(function () { panel.focus({ preventScroll: true }); }, 50);
     }
     function close() {
       el.classList.remove('is-open');
       panel.style.transform = '';
+      scrim.style.opacity = '';
       if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+      // back to the first page once the sheet is out of sight
+      homeTimer = setTimeout(function () { if (!el.classList.contains('is-open')) go(0, true); }, ms('--dur-slow', 520) + 80);
     }
     scrim.addEventListener('click', close);
     el.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
@@ -233,42 +272,52 @@
     each(el, '[data-q-next]', function (b) { b.addEventListener('click', function () { go(page + 1); }); });
     each(el, '[data-q-prev]', function (b) { b.addEventListener('click', function () { go(page - 1); }); });
 
-    // Drag: vertical moves the sheet, horizontal turns the page.
-    var sx = 0, sy = 0, axis = null, t0 = 0, dy = 0, dx = 0, id = null;
+    // Drag. The first 10px decide: down/up moves the sheet 1:1, sideways turns the pages.
+    // Touch scrolls the pages natively (touch-action: pan-x on the track); a mouse drags them here.
+    var sx = 0, sy = 0, axis = null, dy = 0, dx = 0, id = null, startLeft = 0, samples = [];
     panel.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0 || e.target.closest('input, textarea, select, button, a')) return;
-      id = e.pointerId; sx = e.clientX; sy = e.clientY; axis = null; dy = dx = 0; t0 = performance.now();
+      if (e.button !== 0 || e.target.closest('input, textarea, select, button, a, label')) return;
+      id = e.pointerId; sx = e.clientX; sy = e.clientY; axis = null; dy = dx = 0;
+      startLeft = track ? track.scrollLeft : 0; samples = [];
     });
     panel.addEventListener('pointermove', function (e) {
       if (e.pointerId !== id) return;
       dx = e.clientX - sx; dy = e.clientY - sy;
-      if (!axis && Math.abs(dx) + Math.abs(dy) > 8) {
+      samples.push([performance.now(), dy, dx]);
+      if (samples.length > 6) samples.shift();
+      if (!axis && Math.hypot(dx, dy) > 10) {
         axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
-        panel.setPointerCapture(id);
+        if (axis === 'x' && (e.pointerType !== 'mouse' || !track)) { id = null; axis = null; return; }
+        try { panel.setPointerCapture(id); } catch (err) { /* synthetic pointer */ }
         el.classList.add('is-dragging');
+        if (axis === 'x') track.classList.add('is-grabbed');
       }
       if (axis === 'y') {
-        var y = dy > 0 ? dy : dy / 4; // a little give when pulled up
+        var y = dy > 0 ? dy : -Math.sqrt(-dy) * 2; // 1:1 down, a little give up
         panel.style.transform = 'translateY(' + y + 'px)';
-        scrim.style.opacity = String(Math.max(0, 1 - Math.max(0, dy) / panel.offsetHeight));
-      } else if (axis === 'x' && track) {
-        var edge = (page === 0 && dx > 0) || (page === pages.length - 1 && dx < 0);
-        track.style.transition = 'none';
-        track.style.transform = 'translateX(calc(' + (-100 * page) + '% + ' + (edge ? dx / 3 : dx) + 'px))';
+        scrim.style.opacity = String(Math.max(0, 1 - Math.max(0, dy) / Math.max(1, panel.offsetHeight)));
+      } else if (axis === 'x') {
+        track.scrollLeft = startLeft - dx;
       }
     });
+    function velocity(k) { // px per ms over the last few moves
+      if (samples.length < 2) return 0;
+      var a = samples[0], b = samples[samples.length - 1];
+      return (b[k] - a[k]) / Math.max(1, b[0] - a[0]);
+    }
     function end(e) {
       if (e.pointerId !== id) return;
       id = null;
       el.classList.remove('is-dragging');
-      scrim.style.opacity = '';
-      var v = dy / Math.max(1, performance.now() - t0);
       if (axis === 'y') {
+        scrim.style.opacity = '';
         panel.style.transform = '';
-        if (dy > panel.offsetHeight * 0.3 || v > 0.6) close();
-      } else if (axis === 'x' && track) {
-        track.style.transition = '';
-        if (dx < -50) go(page + 1); else if (dx > 50) go(page - 1); else go(page);
+        if (dy > CLOSE_AT || velocity(1) > 0.8) close();
+      } else if (axis === 'x') {
+        var v = velocity(2), pos = track.scrollLeft / Math.max(1, track.clientWidth);
+        go(v < -0.4 ? Math.ceil(pos) : v > 0.4 ? Math.floor(pos) : Math.round(pos));
+        // snapping comes back once the smooth scroll has landed, so it cannot cut it short
+        setTimeout(function () { track.classList.remove('is-grabbed'); }, ms('--dur-slow', 520) + 250);
       }
       axis = null;
     }
@@ -333,37 +382,222 @@
     return { add: push };
   }
 
-  /* ---------- Glass wave: sweep into haze ---------- */
-  function glassWave(el) {
-    var tiles = el.querySelectorAll('.q-glass__tile');
-    if (!el.querySelector('.q-glass__wave')) {
-      var w = doc.createElement('div');
-      w.className = 'q-glass__wave';
-      w.setAttribute('aria-hidden', 'true');
-      el.appendChild(w);
+  /* ---------- Finish wave: the moment a big task ends ----------
+     Quiete.finish(el).play(fromElement) — the wave starts at fromElement's centre (the button
+     that was pressed). [data-q-finish] buttons inside el play it, [data-q-finish-back] closes it.
+     Fires "q-finish" on el when the summary appears. */
+  function finish(el, opts) {
+    opts = opts || {};
+    var fx = el.querySelector('.q-finish__fx');
+    if (!fx) {
+      fx = doc.createElement('div');
+      fx.className = 'q-finish__fx';
+      fx.setAttribute('aria-hidden', 'true');
+      fx.innerHTML = '<div class="q-finish__haze"></div><div class="q-finish__ring"></div><div class="q-finish__aura"></div>';
+      el.appendChild(fx);
     }
-    function delays() {
-      var eb = el.getBoundingClientRect(), dur = ms('--dur-gentle', 900) * 1.4;
-      Array.prototype.forEach.call(tiles, function (t) {
-        var b = t.getBoundingClientRect();
-        // when the slanted edge of the wave reaches the tile's centre
-        var x = (b.left - eb.left + b.width / 2 + (b.top - eb.top) * 0.18) / (eb.width * 1.2);
-        t.style.setProperty('--d', Math.round(Math.max(0, x) * dur * 0.75) + 'ms');
-      });
+    var summary = el.querySelector('.q-finish__summary');
+    if (summary) Array.prototype.forEach.call(summary.children, function (c, i) { c.style.setProperty('--i', i); });
+    var raf = 0, busy = false, lastFocus = null;
+    function set(r, band, a) {
+      fx.style.setProperty('--r', r.toFixed(1) + 'px');
+      fx.style.setProperty('--band', band.toFixed(1) + 'px');
+      fx.style.setProperty('--a', a.toFixed(1) + 'deg');
     }
-    function sweep() {
-      el.classList.remove('is-resetting');
-      delays();
-      void el.offsetWidth;
-      el.classList.add('is-swept');
+    function showSummary() {
+      if (el.classList.contains('is-summary')) return;
+      el.classList.add('is-summary');
+      el.dispatchEvent(new CustomEvent('q-finish', { bubbles: true }));
+      if (summary) {
+        var target = summary.querySelector('[autofocus], button');
+        setTimeout(function () { if (target) target.focus({ preventScroll: true }); }, ms('--dur-slow', 520));
+      }
+    }
+    function play(from) {
+      if (busy) return;
+      busy = true;
+      lastFocus = doc.activeElement;
+      var eb = el.getBoundingClientRect(), ox = eb.width / 2, oy = eb.height / 2;
+      if (from && from.getBoundingClientRect) {
+        var b = from.getBoundingClientRect();
+        ox = b.left - eb.left + b.width / 2; oy = b.top - eb.top + b.height / 2;
+      }
+      fx.style.setProperty('--ox', ox + 'px');
+      fx.style.setProperty('--oy', oy + 'px');
+      var far = Math.max(Math.hypot(ox, oy), Math.hypot(eb.width - ox, oy), Math.hypot(ox, eb.height - oy), Math.hypot(eb.width - ox, eb.height - oy));
+      el.classList.remove('is-leaving');
+      set(0, 20, 0);
+      el.classList.add('is-finishing');
+      if (reduced()) { set(far + 400, 40, 0); return showSummary(); }
+      var lead = ms('--dur-base', 320);              // the aura lights up first
+      var dur = opts.duration || ms('--dur-gentle', 900) * 1.9;
+      var end = far + 260, t0 = performance.now() + lead;
+      cancelAnimationFrame(raf);
+      (function tick(now) {
+        var p = Math.max(0, Math.min(1, (now - t0) / dur));
+        var e = p * p * (0.6 + 0.4 * p);               // slow start, then it gathers speed
+        var r = 16 + (end - 16) * e;
+        set(r, 22 + r * 0.14, (now / 14) % 360);
+        if (p > 0.62) showSummary();
+        if (p < 1) raf = requestAnimationFrame(tick);
+      })(performance.now());
     }
     function reset() {
-      el.classList.add('is-resetting');
-      setTimeout(function () { el.classList.remove('is-swept', 'is-resetting'); }, ms('--dur-slow', 520));
+      if (!busy) return;
+      el.classList.add('is-leaving');
+      setTimeout(function () {
+        cancelAnimationFrame(raf);
+        el.classList.remove('is-finishing', 'is-summary', 'is-leaving');
+        set(0, 20, 0);
+        busy = false;
+        if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+      }, 380);
     }
-    each(el, '[data-q-sweep]', function (b) { b.addEventListener('click', sweep); });
-    each(el, '[data-q-reset]', function (b) { b.addEventListener('click', reset); });
-    return { sweep: sweep, reset: reset };
+    each(el, '[data-q-finish]', function (b) { b.addEventListener('click', function () { play(b); }); });
+    each(el, '[data-q-finish-back]', function (b) { b.addEventListener('click', reset); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape' && el.classList.contains('is-summary')) reset(); });
+    return { play: play, reset: reset };
+  }
+
+  /* ---------- Breathe: particle loader ----------
+     Quiete.breathe(el, {count}) draws into a canvas inside el; returns {stop}. Points sit on a
+     Fibonacci sphere; each frame they are pushed along their normal by a slow breath plus two
+     travelling ripples, turned, put in perspective and drawn in depth layers (far = faint, small). */
+  function breathe(el, opts) {
+    opts = opts || {};
+    var canvas = el.querySelector('canvas');
+    if (!canvas) { canvas = doc.createElement('canvas'); el.appendChild(canvas); }
+    canvas.setAttribute('aria-hidden', 'true');
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return { stop: function () {} };
+    var LAYERS = 9, W = 1, H = 1, dpr = 1, raf = 0, running = false, onScreen = true, color = '', frames = 0;
+    var px = new Float32Array(0), py = new Float32Array(0), size = new Float32Array(0), layer = new Uint8Array(0);
+    var base = [];
+    var t0 = performance.now();
+    function build(n) {
+      base = [];
+      var golden = Math.PI * (3 - Math.sqrt(5));
+      for (var i = 0; i < n; i++) {
+        var y = 1 - (i + 0.5) / n * 2, rr = Math.sqrt(1 - y * y), th = golden * i;
+        var h = Math.sin(i * 12.9898) * 43758.5453; h -= Math.floor(h);
+        var j = Math.sin(i * 78.233) * 12543.31; j -= Math.floor(j);
+        // a little jitter so the points never read as a grid
+        var x = Math.cos(th) * rr + (h - 0.5) * 0.03, z = Math.sin(th) * rr + (j - 0.5) * 0.03;
+        base.push(x, y + (j - h) * 0.02, z, 0.5 + h * 0.8);
+      }
+      px = new Float32Array(n); py = new Float32Array(n); size = new Float32Array(n); layer = new Uint8Array(n);
+    }
+    function resize() {
+      var b = el.getBoundingClientRect();
+      W = Math.max(1, b.width); H = Math.max(1, b.height);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      var n = opts.count || Math.max(260, Math.min(6000, Math.round(W * H * 0.085)));
+      if (n * 4 !== base.length) build(n);
+      color = getComputedStyle(el).color;
+      draw(performance.now());
+    }
+    function draw(now) {
+      var t = (now - t0) / 1000, n = base.length / 4;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (++frames % 60 === 0) color = getComputedStyle(el).color;
+      ctx.fillStyle = color;
+      var R = Math.min(W, H) * 0.33, dot = Math.max(0.55, R / 120);
+      var inhale = 0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 4.2);   // one breath every 4.2 s
+      var swell = 1 + 0.09 * inhale, ripple = 0.06 + 0.09 * inhale, twist = 0.55 * Math.sin(t * 0.45);
+      var ay = t * 0.32, ax = 0.42 + 0.1 * Math.sin(t * 0.27);
+      var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+      for (var i = 0; i < n; i++) {
+        var k = i * 4, x = base[k], y = base[k + 1], z = base[k + 2];
+        var d = swell + ripple * Math.sin(2.6 * x + 1.5 * t) * Math.cos(2.2 * y - 1.2 * t) + 0.035 * Math.sin(4.4 * z + 3.1 * y + 2.1 * t);
+        x *= d * 1.08; y *= d * 0.9; z *= d;
+        // twist: the top and the bottom turn a little against each other
+        var tw = twist * y, ct = Math.cos(tw), st = Math.sin(tw), xt = x * ct + z * st;
+        z = z * ct - x * st; x = xt;
+        var x1 = x * cy + z * sy, z1 = z * cy - x * sy;
+        var y1 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+        var f = 3 / (3 - z2);
+        px[i] = W / 2 + x1 * R * f; py[i] = H / 2 + y1 * R * f;
+        var l = Math.floor((z2 + 1.2) / 2.4 * LAYERS);
+        layer[i] = l < 0 ? 0 : l >= LAYERS ? LAYERS - 1 : l;
+        size[i] = dot * base[k + 3] * f;
+      }
+      for (var L = 0; L < LAYERS; L++) {
+        ctx.globalAlpha = 0.1 + 0.8 * L / (LAYERS - 1);
+        ctx.beginPath();
+        for (var j = 0; j < n; j++) {
+          if (layer[j] !== L) continue;
+          var s = size[j] * (0.75 + 0.35 * L / (LAYERS - 1));
+          ctx.moveTo(px[j] + s, py[j]);
+          ctx.arc(px[j], py[j], s, 0, 6.2832);
+        }
+        ctx.fill();
+      }
+      // a few motes drifting on a wide orbit
+      for (var m = 0; m < 14; m++) {
+        var ang = m * 2.39996 + t * 0.12, orb = R * (1.32 + 0.08 * Math.sin(t * 0.3 + m));
+        ctx.globalAlpha = 0.15 + 0.25 * (0.5 + 0.5 * Math.sin(t * 0.6 + m * 1.7));
+        ctx.beginPath();
+        ctx.arc(W / 2 + Math.cos(ang) * orb * 1.06, H / 2 + Math.sin(ang) * orb * 0.86, dot * 0.9, 0, 6.2832);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
+    function update() {
+      var should = onScreen && !doc.hidden && !reduced();
+      if (should && !running) { running = true; raf = requestAnimationFrame(loop); }
+      else if (!should && running) { running = false; cancelAnimationFrame(raf); }
+    }
+    resize();
+    var ro = window.ResizeObserver ? new ResizeObserver(resize) : null;
+    if (ro) ro.observe(el);
+    var io = window.IntersectionObserver ? new IntersectionObserver(function (en) { onScreen = en[0].isIntersecting; update(); }) : null;
+    if (io) io.observe(el);
+    doc.addEventListener('visibilitychange', update);
+    update();
+    return {
+      stop: function () {
+        running = false; cancelAnimationFrame(raf);
+        if (ro) ro.disconnect(); if (io) io.disconnect();
+        doc.removeEventListener('visibilitychange', update);
+      }
+    };
+  }
+
+  /* ---------- Theme switch: circular reveal ----------
+     Quiete.theme(name, fromElement) sets data-theme on <html>; the new theme grows as a circle
+     out of fromElement. Buttons with data-q-theme="name" switch to that theme; a .q-themeswitch
+     button cycles through its data-q-themes list (default "recipes gym-yellow"). */
+  function theme(name, from) {
+    var root = doc.documentElement;
+    if (!name || root.getAttribute('data-theme') === name) return Promise.resolve();
+    function apply() {
+      root.setAttribute('data-theme', name);
+      root.dispatchEvent(new CustomEvent('q-theme', { bubbles: true, detail: { theme: name } }));
+    }
+    if (!doc.startViewTransition || reduced()) { apply(); return Promise.resolve(); }
+    var vw = window.innerWidth, vh = window.innerHeight, x = vw / 2, y = vh / 2;
+    if (from && from.getBoundingClientRect) {
+      var b = from.getBoundingClientRect();
+      x = b.left + b.width / 2; y = b.top + b.height / 2;
+    }
+    var r = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y));
+    root.classList.add('q-theming');
+    var vt = doc.startViewTransition(apply);
+    vt.ready.then(function () {
+      root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
+        { duration: ms('--dur-gentle', 900) * 0.8, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' });
+    }, function () {});
+    return vt.finished.then(function () { root.classList.remove('q-theming'); }, function () { root.classList.remove('q-theming'); });
+  }
+  function themeSwitch(btn) {
+    btn.addEventListener('click', function () {
+      var list = (btn.getAttribute('data-q-themes') || 'recipes gym-yellow').split(/\s+/);
+      var cur = list.indexOf(doc.documentElement.getAttribute('data-theme'));
+      theme(list[(cur + 1) % list.length], btn);
+    });
   }
 
   /* ---------- mount ---------- */
@@ -376,7 +610,11 @@
     each(root, '.q-field', function (n) { if (once(n, 'f')) field(n); });
     each(root, '.q-melt', function (n) { if (once(n, 'm')) melt(n); });
     each(root, '.q-segment', function (n) { if (once(n, 's')) segment(n); });
-    each(root, '.q-glass', function (n) { if (once(n, 'g')) glassWave(n); });
+    each(root, '.q-tabbar', function (n) { if (once(n, 't')) tabbar(n); });
+    each(root, '.q-finish', function (n) { if (once(n, 'w')) finish(n); });
+    each(root, '.q-breathe', function (n) { if (once(n, 'b')) breathe(n); });
+    each(root, '.q-themeswitch', function (n) { if (once(n, 'x')) themeSwitch(n); });
+    each(root, '[data-q-theme]', function (n) { if (once(n, 'y')) n.addEventListener('click', function () { theme(n.getAttribute('data-q-theme'), n); }); });
   }
 
   window.Quiete = {
@@ -385,9 +623,12 @@
     morph: morph,
     melt: melt,
     segment: segment,
+    tabbar: tabbar,
     sheet: sheet,
     blurStack: blurStack,
-    glassWave: glassWave,
+    finish: finish,
+    breathe: breathe,
+    theme: theme,
     reducedMotion: reduced
   };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { mount(doc); });

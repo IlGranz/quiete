@@ -44,6 +44,7 @@
   --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
   --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-fluid: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :root, [data-theme="recipes"] {
@@ -158,6 +159,7 @@
   --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
   --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-fluid: cubic-bezier(0.4, 0, 0.2, 1);
   --dur-letter: 260ms;
   --font-sans: Manrope, "Segoe UI", system-ui, sans-serif;
 }
@@ -409,44 +411,18 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-switch[aria-checked="true"]::after { transform: translateX(22px); }
 .q-switch[aria-checked="true"]:active::after { transform: translateX(16px); }
 
-/* ---------- Tab bar (with Slide) ---------- */
-.q-tabbar {
-  position: relative;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  padding: var(--space-2);
-  background: var(--surface);
-  border-radius: var(--radius-full);
-  box-shadow: var(--shadow-clay);
-}
-.q-tabbar__pill {
-  position: absolute;
-  top: var(--space-2);
-  bottom: var(--space-2);
-  left: 0;
-  border-radius: var(--radius-full);
-  background: var(--accent-soft);
-  box-shadow: var(--shadow-clay-pressed);
-  transition: transform var(--dur-base) var(--ease-glide), width var(--dur-base) var(--ease-glide);
-}
-.q-tabbar__tab {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  min-height: 52px;
-  align-content: center;
-  border: 0;
-  background: rgba(0, 0, 0, 0);
-  color: var(--ink-muted);
-  font: 600 12px/16px var(--font-sans);
-  cursor: pointer;
-  transition: color var(--dur-quick) var(--ease-soft);
-}
-.q-tabbar__tab svg { width: 22px; height: 22px; transition: transform var(--dur-base) var(--ease-settle); }
-.q-tabbar__tab[aria-selected="true"] { color: var(--accent-ink); }
-.q-tabbar__tab[aria-selected="true"] svg { transform: translateY(-1px) scale(1.08); }
+/* ---------- Tab bar (fluid) ----------
+   The same fluid move as the segmented control: the pill sets off slowly, speeds up and lands
+   softly (ease-fluid over dur-gentle); while it travels it blurs and sharpens again as it lands,
+   and the labels change color exactly where it passes. Quiete.tabbar() runs it. */
+.q-tabbar { --x: 0px; --w: 0px; position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: var(--space-2); background: var(--surface); border-radius: var(--radius-full); box-shadow: var(--shadow-clay); }
+.q-tabbar__pill { position: absolute; z-index: -1; top: var(--space-2); bottom: var(--space-2); left: var(--space-2); width: var(--w); translate: var(--x) 0; border-radius: var(--radius-full); background: var(--accent-soft); box-shadow: var(--shadow-clay-pressed); transition: translate var(--dur-gentle) var(--ease-fluid), width var(--dur-gentle) var(--ease-fluid); }
+.q-tabbar__tab, .q-tabbar__ink > span { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 52px; font: 600 12px/16px var(--font-sans); }
+.q-tabbar__tab { position: relative; border: 0; border-radius: var(--radius-full); background: rgba(0, 0, 0, 0); color: var(--ink-muted); cursor: pointer; transition: scale var(--dur-base) var(--ease-settle); }
+.q-tabbar__tab svg, .q-tabbar__ink svg { width: 22px; height: 22px; }
+.q-tabbar__ink { position: absolute; inset: var(--space-2); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; color: var(--accent-ink); pointer-events: none; clip-path: inset(0 calc(100% - var(--x) - var(--w)) 0 var(--x) round 999px); transition: clip-path var(--dur-gentle) var(--ease-fluid); }
+.q-tabbar__ink > span { transition: scale var(--dur-base) var(--ease-settle); }
+.q-tabbar .is-held, .q-segment .is-held { scale: 0.96; }
 
 /* ---------- Toast ---------- */
 @keyframes q-toast-in {
@@ -530,58 +506,64 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-morph-status.is-error { color: var(--danger); }
 
 /* ---------- Melt: delete with confirmation ----------
-   "Delete" slides aside, turns dark and reads "Confirm" while a round close button melts out
-   of its side (a gooey join drawn by the SVG filter Quiete.melt() adds once).
+   At rest a plain danger pill. First tap: the pill slides left and turns dark ("Confirm") while a
+   round close button melts out of its right end and comes clean away. The join is a gooey bridge
+   (SVG filter #q-goo, added once by Quiete.melt()); the shapes themselves stay crisp on top of it.
    Markup order: main button, close button, then the goo layer. */
-.q-melt { --q-melt-w: 132px; --q-melt-gap: 8px; position: relative; isolation: isolate; display: inline-grid; width: calc(var(--q-melt-w) + var(--q-melt-gap) + 52px); height: 52px; }
-.q-melt__goo { position: absolute; inset: -12px; z-index: -1; filter: url(#q-goo) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.14)); pointer-events: none; }
-.q-melt__pill, .q-melt__dot { position: absolute; top: 12px; height: 52px; border-radius: var(--radius-full); background: var(--surface); }
-.q-melt__pill { left: 12px; width: var(--q-melt-w); }
-.q-melt__dot { left: calc(12px + var(--q-melt-w) - 52px); width: 52px; background: var(--ink); scale: 0.4; opacity: 0; }
-.q-melt__main, .q-melt__close { position: absolute; top: 0; height: 52px; border: 0; border-radius: var(--radius-full); background: rgba(0, 0, 0, 0); cursor: pointer; font: 700 15px/22px var(--font-sans); padding: 0; }
-.q-melt__main { left: 0; width: var(--q-melt-w); display: grid; place-items: center; color: var(--danger); }
-.q-melt__main > span { grid-area: 1 / 1; transition: opacity var(--dur-quick) var(--ease-soft), filter var(--dur-base) var(--ease-soft), transform var(--dur-base) var(--ease-soft); }
-.q-melt__main > span + span { opacity: 0; filter: blur(4px); transform: translateY(8px); color: var(--bg); }
-.q-melt__close { left: calc(var(--q-melt-w) - 52px); width: 52px; display: grid; place-items: center; color: var(--bg); opacity: 0; pointer-events: none; }
+.q-melt { --q-melt-w: 140px; --q-melt-h: 52px; --q-melt-gap: 16px; --q-rest: calc((var(--q-melt-gap) + var(--q-melt-h)) / 2); position: relative; isolation: isolate; display: inline-block; vertical-align: middle; width: calc(var(--q-melt-w) + var(--q-melt-gap) + var(--q-melt-h)); height: var(--q-melt-h); }
+.q-melt__goo { position: absolute; inset: -16px; z-index: -1; filter: url(#q-goo) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.12)); pointer-events: none; }
+.q-melt__pill, .q-melt__dot { position: absolute; top: 16px; left: 16px; height: var(--q-melt-h); border-radius: var(--radius-full); }
+.q-melt__dot { width: var(--q-melt-h); background: var(--ink); opacity: 0; translate: calc(var(--q-rest) + (var(--q-melt-w) - var(--q-melt-h)) / 2) 0; }
+.q-melt__pill { width: var(--q-melt-w); background: var(--danger); translate: var(--q-rest) 0; }
+.q-melt__main, .q-melt__close { position: absolute; top: 0; left: 0; height: var(--q-melt-h); padding: 0; border: 0; border-radius: var(--radius-full); background: rgba(0, 0, 0, 0); color: var(--bg); font: 700 15px/22px var(--font-sans); cursor: pointer; display: grid; place-items: center; }
+.q-melt__main { width: var(--q-melt-w); translate: var(--q-rest) 0; }
+.q-melt__close { width: var(--q-melt-h); translate: calc(var(--q-melt-w) + var(--q-melt-gap)) 0; opacity: 0; pointer-events: none; }
 .q-melt__close svg { width: 20px; height: 20px; }
-.q-melt__pill, .q-melt__main { translate: calc((var(--q-melt-gap) + 52px) / 2) 0; transition: translate var(--dur-slow) var(--ease-settle), background-color var(--dur-base) var(--ease-soft), scale var(--dur-base) var(--ease-settle); }
-.q-melt__dot, .q-melt__close { translate: calc((var(--q-melt-gap) + 52px) / 2) 0; transition: translate var(--dur-slow) var(--ease-settle), scale var(--dur-slow) var(--ease-settle), opacity var(--dur-quick) var(--ease-soft); }
+.q-melt__pill, .q-melt__dot, .q-melt__main { transition: translate var(--dur-slow) var(--ease-settle), scale var(--dur-base) var(--ease-settle), background-color 300ms var(--ease-soft), opacity 300ms var(--ease-soft); }
+.q-melt__close { transition: opacity var(--dur-quick) var(--ease-soft), scale var(--dur-base) var(--ease-settle); }
+.q-melt__main > span { grid-area: 1 / 1; transition: opacity 300ms var(--ease-soft), filter var(--dur-base) var(--ease-soft), transform var(--dur-base) var(--ease-soft); }
+.q-melt__main > span + span { opacity: 0; filter: blur(4px); transform: translateY(8px); }
 .q-melt.is-armed .q-melt__pill, .q-melt.is-armed .q-melt__main { translate: 0 0; }
 .q-melt.is-armed .q-melt__pill { background: var(--ink); }
+.q-melt.is-armed .q-melt__dot { translate: calc(var(--q-melt-w) + var(--q-melt-gap)) 0; opacity: 1; }
+.q-melt.is-armed .q-melt__close { opacity: 1; pointer-events: auto; transition-delay: calc(var(--dur-slow) * 0.45), 0s; }
 .q-melt.is-armed .q-melt__main > span:first-child { opacity: 0; filter: blur(4px); transform: translateY(-8px); }
 .q-melt.is-armed .q-melt__main > span + span { opacity: 1; filter: none; transform: none; }
-.q-melt.is-armed .q-melt__dot, .q-melt.is-armed .q-melt__close { translate: calc(var(--q-melt-gap) + 52px) 0; scale: 1; }
-.q-melt.is-armed .q-melt__dot { opacity: 1; }
-.q-melt.is-armed .q-melt__close { opacity: 1; pointer-events: auto; transition-delay: 0s, 0s, var(--dur-quick); }
-.q-melt__main:active ~ .q-melt__goo .q-melt__pill, .q-melt__main:active { scale: 1.02 0.94; }
+/* a press shrinks only the shape under the finger */
+.q-melt__main:active, .q-melt__main:active ~ .q-melt__goo .q-melt__pill,
+.q-melt__close:active, .q-melt__close:active ~ .q-melt__goo .q-melt__dot { scale: 0.95; }
 .q-melt.is-gone { animation: q-exit var(--dur-base) var(--ease-exit) both; }
 
 /* ---------- Segment: fluid segmented control ----------
-   The pill slides to the pressed cell and the label colors swap exactly where it passes:
-   a second copy of the labels, in the pill's text color, is clipped to the pill. */
+   The pill sets off slowly, speeds up and lands softly (ease-fluid over dur-gentle), blurring
+   while it travels; the label colors swap exactly where it passes (a second copy of the labels,
+   in the pill's text color, is clipped to the pill). Quiete.segment() runs it. */
 .q-segment { --x: 0px; --w: 0px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: var(--radius-full); background: var(--surface-sunken); box-shadow: var(--shadow-clay-pressed); isolation: isolate; }
-.q-segment__pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: var(--w); translate: var(--x) 0; border-radius: var(--radius-full); background: var(--accent); box-shadow: var(--shadow-clay-accent); z-index: -1; transition: translate var(--dur-base) var(--ease-glide), width var(--dur-base) var(--ease-glide); }
-.q-segment__item, .q-segment__ink > span { min-height: 44px; display: grid; place-items: center; padding: 0 var(--space-3); font: 600 14px/20px var(--font-sans); white-space: nowrap; }
+.q-segment__pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: var(--w); translate: var(--x) 0; border-radius: var(--radius-full); background: var(--accent); box-shadow: var(--shadow-clay-accent); z-index: -1; transition: translate var(--dur-gentle) var(--ease-fluid), width var(--dur-gentle) var(--ease-fluid); }
+.q-segment__item, .q-segment__ink > span { min-height: 44px; display: grid; place-items: center; padding: 0 var(--space-3); font: 600 14px/20px var(--font-sans); white-space: nowrap; transition: scale var(--dur-base) var(--ease-settle); }
 .q-segment__item { border: 0; border-radius: var(--radius-full); background: rgba(0, 0, 0, 0); color: var(--ink-muted); cursor: pointer; }
-.q-segment__ink { position: absolute; inset: 4px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; color: var(--on-accent); pointer-events: none; clip-path: inset(0 calc(100% - var(--x) - var(--w)) 0 var(--x) round 999px); transition: clip-path var(--dur-base) var(--ease-glide); }
+.q-segment__ink { position: absolute; inset: 4px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; color: var(--on-accent); pointer-events: none; clip-path: inset(0 calc(100% - var(--x) - var(--w)) 0 var(--x) round 999px); transition: clip-path var(--dur-gentle) var(--ease-fluid); }
 .q-segment--soft .q-segment__pill { background: var(--surface-raised); box-shadow: var(--shadow-clay-sm); }
 .q-segment--soft .q-segment__ink { color: var(--accent-ink); }
 
 /* ---------- Sheet: bottom sheet ----------
-   Rises with ease-sheet, follows the finger, closes with a drag down or a tap on the scrim,
-   and springs its height to each page. Quiete.sheet() runs it. Add .q-sheet--local to keep
-   it inside a positioned parent instead of the viewport. */
+   Rises with ease-sheet and follows the finger 1:1; let go past 100px (or with a flick) and it
+   closes, otherwise it springs back. The pages are a real horizontal scroller with snap points,
+   and the sheet's height follows the page in view as you swipe. After closing it goes back to the
+   first page. Quiete.sheet() runs it. Add .q-sheet--local to keep it inside a positioned parent. */
 .q-sheet { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
 .q-sheet--local { position: absolute; }
 .q-sheet__scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity var(--dur-slow) var(--ease-soft); }
-.q-sheet__panel { --q-ground: var(--surface-raised); position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%; overflow: hidden; background: var(--surface-raised); color: var(--ink); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-float); transform: translateY(105%); transition: transform var(--dur-slow) var(--ease-sheet, cubic-bezier(0.32, 0.72, 0, 1)), height var(--dur-slow) var(--ease-settle); touch-action: none; }
+.q-sheet__panel { --q-ground: var(--surface-raised); position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%; overflow: hidden; background: var(--surface-raised); color: var(--ink); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-float); transform: translateY(105%); transition: transform var(--dur-slow) var(--ease-sheet, cubic-bezier(0.32, 0.72, 0, 1)), height var(--dur-slow) var(--ease-settle); touch-action: none; outline: none; }
 .q-sheet.is-open { pointer-events: auto; }
 .q-sheet.is-open .q-sheet__scrim { opacity: 1; }
 .q-sheet.is-open .q-sheet__panel { transform: none; transition-duration: var(--dur-gentle), var(--dur-slow); }
-.q-sheet.is-dragging .q-sheet__panel { transition: none; }
-.q-sheet__grip { width: 40px; height: 5px; margin: var(--space-3) auto var(--space-2); border-radius: var(--radius-full); background: var(--line-strong); }
-.q-sheet__track { display: flex; align-items: flex-start; transition: transform var(--dur-slow) var(--ease-glide); }
-.q-sheet__page { flex: 0 0 100%; box-sizing: border-box; padding: var(--space-2) var(--space-5) var(--space-5); }
+.q-sheet.is-dragging .q-sheet__panel, .q-sheet.is-dragging .q-sheet__scrim { transition: none; }
+.q-sheet__grip { width: 72px; height: 4px; margin: 14px auto 16px; border-radius: var(--radius-full); background: var(--line-strong); opacity: 0.6; }
+.q-sheet__track { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x; }
+.q-sheet__track::-webkit-scrollbar { display: none; }
+.q-sheet__track.is-grabbed { scroll-snap-type: none; cursor: grabbing; }
+.q-sheet__page { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; padding: 0 var(--space-5) var(--space-5); }
 .q-sheet__dots { display: flex; justify-content: center; gap: 6px; padding-bottom: var(--space-4); }
 .q-sheet__dots i { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--line-strong); transition: width var(--dur-base) var(--ease-glide), background-color var(--dur-base) var(--ease-soft); }
 .q-sheet__dots i.is-on { width: 18px; background: var(--accent-ink); }
@@ -593,17 +575,60 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-blurstack__item { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--q-row) - 12px); box-sizing: border-box; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-clay); will-change: transform, filter; }
 .q-blurstack__add { position: absolute; right: var(--space-4); bottom: 0; width: 56px; height: 56px; padding: 0; z-index: 2; }
 
-/* ---------- Glass wave: sweep into haze ----------
-   On a finished task a glass band sweeps across the screen, the tiles ripple as it passes, and
-   a frosted haze stays under a summary card. Quiete.glassWave() runs it. */
-.q-glass { position: relative; overflow: hidden; isolation: isolate; }
-.q-glass__wave { position: absolute; inset: 0 -60% 0 -160%; z-index: 3; pointer-events: none; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); background: linear-gradient(100deg, color-mix(in srgb, var(--bg) 46%, transparent) 0 52%, color-mix(in srgb, var(--surface-raised) 80%, transparent) 55.5%, transparent 59%); -webkit-mask-image: linear-gradient(100deg, #000 0 55%, rgba(0, 0, 0, 0.5) 57.5%, transparent 59%); mask-image: linear-gradient(100deg, #000 0 55%, rgba(0, 0, 0, 0.5) 57.5%, transparent 59%); translate: -12% 0; opacity: 0; }
-.q-glass.is-swept .q-glass__wave { opacity: 1; translate: 40% 0; transition: translate calc(var(--dur-gentle) * 1.4) var(--ease-soft), opacity var(--dur-quick) var(--ease-soft); }
-.q-glass.is-resetting .q-glass__wave { opacity: 0; transition: opacity var(--dur-slow) var(--ease-soft); }
-@keyframes q-ripple { 0%, 100% { scale: 1; } 40% { scale: 0.9; } 70% { scale: 1.04; } }
-.q-glass.is-swept .q-glass__tile { animation: q-ripple var(--dur-slow) var(--ease-soft) both; animation-delay: var(--d, 0ms); }
-.q-glass__card { position: absolute; z-index: 4; left: 50%; top: 50%; translate: -50% -50%; opacity: 0; pointer-events: none; }
-.q-glass.is-swept .q-glass__card { pointer-events: auto; animation: q-breath var(--dur-slow) var(--ease-soft) calc(var(--dur-gentle) * 0.9) both; }
+/* ---------- Finish wave: the moment a big task ends ----------
+   Tap "Finish workout": a soft iridescent aura lights up on the button, then a wave rolls out of it
+   across the whole screen. It starts slowly and speeds up; a pastel spectral edge rides its front
+   and behind it the screen sinks into a dark frosted haze. The summary then breathes in, line by
+   line, on top of the haze. Quiete.finish() runs it. */
+.q-finish { --q-haze: rgba(18, 16, 13, 0.58); --q-on-haze: #f6f2ea; --q-iris: #f6c3d8, #cfc6ff, #b8dff2, #c3ecd6, #fbe0b6, #f6c3d8; position: relative; overflow: hidden; isolation: isolate; }
+.q-finish__fx { position: absolute; inset: 0; pointer-events: none; --ox: 50%; --oy: 50%; --r: 0px; --band: 40px; --a: 0deg; visibility: hidden; }
+.q-finish.is-finishing .q-finish__fx { visibility: visible; }
+.q-finish__haze, .q-finish__ring { position: absolute; inset: 0; }
+.q-finish__haze { z-index: 6; background: var(--q-haze); -webkit-backdrop-filter: blur(18px) saturate(1.1) brightness(0.72); backdrop-filter: blur(18px) saturate(1.1) brightness(0.72);
+  -webkit-mask-image: radial-gradient(circle at var(--ox) var(--oy), #000 calc(var(--r) - var(--band)), transparent var(--r));
+  mask-image: radial-gradient(circle at var(--ox) var(--oy), #000 calc(var(--r) - var(--band)), transparent var(--r)); }
+.q-finish__ring { z-index: 7; background: conic-gradient(from var(--a) at var(--ox) var(--oy), var(--q-iris)); filter: blur(5px); mix-blend-mode: screen; opacity: 0.9;
+  -webkit-mask-image: radial-gradient(circle at var(--ox) var(--oy), transparent calc(var(--r) - var(--band) * 1.7), #000 calc(var(--r) - var(--band) * 0.55), rgba(0, 0, 0, 0.7) calc(var(--r) - var(--band) * 0.15), transparent calc(var(--r) + 2px));
+  mask-image: radial-gradient(circle at var(--ox) var(--oy), transparent calc(var(--r) - var(--band) * 1.7), #000 calc(var(--r) - var(--band) * 0.55), rgba(0, 0, 0, 0.7) calc(var(--r) - var(--band) * 0.15), transparent calc(var(--r) + 2px)); }
+.q-finish__aura { position: absolute; z-index: 8; left: var(--ox); top: var(--oy); width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; background: conic-gradient(var(--q-iris)); filter: blur(26px); mix-blend-mode: screen; opacity: 0; scale: 0.2; }
+.q-finish.is-finishing .q-finish__aura { animation: q-aura-in var(--dur-slow) var(--ease-soft) forwards, q-aura-spin 6s linear infinite, q-aura-breathe 2.6s ease-in-out var(--dur-slow) infinite alternate; }
+.q-finish.is-summary .q-finish__aura { opacity: 0.55; transition: opacity var(--dur-gentle) var(--ease-soft); }
+@keyframes q-aura-in { to { opacity: 0.95; scale: 1; } }
+@keyframes q-aura-spin { to { rotate: 1turn; } }
+@keyframes q-aura-breathe { from { scale: 1; } to { scale: 1.18; } }
+.q-finish__summary { position: absolute; z-index: 9; inset: 0; display: grid; align-content: center; justify-items: center; gap: var(--space-2); padding: var(--space-6) var(--space-5); color: var(--q-on-haze); text-align: center; visibility: hidden; }
+.q-finish__summary > * { opacity: 0; }
+.q-finish.is-summary .q-finish__summary { visibility: visible; }
+.q-finish.is-summary .q-finish__summary > * { animation: q-breath var(--dur-slow) var(--ease-soft) both; animation-delay: calc(var(--i, 0) * var(--stagger) * 2); }
+.q-finish__eyebrow { margin: 0; font: 600 13px/18px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+.q-finish__big { margin: 0 0 var(--space-3); font: 800 44px/48px var(--font-sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.q-finish__row { display: flex; justify-content: space-between; width: min(100%, 280px); padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.14); font: 500 15px/22px var(--font-sans); }
+.q-finish__row b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.q-finish__actions { display: flex; gap: var(--space-3); margin-top: var(--space-4); }
+.q-finish.is-leaving .q-finish__fx, .q-finish.is-leaving .q-finish__summary { opacity: 0; transition: opacity 360ms var(--ease-soft); }
+
+/* ---------- Breathe: particle loader ----------
+   A cloud of particles on a slowly turning sphere that breathes in and out (about 4 s a breath)
+   while soft ripples move over it. Drawn on a canvas in the element's text color (accent-ink by
+   default). For loading screens and sections, not inside buttons. Quiete.breathe() runs it. */
+.q-breathe { position: relative; display: inline-block; width: 160px; aspect-ratio: 1; color: var(--accent-ink); }
+.q-breathe canvas { display: block; width: 100%; height: 100%; }
+.q-breathe--sm { width: 72px; }
+.q-breathe--lg { width: 280px; }
+.q-breathe--ink { color: var(--ink); }
+@keyframes q-breathe-pulse { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* ---------- Theme switch: circular reveal ----------
+   The new theme opens as a circle out of the button that was pressed, setting off slowly and
+   speeding up (ease-fluid); the button's icon turns into the other one. Quiete.theme() runs it
+   with the View Transitions API; without it the theme just changes. */
+html.q-theming::view-transition-old(root), html.q-theming::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.q-theming::view-transition-new(root) { z-index: 2; }
+html.q-theming * { transition: none !important; }
+.q-themeswitch { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-full); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-clay-sm); cursor: pointer; }
+.q-themeswitch svg { grid-area: 1 / 1; width: 22px; height: 22px; transition: rotate var(--dur-slow) var(--ease-settle), scale var(--dur-slow) var(--ease-settle), opacity var(--dur-quick) var(--ease-soft); }
+.q-themeswitch__gym, :root[data-theme^="gym"] .q-themeswitch__recipes { opacity: 0; scale: 0.4; rotate: -90deg; }
+:root[data-theme^="gym"] .q-themeswitch__gym { opacity: 1; scale: 1; rotate: 0deg; }
 
 /* Set for one frame by bundle.js to place things without animating. */
 .q-no-anim, .q-no-anim * { transition: none !important; }
@@ -612,21 +637,23 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   .q-breath, .q-breath-list > *, .q-toast { animation-name: q-fade; animation-duration: var(--dur-quick); }
   .q-press:active, .q-btn:active, .q-card--tap:active, .q-chip:active { transform: none; }
-  .q-chip::before, .q-switch::after, .q-tabbar__pill { transition-duration: 1ms; }
+  .q-chip::before, .q-switch::after { transition-duration: 1ms; }
   .q-skeleton, .q-milestone__wave, .q-milestone > * { animation: none; }
   .q-milestone__check path { animation-duration: 1ms; }
   .q-field__chr { transition-delay: 0s; }
-  .q-morph, .q-melt *, .q-segment__pill, .q-segment__ink, .q-sheet__panel, .q-sheet__track { transition-duration: 1ms !important; }
-  .q-glass.is-swept .q-glass__tile { animation: none; }
-  .q-glass.is-swept .q-glass__wave { transition-duration: var(--dur-quick); }
+  .q-morph, .q-melt *, .q-segment__pill, .q-segment__ink, .q-tabbar__pill, .q-tabbar__ink, .q-sheet__panel { transition-duration: 1ms !important; }
+  .q-finish.is-finishing .q-finish__aura { animation: q-aura-in var(--dur-quick) linear forwards; }
+  .q-finish__ring { display: none; }
+  .q-themeswitch svg { transition-duration: 1ms; }
+  .q-breathe canvas { animation: q-breathe-pulse 4s ease-in-out infinite alternate; }
 }
 @keyframes q-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Preview page chrome */
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); transition: background-color var(--dur-slow) var(--ease-soft); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
 .pv-top { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .pv-title { margin: 0; font: 800 24px/28px var(--font-sans); letter-spacing: -0.02em; }
-.pv-themes { display: flex; gap: 8px; flex-wrap: wrap; }
+.pv-themes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .pv-main { max-width: 980px; margin: 0 auto; padding: 8px 24px 64px; }
 .pv-sec { margin-top: 32px; }
 .pv-h { margin: 0 0 8px; font: 700 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
@@ -664,9 +691,11 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     svg.setAttribute('width', '0');
     svg.setAttribute('height', '0');
     svg.style.position = 'absolute';
-    var html = '<filter id="q-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>' +
-      '<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/>' +
-      '<feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>';
+    // q-goo: blur + a steep alpha threshold make the bridge between shapes (about a 1px edge);
+    // the crisp shapes are then laid back on top, so their outline never goes soft or grey.
+    var html = '<filter id="q-goo" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>' +
+      '<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -12" result="g"/>' +
+      '<feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
     for (var i = 1; i <= BLUR_LEVELS; i++) {
       html += '<filter id="q-vblur-' + i + '" x="-10%" y="-60%" width="120%" height="220%">' +
         '<feGaussianBlur stdDeviation="0 ' + (i * 1.4).toFixed(1) + '"/></filter>';
@@ -759,7 +788,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     var faces = main.children;
     var w = 0;
     for (var i = 0; i < faces.length; i++) w = Math.max(w, faces[i].scrollWidth);
-    el.style.setProperty('--q-melt-w', Math.max(120, Math.ceil(w) + 48) + 'px');
+    el.style.setProperty('--q-melt-w', Math.max(140, Math.ceil(w) + 56) + 'px');
     function arm(on) {
       el.classList.toggle('is-armed', on);
       main.setAttribute('aria-label', on ? faces[faces.length - 1].textContent : faces[0].textContent);
@@ -775,33 +804,54 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     return { arm: arm };
   }
 
-  /* ---------- Segment: fluid segmented control ---------- */
-  function segment(el, onChange) {
-    var items = Array.prototype.slice.call(el.querySelectorAll('.q-segment__item'));
-    var ink = el.querySelector('.q-segment__ink');
+  /* ---------- Fluid pill: segmented control and tab bar ----------
+     The pill sets off slowly, speeds up and lands softly; on the way it blurs a little and comes
+     back sharp as it lands (the "blur out"), together with the two labels involved. */
+  function fluid(el, cls, onChange) {
+    var items = Array.prototype.slice.call(el.querySelectorAll('.' + cls + '__' + (cls === 'q-tabbar' ? 'tab' : 'item')));
+    if (!items.length) return { select: function () {} };
+    var ink = el.querySelector('.' + cls + '__ink');
     if (!ink) {
       ink = doc.createElement('div');
-      ink.className = 'q-segment__ink';
+      ink.className = cls + '__ink';
       ink.setAttribute('aria-hidden', 'true');
-      items.forEach(function (b) { var s = doc.createElement('span'); s.textContent = b.textContent.trim(); ink.appendChild(s); });
+      items.forEach(function (b) { var s = doc.createElement('span'); s.innerHTML = b.innerHTML; ink.appendChild(s); });
       el.appendChild(ink);
     }
-    if (!el.querySelector('.q-segment__pill')) {
-      var p = doc.createElement('span');
-      p.className = 'q-segment__pill';
-      p.setAttribute('aria-hidden', 'true');
-      el.insertBefore(p, el.firstChild);
+    var pill = el.querySelector('.' + cls + '__pill');
+    if (!pill) {
+      pill = doc.createElement('span');
+      pill.className = cls + '__pill';
+      pill.setAttribute('aria-hidden', 'true');
+      el.insertBefore(pill, el.firstChild);
     }
+    var copies = ink.children;
+    function current() { return Math.max(0, items.findIndex(function (b) { return b.getAttribute('aria-selected') === 'true'; })); }
     function place(b, instant) {
       if (instant) el.classList.add('q-no-anim');
-      el.style.setProperty('--x', (b.offsetLeft - 4) + 'px');
+      var pad = parseFloat(getComputedStyle(el).paddingLeft) || 0;
+      el.style.setProperty('--x', (b.offsetLeft - pad) + 'px');
       el.style.setProperty('--w', b.offsetWidth + 'px');
       if (instant) { void el.offsetWidth; el.classList.remove('q-no-anim'); }
     }
+    function pulse(node, px, dur) {
+      if (!node || !node.animate) return;
+      node.animate([{ filter: 'blur(0px)' }, { filter: 'blur(' + px + 'px)', offset: 0.42 }, { filter: 'blur(0px)' }],
+        { duration: dur, easing: 'ease-in-out' });
+    }
     function select(i) {
+      var prev = current();
       items.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
+      if (i === prev) return;
       place(items[i]);
+      if (!reduced()) {
+        var dur = ms('--dur-gentle', 900);
+        pulse(pill, 5, dur);
+        if (pill.animate) pill.animate([{ scale: '1' }, { scale: '1.05 0.9', offset: 0.42 }, { scale: '1' }], { duration: dur, easing: 'ease-in-out' });
+        [prev, i].forEach(function (k) { pulse(items[k], 2.5, dur); pulse(copies[k], 2.5, dur); });
+      }
       if (onChange) onChange(i);
+      el.dispatchEvent(new CustomEvent('q-change', { bubbles: true, detail: { index: i } }));
     }
     items.forEach(function (b, i) {
       b.addEventListener('click', function () { select(i); });
@@ -811,16 +861,19 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
         var n = (i + d + items.length) % items.length;
         select(n); items[n].focus();
       });
+      // held: the cell (and its colored copy) sinks to 0.96
+      function hold(on) { b.classList.toggle('is-held', on); if (copies[i]) copies[i].classList.toggle('is-held', on); }
+      b.addEventListener('pointerdown', function () { hold(true); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { b.addEventListener(t, function () { hold(false); }); });
     });
-    var start = Math.max(0, items.findIndex(function (b) { return b.getAttribute('aria-selected') === 'true'; }));
+    var start = current();
     items.forEach(function (b, j) { b.setAttribute('aria-selected', j === start ? 'true' : 'false'); b.tabIndex = j === start ? 0 : -1; });
     place(items[start], true);
-    if (window.ResizeObserver) new ResizeObserver(function () {
-      var cur = items.findIndex(function (b) { return b.getAttribute('aria-selected') === 'true'; });
-      place(items[Math.max(0, cur)], true);
-    }).observe(el);
+    if (window.ResizeObserver) new ResizeObserver(function () { place(items[current()], true); }).observe(el);
     return { select: select };
   }
+  function segment(el, onChange) { return fluid(el, 'q-segment', onChange); }
+  function tabbar(el, onChange) { return fluid(el, 'q-tabbar', onChange); }
 
   /* ---------- Sheet: bottom sheet ---------- */
   function sheet(el) {
@@ -829,38 +882,51 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     var track = el.querySelector('.q-sheet__track');
     var pages = track ? Array.prototype.slice.call(track.children) : [];
     var dots = el.querySelector('.q-sheet__dots');
-    var page = 0, lastFocus = null;
+    var page = 0, lastFocus = null, homeTimer = 0;
+    var CLOSE_AT = 100; // px dragged down to close on release
     if (dots && !dots.children.length && pages.length > 1) pages.forEach(function () { dots.appendChild(doc.createElement('i')); });
 
     // grip above the pages + dots below them
     function chrome() { return (track ? track.offsetTop : 0) + (dots ? dots.offsetHeight : 0); }
-    function fit() {
-      if (!pages.length) return;
-      panel.style.height = (chrome() + pages[page].offsetHeight) + 'px';
+    function heightAt(pos) { // pos: page position, may be fractional while swiping
+      var i = Math.max(0, Math.min(pages.length - 1, Math.floor(pos))), j = Math.min(pages.length - 1, i + 1), f = pos - i;
+      return chrome() + pages[i].offsetHeight * (1 - f) + pages[j].offsetHeight * f;
     }
-    function go(i) {
-      if (!pages.length) return;
-      page = Math.max(0, Math.min(pages.length - 1, i));
-      var from = panel.offsetHeight, extra = chrome();
-      track.style.transform = 'translateX(' + (-100 * page) + '%)';
-      panel.style.height = from + 'px';
-      void panel.offsetHeight;
-      panel.style.height = (extra + pages[page].offsetHeight) + 'px';
-      if (dots) Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle('is-on', j === page); });
-      pages.forEach(function (p, j) { p.inert = j !== page; });
+    function mark(i) {
+      if (i === page && dots && dots.querySelector('.is-on')) return;
+      page = i;
+      if (dots) Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle('is-on', j === i); });
+      el.dispatchEvent(new CustomEvent('q-page', { bubbles: true, detail: { index: i } }));
     }
+    function fit() { if (pages.length) panel.style.height = heightAt(page) + 'px'; }
+    function go(i, instant) {
+      if (!pages.length) return;
+      i = Math.max(0, Math.min(pages.length - 1, i));
+      track.scrollTo({ left: i * track.clientWidth, behavior: instant || reduced() ? 'auto' : 'smooth' });
+      mark(i);
+      panel.style.height = heightAt(i) + 'px';
+    }
+    // The height follows the swipe: it chases the blend of the two pages in view.
+    if (track) track.addEventListener('scroll', function () {
+      var pos = track.scrollLeft / Math.max(1, track.clientWidth);
+      if (el.classList.contains('is-open')) panel.style.height = heightAt(pos) + 'px';
+      mark(Math.round(pos));
+    }, { passive: true });
     function open() {
+      clearTimeout(homeTimer);
       lastFocus = doc.activeElement;
-      panel.style.height = '';
       el.classList.add('is-open');
-      go(0);
+      go(page, true);
       panel.setAttribute('tabindex', '-1');
       setTimeout(function () { panel.focus({ preventScroll: true }); }, 50);
     }
     function close() {
       el.classList.remove('is-open');
       panel.style.transform = '';
+      scrim.style.opacity = '';
       if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+      // back to the first page once the sheet is out of sight
+      homeTimer = setTimeout(function () { if (!el.classList.contains('is-open')) go(0, true); }, ms('--dur-slow', 520) + 80);
     }
     scrim.addEventListener('click', close);
     el.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
@@ -868,42 +934,52 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     each(el, '[data-q-next]', function (b) { b.addEventListener('click', function () { go(page + 1); }); });
     each(el, '[data-q-prev]', function (b) { b.addEventListener('click', function () { go(page - 1); }); });
 
-    // Drag: vertical moves the sheet, horizontal turns the page.
-    var sx = 0, sy = 0, axis = null, t0 = 0, dy = 0, dx = 0, id = null;
+    // Drag. The first 10px decide: down/up moves the sheet 1:1, sideways turns the pages.
+    // Touch scrolls the pages natively (touch-action: pan-x on the track); a mouse drags them here.
+    var sx = 0, sy = 0, axis = null, dy = 0, dx = 0, id = null, startLeft = 0, samples = [];
     panel.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0 || e.target.closest('input, textarea, select, button, a')) return;
-      id = e.pointerId; sx = e.clientX; sy = e.clientY; axis = null; dy = dx = 0; t0 = performance.now();
+      if (e.button !== 0 || e.target.closest('input, textarea, select, button, a, label')) return;
+      id = e.pointerId; sx = e.clientX; sy = e.clientY; axis = null; dy = dx = 0;
+      startLeft = track ? track.scrollLeft : 0; samples = [];
     });
     panel.addEventListener('pointermove', function (e) {
       if (e.pointerId !== id) return;
       dx = e.clientX - sx; dy = e.clientY - sy;
-      if (!axis && Math.abs(dx) + Math.abs(dy) > 8) {
+      samples.push([performance.now(), dy, dx]);
+      if (samples.length > 6) samples.shift();
+      if (!axis && Math.hypot(dx, dy) > 10) {
         axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
-        panel.setPointerCapture(id);
+        if (axis === 'x' && (e.pointerType !== 'mouse' || !track)) { id = null; axis = null; return; }
+        try { panel.setPointerCapture(id); } catch (err) { /* synthetic pointer */ }
         el.classList.add('is-dragging');
+        if (axis === 'x') track.classList.add('is-grabbed');
       }
       if (axis === 'y') {
-        var y = dy > 0 ? dy : dy / 4; // a little give when pulled up
+        var y = dy > 0 ? dy : -Math.sqrt(-dy) * 2; // 1:1 down, a little give up
         panel.style.transform = 'translateY(' + y + 'px)';
-        scrim.style.opacity = String(Math.max(0, 1 - Math.max(0, dy) / panel.offsetHeight));
-      } else if (axis === 'x' && track) {
-        var edge = (page === 0 && dx > 0) || (page === pages.length - 1 && dx < 0);
-        track.style.transition = 'none';
-        track.style.transform = 'translateX(calc(' + (-100 * page) + '% + ' + (edge ? dx / 3 : dx) + 'px))';
+        scrim.style.opacity = String(Math.max(0, 1 - Math.max(0, dy) / Math.max(1, panel.offsetHeight)));
+      } else if (axis === 'x') {
+        track.scrollLeft = startLeft - dx;
       }
     });
+    function velocity(k) { // px per ms over the last few moves
+      if (samples.length < 2) return 0;
+      var a = samples[0], b = samples[samples.length - 1];
+      return (b[k] - a[k]) / Math.max(1, b[0] - a[0]);
+    }
     function end(e) {
       if (e.pointerId !== id) return;
       id = null;
       el.classList.remove('is-dragging');
-      scrim.style.opacity = '';
-      var v = dy / Math.max(1, performance.now() - t0);
       if (axis === 'y') {
+        scrim.style.opacity = '';
         panel.style.transform = '';
-        if (dy > panel.offsetHeight * 0.3 || v > 0.6) close();
-      } else if (axis === 'x' && track) {
-        track.style.transition = '';
-        if (dx < -50) go(page + 1); else if (dx > 50) go(page - 1); else go(page);
+        if (dy > CLOSE_AT || velocity(1) > 0.8) close();
+      } else if (axis === 'x') {
+        var v = velocity(2), pos = track.scrollLeft / Math.max(1, track.clientWidth);
+        go(v < -0.4 ? Math.ceil(pos) : v > 0.4 ? Math.floor(pos) : Math.round(pos));
+        // snapping comes back once the smooth scroll has landed, so it cannot cut it short
+        setTimeout(function () { track.classList.remove('is-grabbed'); }, ms('--dur-slow', 520) + 250);
       }
       axis = null;
     }
@@ -968,37 +1044,222 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     return { add: push };
   }
 
-  /* ---------- Glass wave: sweep into haze ---------- */
-  function glassWave(el) {
-    var tiles = el.querySelectorAll('.q-glass__tile');
-    if (!el.querySelector('.q-glass__wave')) {
-      var w = doc.createElement('div');
-      w.className = 'q-glass__wave';
-      w.setAttribute('aria-hidden', 'true');
-      el.appendChild(w);
+  /* ---------- Finish wave: the moment a big task ends ----------
+     Quiete.finish(el).play(fromElement) — the wave starts at fromElement's centre (the button
+     that was pressed). [data-q-finish] buttons inside el play it, [data-q-finish-back] closes it.
+     Fires "q-finish" on el when the summary appears. */
+  function finish(el, opts) {
+    opts = opts || {};
+    var fx = el.querySelector('.q-finish__fx');
+    if (!fx) {
+      fx = doc.createElement('div');
+      fx.className = 'q-finish__fx';
+      fx.setAttribute('aria-hidden', 'true');
+      fx.innerHTML = '<div class="q-finish__haze"></div><div class="q-finish__ring"></div><div class="q-finish__aura"></div>';
+      el.appendChild(fx);
     }
-    function delays() {
-      var eb = el.getBoundingClientRect(), dur = ms('--dur-gentle', 900) * 1.4;
-      Array.prototype.forEach.call(tiles, function (t) {
-        var b = t.getBoundingClientRect();
-        // when the slanted edge of the wave reaches the tile's centre
-        var x = (b.left - eb.left + b.width / 2 + (b.top - eb.top) * 0.18) / (eb.width * 1.2);
-        t.style.setProperty('--d', Math.round(Math.max(0, x) * dur * 0.75) + 'ms');
-      });
+    var summary = el.querySelector('.q-finish__summary');
+    if (summary) Array.prototype.forEach.call(summary.children, function (c, i) { c.style.setProperty('--i', i); });
+    var raf = 0, busy = false, lastFocus = null;
+    function set(r, band, a) {
+      fx.style.setProperty('--r', r.toFixed(1) + 'px');
+      fx.style.setProperty('--band', band.toFixed(1) + 'px');
+      fx.style.setProperty('--a', a.toFixed(1) + 'deg');
     }
-    function sweep() {
-      el.classList.remove('is-resetting');
-      delays();
-      void el.offsetWidth;
-      el.classList.add('is-swept');
+    function showSummary() {
+      if (el.classList.contains('is-summary')) return;
+      el.classList.add('is-summary');
+      el.dispatchEvent(new CustomEvent('q-finish', { bubbles: true }));
+      if (summary) {
+        var target = summary.querySelector('[autofocus], button');
+        setTimeout(function () { if (target) target.focus({ preventScroll: true }); }, ms('--dur-slow', 520));
+      }
+    }
+    function play(from) {
+      if (busy) return;
+      busy = true;
+      lastFocus = doc.activeElement;
+      var eb = el.getBoundingClientRect(), ox = eb.width / 2, oy = eb.height / 2;
+      if (from && from.getBoundingClientRect) {
+        var b = from.getBoundingClientRect();
+        ox = b.left - eb.left + b.width / 2; oy = b.top - eb.top + b.height / 2;
+      }
+      fx.style.setProperty('--ox', ox + 'px');
+      fx.style.setProperty('--oy', oy + 'px');
+      var far = Math.max(Math.hypot(ox, oy), Math.hypot(eb.width - ox, oy), Math.hypot(ox, eb.height - oy), Math.hypot(eb.width - ox, eb.height - oy));
+      el.classList.remove('is-leaving');
+      set(0, 20, 0);
+      el.classList.add('is-finishing');
+      if (reduced()) { set(far + 400, 40, 0); return showSummary(); }
+      var lead = ms('--dur-base', 320);              // the aura lights up first
+      var dur = opts.duration || ms('--dur-gentle', 900) * 1.9;
+      var end = far + 260, t0 = performance.now() + lead;
+      cancelAnimationFrame(raf);
+      (function tick(now) {
+        var p = Math.max(0, Math.min(1, (now - t0) / dur));
+        var e = p * p * (0.6 + 0.4 * p);               // slow start, then it gathers speed
+        var r = 16 + (end - 16) * e;
+        set(r, 22 + r * 0.14, (now / 14) % 360);
+        if (p > 0.62) showSummary();
+        if (p < 1) raf = requestAnimationFrame(tick);
+      })(performance.now());
     }
     function reset() {
-      el.classList.add('is-resetting');
-      setTimeout(function () { el.classList.remove('is-swept', 'is-resetting'); }, ms('--dur-slow', 520));
+      if (!busy) return;
+      el.classList.add('is-leaving');
+      setTimeout(function () {
+        cancelAnimationFrame(raf);
+        el.classList.remove('is-finishing', 'is-summary', 'is-leaving');
+        set(0, 20, 0);
+        busy = false;
+        if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+      }, 380);
     }
-    each(el, '[data-q-sweep]', function (b) { b.addEventListener('click', sweep); });
-    each(el, '[data-q-reset]', function (b) { b.addEventListener('click', reset); });
-    return { sweep: sweep, reset: reset };
+    each(el, '[data-q-finish]', function (b) { b.addEventListener('click', function () { play(b); }); });
+    each(el, '[data-q-finish-back]', function (b) { b.addEventListener('click', reset); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape' && el.classList.contains('is-summary')) reset(); });
+    return { play: play, reset: reset };
+  }
+
+  /* ---------- Breathe: particle loader ----------
+     Quiete.breathe(el, {count}) draws into a canvas inside el; returns {stop}. Points sit on a
+     Fibonacci sphere; each frame they are pushed along their normal by a slow breath plus two
+     travelling ripples, turned, put in perspective and drawn in depth layers (far = faint, small). */
+  function breathe(el, opts) {
+    opts = opts || {};
+    var canvas = el.querySelector('canvas');
+    if (!canvas) { canvas = doc.createElement('canvas'); el.appendChild(canvas); }
+    canvas.setAttribute('aria-hidden', 'true');
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return { stop: function () {} };
+    var LAYERS = 9, W = 1, H = 1, dpr = 1, raf = 0, running = false, onScreen = true, color = '', frames = 0;
+    var px = new Float32Array(0), py = new Float32Array(0), size = new Float32Array(0), layer = new Uint8Array(0);
+    var base = [];
+    var t0 = performance.now();
+    function build(n) {
+      base = [];
+      var golden = Math.PI * (3 - Math.sqrt(5));
+      for (var i = 0; i < n; i++) {
+        var y = 1 - (i + 0.5) / n * 2, rr = Math.sqrt(1 - y * y), th = golden * i;
+        var h = Math.sin(i * 12.9898) * 43758.5453; h -= Math.floor(h);
+        var j = Math.sin(i * 78.233) * 12543.31; j -= Math.floor(j);
+        // a little jitter so the points never read as a grid
+        var x = Math.cos(th) * rr + (h - 0.5) * 0.03, z = Math.sin(th) * rr + (j - 0.5) * 0.03;
+        base.push(x, y + (j - h) * 0.02, z, 0.5 + h * 0.8);
+      }
+      px = new Float32Array(n); py = new Float32Array(n); size = new Float32Array(n); layer = new Uint8Array(n);
+    }
+    function resize() {
+      var b = el.getBoundingClientRect();
+      W = Math.max(1, b.width); H = Math.max(1, b.height);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      var n = opts.count || Math.max(260, Math.min(6000, Math.round(W * H * 0.085)));
+      if (n * 4 !== base.length) build(n);
+      color = getComputedStyle(el).color;
+      draw(performance.now());
+    }
+    function draw(now) {
+      var t = (now - t0) / 1000, n = base.length / 4;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (++frames % 60 === 0) color = getComputedStyle(el).color;
+      ctx.fillStyle = color;
+      var R = Math.min(W, H) * 0.33, dot = Math.max(0.55, R / 120);
+      var inhale = 0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 4.2);   // one breath every 4.2 s
+      var swell = 1 + 0.09 * inhale, ripple = 0.06 + 0.09 * inhale, twist = 0.55 * Math.sin(t * 0.45);
+      var ay = t * 0.32, ax = 0.42 + 0.1 * Math.sin(t * 0.27);
+      var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+      for (var i = 0; i < n; i++) {
+        var k = i * 4, x = base[k], y = base[k + 1], z = base[k + 2];
+        var d = swell + ripple * Math.sin(2.6 * x + 1.5 * t) * Math.cos(2.2 * y - 1.2 * t) + 0.035 * Math.sin(4.4 * z + 3.1 * y + 2.1 * t);
+        x *= d * 1.08; y *= d * 0.9; z *= d;
+        // twist: the top and the bottom turn a little against each other
+        var tw = twist * y, ct = Math.cos(tw), st = Math.sin(tw), xt = x * ct + z * st;
+        z = z * ct - x * st; x = xt;
+        var x1 = x * cy + z * sy, z1 = z * cy - x * sy;
+        var y1 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+        var f = 3 / (3 - z2);
+        px[i] = W / 2 + x1 * R * f; py[i] = H / 2 + y1 * R * f;
+        var l = Math.floor((z2 + 1.2) / 2.4 * LAYERS);
+        layer[i] = l < 0 ? 0 : l >= LAYERS ? LAYERS - 1 : l;
+        size[i] = dot * base[k + 3] * f;
+      }
+      for (var L = 0; L < LAYERS; L++) {
+        ctx.globalAlpha = 0.1 + 0.8 * L / (LAYERS - 1);
+        ctx.beginPath();
+        for (var j = 0; j < n; j++) {
+          if (layer[j] !== L) continue;
+          var s = size[j] * (0.75 + 0.35 * L / (LAYERS - 1));
+          ctx.moveTo(px[j] + s, py[j]);
+          ctx.arc(px[j], py[j], s, 0, 6.2832);
+        }
+        ctx.fill();
+      }
+      // a few motes drifting on a wide orbit
+      for (var m = 0; m < 14; m++) {
+        var ang = m * 2.39996 + t * 0.12, orb = R * (1.32 + 0.08 * Math.sin(t * 0.3 + m));
+        ctx.globalAlpha = 0.15 + 0.25 * (0.5 + 0.5 * Math.sin(t * 0.6 + m * 1.7));
+        ctx.beginPath();
+        ctx.arc(W / 2 + Math.cos(ang) * orb * 1.06, H / 2 + Math.sin(ang) * orb * 0.86, dot * 0.9, 0, 6.2832);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
+    function update() {
+      var should = onScreen && !doc.hidden && !reduced();
+      if (should && !running) { running = true; raf = requestAnimationFrame(loop); }
+      else if (!should && running) { running = false; cancelAnimationFrame(raf); }
+    }
+    resize();
+    var ro = window.ResizeObserver ? new ResizeObserver(resize) : null;
+    if (ro) ro.observe(el);
+    var io = window.IntersectionObserver ? new IntersectionObserver(function (en) { onScreen = en[0].isIntersecting; update(); }) : null;
+    if (io) io.observe(el);
+    doc.addEventListener('visibilitychange', update);
+    update();
+    return {
+      stop: function () {
+        running = false; cancelAnimationFrame(raf);
+        if (ro) ro.disconnect(); if (io) io.disconnect();
+        doc.removeEventListener('visibilitychange', update);
+      }
+    };
+  }
+
+  /* ---------- Theme switch: circular reveal ----------
+     Quiete.theme(name, fromElement) sets data-theme on <html>; the new theme grows as a circle
+     out of fromElement. Buttons with data-q-theme="name" switch to that theme; a .q-themeswitch
+     button cycles through its data-q-themes list (default "recipes gym-yellow"). */
+  function theme(name, from) {
+    var root = doc.documentElement;
+    if (!name || root.getAttribute('data-theme') === name) return Promise.resolve();
+    function apply() {
+      root.setAttribute('data-theme', name);
+      root.dispatchEvent(new CustomEvent('q-theme', { bubbles: true, detail: { theme: name } }));
+    }
+    if (!doc.startViewTransition || reduced()) { apply(); return Promise.resolve(); }
+    var vw = window.innerWidth, vh = window.innerHeight, x = vw / 2, y = vh / 2;
+    if (from && from.getBoundingClientRect) {
+      var b = from.getBoundingClientRect();
+      x = b.left + b.width / 2; y = b.top + b.height / 2;
+    }
+    var r = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y));
+    root.classList.add('q-theming');
+    var vt = doc.startViewTransition(apply);
+    vt.ready.then(function () {
+      root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
+        { duration: ms('--dur-gentle', 900) * 0.8, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' });
+    }, function () {});
+    return vt.finished.then(function () { root.classList.remove('q-theming'); }, function () { root.classList.remove('q-theming'); });
+  }
+  function themeSwitch(btn) {
+    btn.addEventListener('click', function () {
+      var list = (btn.getAttribute('data-q-themes') || 'recipes gym-yellow').split(/\s+/);
+      var cur = list.indexOf(doc.documentElement.getAttribute('data-theme'));
+      theme(list[(cur + 1) % list.length], btn);
+    });
   }
 
   /* ---------- mount ---------- */
@@ -1011,7 +1272,11 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     each(root, '.q-field', function (n) { if (once(n, 'f')) field(n); });
     each(root, '.q-melt', function (n) { if (once(n, 'm')) melt(n); });
     each(root, '.q-segment', function (n) { if (once(n, 's')) segment(n); });
-    each(root, '.q-glass', function (n) { if (once(n, 'g')) glassWave(n); });
+    each(root, '.q-tabbar', function (n) { if (once(n, 't')) tabbar(n); });
+    each(root, '.q-finish', function (n) { if (once(n, 'w')) finish(n); });
+    each(root, '.q-breathe', function (n) { if (once(n, 'b')) breathe(n); });
+    each(root, '.q-themeswitch', function (n) { if (once(n, 'x')) themeSwitch(n); });
+    each(root, '[data-q-theme]', function (n) { if (once(n, 'y')) n.addEventListener('click', function () { theme(n.getAttribute('data-q-theme'), n); }); });
   }
 
   window.Quiete = {
@@ -1020,9 +1285,12 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     morph: morph,
     melt: melt,
     segment: segment,
+    tabbar: tabbar,
     sheet: sheet,
     blurStack: blurStack,
-    glassWave: glassWave,
+    finish: finish,
+    breathe: breathe,
+    theme: theme,
     reducedMotion: reduced
   };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { mount(doc); });
@@ -1038,6 +1306,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     <button class="q-chip is-on" data-t="recipes" aria-pressed="true">Recipes</button>
     <button class="q-chip" data-t="gym-yellow" aria-pressed="false">Gym · Yellow</button>
     <button class="q-chip" data-t="gym-blue" aria-pressed="false">Gym · Blue</button>
+    <button class="q-themeswitch" type="button" id="pv-switch" aria-label="Switch between Recipes and Gym" data-q-themes="recipes gym-yellow">
+      <svg class="q-themeswitch__recipes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+      <svg class="q-themeswitch__gym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
+    </button>
   </div>
 </header>
 <main class="pv-main">
@@ -1099,7 +1371,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     <button class="q-melt__close" type="button" aria-label="Cancel">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
-    <div class="q-melt__goo" aria-hidden="true"><i class="q-melt__pill"></i><i class="q-melt__dot"></i></div>
+    <div class="q-melt__goo" aria-hidden="true"><i class="q-melt__dot"></i><i class="q-melt__pill"></i></div>
   </div>
   <p id="del-msg" class="q-muted" style="margin:0;font-size:13px;min-height:18px" aria-live="polite"></p>
 </div>
@@ -1153,7 +1425,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
       <div class="q-sheet__track">
         <div class="q-sheet__page">
           <p class="q-headline" style="margin:0 0 4px;font:600 17px/24px var(--font-sans)">How many dinners?</p>
-          <p class="q-muted" style="margin:0 0 16px;font-size:14px">Swipe or tap Next to keep going.</p>
+          <p class="q-muted" style="margin:0 0 16px;font-size:14px">Swipe sideways or tap Next. Drag down to close.</p>
           <button class="q-btn q-btn--soft q-btn--block" type="button" data-q-next>Next</button>
         </div>
         <div class="q-sheet__page">
@@ -1272,8 +1544,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 <script>window.Quiete && Quiete.mount(document.getElementById('seg'));</script>
 </div></section>
 <section class="pv-sec"><h2 class="pv-h">Tab bar</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
-  <nav id="bar" class="q-tabbar" role="tablist" style="max-width:420px">
-    <span class="q-tabbar__pill" aria-hidden="true"></span>
+  <nav id="bar" class="q-tabbar" role="tablist" aria-label="Sections" style="max-width:420px;margin:0 auto">
     <button class="q-tabbar__tab" role="tab" aria-selected="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Today
     </button>
@@ -1288,42 +1559,20 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     </button>
   </nav>
 </div>
-<script>
-  (function () {
-    var bar = document.getElementById('bar');
-    var pill = bar.querySelector('.q-tabbar__pill');
-    var tabs = Array.prototype.slice.call(bar.querySelectorAll('.q-tabbar__tab'));
-    function box(t) { return { l: t.offsetLeft, w: t.offsetWidth }; }
-    function place(t) { var b = box(t); pill.style.left = b.l + 'px'; pill.style.width = b.w + 'px'; }
-    function cssTime(name, fallback) {
-      var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-      return v ? parseFloat(v) * (v.indexOf('ms') > -1 ? 1 : 1000) : fallback;
-    }
-    place(tabs[0]);
-    tabs.forEach(function (t) {
-      t.addEventListener('click', function () {
-        var cur = tabs.filter(function (x) { return x.getAttribute('aria-selected') === 'true'; })[0];
-        if (cur === t) return;
-        var a = box(cur), b = box(t);
-        var l = Math.min(a.l, b.l), r = Math.max(a.l + a.w, b.l + b.w);
-        tabs.forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
-        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reduce && pill.animate) {
-          var ease = getComputedStyle(document.documentElement).getPropertyValue('--ease-glide').trim() || 'ease-in-out';
-          pill.animate([
-            { left: a.l + 'px', width: a.w + 'px' },
-            { left: (l + (r - l) * 0.15) + 'px', width: ((r - l) * 0.7) + 'px', offset: 0.5 },
-            { left: b.l + 'px', width: b.w + 'px' }
-          ], { duration: cssTime('--dur-base', 320) * 1.2, easing: ease });
-        }
-        place(t);
-      });
-    });
-    addEventListener('resize', function () {
-      place(tabs.filter(function (x) { return x.getAttribute('aria-selected') === 'true'; })[0]);
-    });
-  })();
-</script>
+<script>window.Quiete && Quiete.mount(document.getElementById('bar'));</script>
+</div></section>
+<section class="pv-sec"><h2 class="pv-h">Theme switch</h2><div class="pv-box"><div id="ts" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;justify-items:center;align-content:center">
+  <button class="q-themeswitch" type="button" aria-label="Switch between Recipes and Gym" data-q-themes="recipes gym-yellow">
+    <svg class="q-themeswitch__recipes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+    <svg class="q-themeswitch__gym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
+  </button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+    <button class="q-chip" type="button" data-q-theme="recipes">Recipes</button>
+    <button class="q-chip" type="button" data-q-theme="gym-yellow">Gym · Yellow</button>
+    <button class="q-chip" type="button" data-q-theme="gym-blue">Gym · Blue</button>
+  </div>
+</div>
+<script>window.Quiete && Quiete.mount(document.getElementById('ts'));</script>
 </div></section>
 <section class="pv-sec"><h2 class="pv-h">Toast</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start">
   <button id="show" class="q-btn q-btn--soft q-btn--sm" style="justify-self:start">Show the toast</button>
@@ -1351,6 +1600,18 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     show();
   })();
 </script>
+</div></section>
+<section class="pv-sec"><h2 class="pv-h">Breathe loader</h2><div class="pv-box"><div id="br" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;justify-items:center;align-content:center">
+  <div role="status" aria-label="Loading your workouts" style="display:grid;justify-items:center;gap:4px">
+    <div class="q-breathe" style="width:220px"></div>
+    <p class="q-muted" style="margin:0;font:500 14px/20px var(--font-sans)">Loading your workouts…</p>
+  </div>
+  <div class="q-card" role="status" aria-label="Syncing recipes" style="display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px">
+    <div class="q-breathe q-breathe--sm q-breathe--ink"></div>
+    <div><p class="q-card__title">Syncing recipes</p><p class="q-card__meta">12 of 40</p></div>
+  </div>
+</div>
+<script>window.Quiete && Quiete.mount(document.getElementById('br'));</script>
 </div></section>
 <section class="pv-sec"><h2 class="pv-h">Motion</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <style>
@@ -1489,48 +1750,52 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   })();
 </script>
 </div></section>
-<section class="pv-sec"><h2 class="pv-h">Glass wave</h2><div class="pv-box"><div id="gw" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
-  <div class="q-glass q-card" style="width:min(100%,360px);padding:16px;display:grid;gap:14px">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <p class="q-card__title">This week</p>
-      <button class="q-btn q-btn--primary q-btn--sm" type="button" data-q-sweep>Finish week</button>
+<section class="pv-sec"><h2 class="pv-h">Finish wave</h2><div class="pv-box"><div id="fw" class="q-app" style="padding:16px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
+  <section class="q-finish q-card" style="width:min(100%,380px);height:520px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+    <header style="display:flex;justify-content:space-between;align-items:baseline">
+      <div><p class="q-card__meta" style="margin:0">Today</p><p style="margin:0;font:800 24px/30px var(--font-sans);letter-spacing:-0.02em">Push day</p></div>
+      <p class="q-num q-muted" style="margin:0;font:600 15px/20px var(--font-sans)">52:14</p>
+    </header>
+    <div style="display:grid;gap:10px">
+      <div class="q-card q-card--warm" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><div><p class="q-card__title">Bench press</p><p class="q-card__meta">4 × 8 · 80 kg</p></div><span aria-label="done" style="color:var(--success)">✓</span></div>
+      <div class="q-card q-card--cool" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><div><p class="q-card__title">Overhead press</p><p class="q-card__meta">3 × 10 · 42.5 kg</p></div><span aria-label="done" style="color:var(--success)">✓</span></div>
+      <div class="q-card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow-clay-sm)"><div><p class="q-card__title">Dips</p><p class="q-card__meta">3 × 12 · body weight</p></div><span aria-label="done" style="color:var(--success)">✓</span></div>
+      <div class="q-card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow-clay-sm)"><div><p class="q-card__title">Cable fly</p><p class="q-card__meta">3 × 15 · 12.5 kg</p></div><span aria-label="done" style="color:var(--success)">✓</span></div>
     </div>
-    <div id="gw-board" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px" aria-label="Workouts this week, by day and session"></div>
-    <div class="q-glass__card q-card" style="width:76%;text-align:center;box-shadow:var(--shadow-clay),var(--shadow-float)">
-      <p class="q-card__meta" style="margin:0">Week complete</p>
-      <p class="q-num" style="margin:4px 0;font:800 34px/40px var(--font-sans);letter-spacing:-0.02em">5 of 5</p>
-      <p class="q-card__meta" style="margin:0 0 12px">workouts · 12,450 kg lifted</p>
-      <button class="q-btn q-btn--soft q-btn--sm" type="button" data-q-reset>Back</button>
+    <button class="q-btn q-btn--primary q-btn--block" type="button" data-q-finish style="margin-top:auto">Finish workout</button>
+    <div class="q-finish__summary" role="dialog" aria-label="Workout complete">
+      <p class="q-finish__eyebrow">Workout complete</p>
+      <p class="q-finish__big">12,450 kg</p>
+      <div class="q-finish__row"><span>Duration</span><b>52 min</b></div>
+      <div class="q-finish__row"><span>Sets</span><b>13</b></div>
+      <div class="q-finish__row"><span>Personal records</span><b>2</b></div>
+      <div class="q-finish__actions">
+        <button class="q-btn q-btn--soft q-btn--sm" type="button" data-q-finish-back>Back</button>
+        <button class="q-btn q-btn--primary q-btn--sm" type="button" data-q-finish-back>Done</button>
+      </div>
     </div>
-  </div>
+  </section>
 </div>
-<script>
-  (function () {
-    var board = document.getElementById('gw-board');
-    var fills = ['var(--tint-warm)', 'var(--tint-cool)'];
-    for (var r = 0; r < 5; r++) for (var c = 0; c < 7; c++) {
-      var t = document.createElement('i');
-      t.className = 'q-glass__tile';
-      var on = (r * 7 + c) % 3 !== 1;
-      t.style.cssText = 'display:block;aspect-ratio:1;border-radius:10px;background:' + (on ? fills[(r + c) % 2] : 'var(--surface-sunken)') + (on && (r + c) % 5 === 0 ? ';background:var(--accent-soft)' : '');
-      board.appendChild(t);
-    }
-    window.Quiete && Quiete.mount(document.getElementById('gw'));
-  })();
-</script>
+<script>window.Quiete && Quiete.mount(document.getElementById('fw'));</script>
 </div></section>
 </main>
 <script>
-  document.getElementById('pv-themes').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-t]');
-    if (!b) return;
-    document.documentElement.setAttribute('data-theme', b.getAttribute('data-t'));
-    this.querySelectorAll('[data-t]').forEach(function (x) {
-      var on = x === b;
-      x.classList.toggle('is-on', on);
-      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+  // Theme chips use the circular reveal of Quiete.theme(); the round switch cycles Recipes / Gym.
+  (function () {
+    var bar = document.getElementById('pv-themes');
+    function mark(t) {
+      bar.querySelectorAll('[data-t]').forEach(function (x) {
+        var on = x.getAttribute('data-t') === t;
+        x.classList.toggle('is-on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-t]');
+      if (b) Quiete.theme(b.getAttribute('data-t'), b);
     });
-  });
+    document.documentElement.addEventListener('q-theme', function (e) { mark(e.detail.theme); });
+  })();
 </script>
 </body>
 </html>

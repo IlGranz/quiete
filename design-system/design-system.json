@@ -31,10 +31,10 @@
     "Code"
   ],
   "lastChange": {
-    "at": "2026-12-08T01:31:00Z",
+    "at": "2026-12-08T02:02:00Z",
     "by": "Claude",
     "via": "Claude Code",
-    "note": "Text field rebuilt like Pasti e spesa (label rising letter by letter); new LoadingButton, DeleteButton, Segment, BottomSheet, BlurStack, GlassWave; bundle.js and quiete_widgets.dart."
+    "note": "Fluid tab bar and segment (slow start, blur out), cleaner delete split, closer bottom sheet, new FinishWave (replaces GlassWave), Breathe loader and ThemeSwitch; ease-fluid token."
   },
   "layout": "files",
   "libraries": [],

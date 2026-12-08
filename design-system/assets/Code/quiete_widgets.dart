@@ -4,15 +4,22 @@
 //   QGround        tells QField which color is behind it (bg by default, surface in cards)
 //   QField         text field whose label rises letter by letter and stops on the border
 //   QMorphButton   loading button: label -> spinner -> check or alert -> label
-//   QMeltDelete    delete with confirmation; a close button melts out of its side
-//   QSegment       segmented control; label colors swap exactly where the pill passes
-//   showQSheet     bottom sheet with ease-sheet, drag to close, height springs to each page
+//   QMeltDelete    delete with confirmation; a close button melts out of the pill and comes away
+//   QSegment       segmented control with the fluid move (slow start, speeds up, blurs out)
+//   QTabBar        bottom navigation bar with the same fluid move
+//   showQSheet     bottom sheet: 1:1 drag, closes past 100px, swipeable pages, height follows
 //   QBlurStack     list whose items fly in from the add button, blurred along their motion
-//   QGlassWave     a glass band sweeps the child into a haze under a summary card
+//   QFinishWave    end-of-task moment: aura, wave into a haze, summary breathing in
+//   QBreathe       particle loader: a breathing cloud of points on a turning sphere
+//   QThemeReveal   theme switch: the new theme opens as a circle out of the button
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
+import 'package:flutter/rendering.dart';
 
 import 'quiete_theme.dart';
 
@@ -403,9 +410,10 @@ class _StrokePainter extends CustomPainter {
   bool shouldRepaint(_StrokePainter old) => old.color != color || old.check != check;
 }
 
-/// Delete with confirmation ("Melt"). The first tap arms it: the pill slides aside, turns dark
-/// and reads [confirmLabel], while a round close button melts out of its side. [onConfirm] runs
-/// on the second tap; the close button disarms it.
+/// Delete with confirmation ("Melt"). At rest a plain danger pill. The first tap arms it: the
+/// pill slides left and turns dark ([confirmLabel]) while a round close button melts out of its
+/// right end and comes clean away (a metaball bridge that thins to nothing). [onConfirm] runs on
+/// the second tap; the close button disarms it. A press shrinks only the touched shape to 0.95.
 class QMeltDelete extends StatefulWidget {
   const QMeltDelete({
     super.key,
@@ -424,105 +432,121 @@ class QMeltDelete extends StatefulWidget {
   State<QMeltDelete> createState() => _QMeltDeleteState();
 }
 
-class _QMeltDeleteState extends State<QMeltDelete> with SingleTickerProviderStateMixin {
+class _QMeltDeleteState extends State<QMeltDelete> with TickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: QDur.slow);
-  bool get _armed => _c.status == AnimationStatus.forward || _c.status == AnimationStatus.completed;
+  late final AnimationController _pressPill =
+      AnimationController(vsync: this, duration: QDur.instant, reverseDuration: QDur.base);
+  late final AnimationController _pressDot =
+      AnimationController(vsync: this, duration: QDur.instant, reverseDuration: QDur.base);
+  bool _armed = false;
+
+  void _arm(bool on) {
+    setState(() => _armed = on);
+    on ? _c.forward() : _c.reverse();
+  }
 
   @override
   void dispose() {
     _c.dispose();
+    _pressPill.dispose();
+    _pressDot.dispose();
     super.dispose();
   }
+
+  Widget _hit({required AnimationController press, required VoidCallback onTap, required Widget child}) =>
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => press.forward(),
+        onTapUp: (_) => press.reverse(),
+        onTapCancel: () => press.reverse(),
+        onTap: onTap,
+        child: child,
+      );
 
   @override
   Widget build(BuildContext context) {
     final c = _colors(context);
-    final style = QText.callout.copyWith(fontWeight: FontWeight.w700);
+    final reduce = _reduce(context);
+    final style = QText.callout.copyWith(fontWeight: FontWeight.w700, color: c.bg);
     final dir = Directionality.of(context);
     double w(String s) => (TextPainter(text: TextSpan(text: s, style: style), textDirection: dir)..layout()).width;
-    final pillW = math.max(120.0, math.max(w(widget.label), w(widget.confirmLabel)) + 48);
-    const d = 52.0, gap = 8.0;
-    final totalW = pillW + gap + d;
+    final pillW = math.max(140.0, math.max(w(widget.label), w(widget.confirmLabel)) + 56);
+    const h = 52.0, gap = 16.0;
+    const rest = (gap + h) / 2; // at rest the pill sits in the middle of the whole width
 
     return SizedBox(
-      width: totalW,
-      height: d,
+      width: pillW + gap + h,
+      height: h,
       child: AnimatedBuilder(
-        animation: _c,
+        animation: Listenable.merge([_c, _pressPill, _pressDot]),
         builder: (context, _) {
-          final slide = QCurves.settle.transform(_c.value);
-          final soft = QCurves.soft.transform(_c.value);
-          final shift = (gap + d) / 2 * (1 - slide);
-          final dotX = shift + (pillW - d) + (gap + d) * slide;
-          final pillColor = Color.lerp(c.surface, c.ink, soft)!;
-          // The join: a bridge between pill and dot that thins out as the dot leaves.
-          final bridge = (1 - (slide - 0.35).abs() / 0.65).clamp(0.0, 1.0) * (_c.value > 0 ? 1 : 0);
+          final t = _c.value;
+          final slide = reduce ? (t > 0.5 ? 1.0 : 0.0) : QCurves.settle.transform(t);
+          final tint = QCurves.soft.transform((t / 0.58).clamp(0.0, 1.0)); // ~300ms of the 520
+          final pillX = rest * (1 - slide);
+          final dotX = lerpDouble(rest + (pillW - h) / 2, pillW + gap, slide)!;
+          final pillScale = 1 - 0.05 * QCurves.soft.transform(_pressPill.value);
+          final dotScale = 1 - 0.05 * QCurves.soft.transform(_pressDot.value);
           return Stack(
             clipBehavior: Clip.none,
             children: [
-              if (bridge > 0)
-                Positioned(
-                  left: shift + pillW - d / 2,
-                  top: d / 2 - 14 * bridge,
-                  width: dotX - (shift + pillW - d / 2) + d / 2,
-                  height: 28 * bridge,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: c.ink, borderRadius: BorderRadius.circular(QRadius.full)),
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _MeltPainter(
+                    pillX: pillX,
+                    pillW: pillW,
+                    dotX: dotX,
+                    h: h,
+                    pillScale: pillScale,
+                    dotScale: dotScale,
+                    color: Color.lerp(c.danger, c.ink, tint)!,
                   ),
                 ),
+              ),
               Positioned(
                 left: dotX,
                 top: 0,
-                child: Opacity(
-                  opacity: soft,
-                  child: Transform.scale(
-                    scale: 0.4 + 0.6 * slide,
+                width: h,
+                height: h,
+                child: IgnorePointer(
+                  ignoring: !_armed,
+                  child: Opacity(
+                    opacity: ((t - 0.45) / 0.55).clamp(0.0, 1.0),
                     child: Semantics(
                       button: true,
                       label: widget.cancelLabel,
-                      child: QPressable(
-                        onTap: () => _c.reverse(),
-                        child: Container(
-                          width: d,
-                          height: d,
-                          decoration: BoxDecoration(color: c.ink, shape: BoxShape.circle, boxShadow: _shadows(context).claySm),
-                          child: Icon(Icons.close_rounded, size: 20, color: c.bg),
-                        ),
+                      child: _hit(
+                        press: _pressDot,
+                        onTap: () => _arm(false),
+                        child: Transform.scale(scale: dotScale, child: Icon(Icons.close_rounded, size: 20, color: c.bg)),
                       ),
                     ),
                   ),
                 ),
               ),
               Positioned(
-                left: shift,
+                left: pillX,
                 top: 0,
+                width: pillW,
+                height: h,
                 child: Semantics(
                   button: true,
                   label: _armed ? widget.confirmLabel : widget.label,
-                  child: QPressable(
-                    onTap: () => _armed ? widget.onConfirm() : _c.forward(),
-                    child: Container(
-                      width: pillW,
-                      height: d,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: pillColor,
-                        borderRadius: BorderRadius.circular(QRadius.full),
-                        boxShadow: _shadows(context).clay,
-                      ),
+                  child: _hit(
+                    press: _pressPill,
+                    onTap: () => _armed ? widget.onConfirm() : _arm(true),
+                    child: Transform.scale(
+                      scale: pillScale,
                       child: Stack(alignment: Alignment.center, children: [
                         Opacity(
-                          opacity: 1 - soft,
-                          child: Transform.translate(
-                            offset: Offset(0, -8 * soft),
-                            child: Text(widget.label, style: style.copyWith(color: c.danger)),
-                          ),
+                          opacity: 1 - tint,
+                          child: Transform.translate(offset: Offset(0, -8 * tint), child: Text(widget.label, style: style)),
                         ),
                         Opacity(
-                          opacity: soft,
+                          opacity: tint,
                           child: Transform.translate(
-                            offset: Offset(0, 8 * (1 - soft)),
-                            child: Text(widget.confirmLabel, style: style.copyWith(color: c.bg)),
+                            offset: Offset(0, 8 * (1 - tint)),
+                            child: Text(widget.confirmLabel, style: style),
                           ),
                         ),
                       ]),
@@ -538,9 +562,85 @@ class _QMeltDeleteState extends State<QMeltDelete> with SingleTickerProviderStat
   }
 }
 
-/// Fluid segmented control. The pill slides to the tapped cell and the labels change color
-/// exactly where its edge passes (a second copy of the labels is clipped to the pill).
-class QSegment extends StatefulWidget {
+/// Paints the pill, the close dot and the gooey bridge between the pill's end cap and the dot
+/// as one shape, with a crisp edge and one soft shadow.
+class _MeltPainter extends CustomPainter {
+  _MeltPainter({
+    required this.pillX,
+    required this.pillW,
+    required this.dotX,
+    required this.h,
+    required this.pillScale,
+    required this.dotScale,
+    required this.color,
+  });
+  final double pillX, pillW, dotX, h, pillScale, dotScale;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = h / 2;
+    final pc = Offset(pillX + pillW / 2, r);
+    final pill = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: pc, width: pillW * pillScale, height: h * pillScale),
+      Radius.circular(r * pillScale),
+    );
+    final dc = Offset(dotX + r, r);
+    var shape = Path.combine(PathOperation.union, Path()..addRRect(pill), Path()..addOval(Rect.fromCircle(center: dc, radius: r * dotScale)));
+    final cap = Offset(pc.dx + (pillW / 2 - r) * pillScale, r);
+    final bridge = _metaball(cap, r * pillScale, dc, r * dotScale, maxGap: 14);
+    if (bridge != null) shape = Path.combine(PathOperation.union, shape, bridge);
+    canvas.drawPath(
+      shape.shift(const Offset(0, 6)),
+      Paint()
+        ..color = const Color(0x1F000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
+    canvas.drawPath(shape, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_MeltPainter old) =>
+      old.pillX != pillX || old.dotX != dotX || old.color != color || old.pillScale != pillScale ||
+      old.dotScale != dotScale || old.pillW != pillW;
+}
+
+/// The bridge between two circles, metaball style: full while they overlap, its neck thinning to
+/// nothing once they are [maxGap] apart.
+Path? _metaball(Offset c1, double r1, Offset c2, double r2, {required double maxGap}) {
+  final d = (c2 - c1).distance;
+  final touch = r1 + r2;
+  if (d < 0.5 || d <= (r1 - r2).abs() || d >= touch + maxGap) return null;
+  final v = 0.5 * (1 - ((d - touch) / maxGap).clamp(0.0, 1.0));
+  if (v < 0.01) return null;
+  var u1 = 0.0, u2 = 0.0;
+  if (d < touch) {
+    u1 = math.acos(((r1 * r1 + d * d - r2 * r2) / (2 * r1 * d)).clamp(-1.0, 1.0));
+    u2 = math.acos(((r2 * r2 + d * d - r1 * r1) / (2 * r2 * d)).clamp(-1.0, 1.0));
+  }
+  final angle = (c2 - c1).direction;
+  final spread = math.acos(((r1 - r2) / d).clamp(-1.0, 1.0));
+  final a1 = angle + u1 + (spread - u1) * v;
+  final a2 = angle - u1 - (spread - u1) * v;
+  final a3 = angle + math.pi - u2 - (math.pi - u2 - spread) * v;
+  final a4 = angle - math.pi + u2 + (math.pi - u2 - spread) * v;
+  Offset at(Offset c, double a, double r) => c + Offset.fromDirection(a, r);
+  final p1 = at(c1, a1, r1), p2 = at(c1, a2, r1), p3 = at(c2, a3, r2), p4 = at(c2, a4, r2);
+  final k = math.min(v * 2.4, (p1 - p3).distance / touch) * math.min(1.0, d * 2 / touch);
+  final h1 = at(p1, a1 - math.pi / 2, r1 * k), h2 = at(p2, a2 + math.pi / 2, r1 * k);
+  final h3 = at(p3, a3 + math.pi / 2, r2 * k), h4 = at(p4, a4 - math.pi / 2, r2 * k);
+  return Path()
+    ..moveTo(p1.dx, p1.dy)
+    ..cubicTo(h1.dx, h1.dy, h3.dx, h3.dy, p3.dx, p3.dy)
+    ..lineTo(p4.dx, p4.dy)
+    ..cubicTo(h4.dx, h4.dy, h2.dx, h2.dy, p2.dx, p2.dy)
+    ..close();
+}
+
+/// Fluid segmented control. The pill sets off slowly, speeds up and lands softly (ease-fluid over
+/// dur-gentle), blurring while it travels and sharpening as it lands; the labels change color
+/// exactly where its edge passes. A held cell sinks to 0.96.
+class QSegment extends StatelessWidget {
   const QSegment({super.key, required this.labels, this.initial = 0, this.onChanged, this.soft = false});
   final List<String> labels;
   final int initial;
@@ -549,23 +649,124 @@ class QSegment extends StatefulWidget {
   final bool soft;
 
   @override
-  State<QSegment> createState() => _QSegmentState();
+  Widget build(BuildContext context) {
+    final c = _colors(context);
+    final s = _shadows(context);
+    final style = QText.callout.copyWith(fontSize: 14, fontWeight: FontWeight.w600);
+    return _QFluid(
+      labels: labels,
+      index: initial,
+      onChanged: onChanged,
+      height: 52,
+      padding: 4,
+      track: BoxDecoration(color: c.surfaceSunken, borderRadius: BorderRadius.circular(QRadius.full)),
+      pill: BoxDecoration(
+        color: soft ? c.surfaceRaised : c.accent,
+        borderRadius: BorderRadius.circular(QRadius.full),
+        boxShadow: soft ? s.claySm : s.clayAccent,
+      ),
+      base: c.inkMuted,
+      selected: soft ? c.accentInk : c.onAccent,
+      cell: (i, color) => Center(child: Text(labels[i], style: style.copyWith(color: color), maxLines: 1)),
+    );
+  }
 }
 
-class _QSegmentState extends State<QSegment> with SingleTickerProviderStateMixin {
-  late int _index = widget.initial;
-  late final AnimationController _c = AnimationController(vsync: this, duration: QDur.base, value: 1);
-  late double _from = widget.initial.toDouble();
+class QTabItem {
+  const QTabItem(this.icon, this.label);
+  final IconData icon;
+  final String label;
+}
 
-  void _select(int i) {
-    if (i == _index) return;
-    final current = _pos;
-    setState(() { _from = current; _index = i; });
-    _c.forward(from: 0);
-    widget.onChanged?.call(i);
+/// Bottom navigation bar with the same fluid move as [QSegment]: an accent-soft pill on a clay
+/// surface, 22px icons and one-word labels.
+class QTabBar extends StatelessWidget {
+  const QTabBar({super.key, required this.items, this.index = 0, this.onChanged});
+  final List<QTabItem> items;
+  final int index;
+  final ValueChanged<int>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _colors(context);
+    final s = _shadows(context);
+    final style = QText.callout.copyWith(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600);
+    return _QFluid(
+      labels: [for (final it in items) it.label],
+      index: index,
+      onChanged: onChanged,
+      height: 68,
+      padding: QSpace.s2,
+      track: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(QRadius.full), boxShadow: s.clay),
+      pill: BoxDecoration(color: c.accentSoft, borderRadius: BorderRadius.circular(QRadius.full)),
+      base: c.inkMuted,
+      selected: c.accentInk,
+      cell: (i, color) => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(items[i].icon, size: 22, color: color),
+        const SizedBox(height: 2),
+        Text(items[i].label, style: style.copyWith(color: color), maxLines: 1),
+      ]),
+    );
+  }
+}
+
+class _QFluid extends StatefulWidget {
+  const _QFluid({
+    required this.labels,
+    required this.index,
+    required this.onChanged,
+    required this.height,
+    required this.padding,
+    required this.track,
+    required this.pill,
+    required this.base,
+    required this.selected,
+    required this.cell,
+  });
+  final List<String> labels;
+  final int index;
+  final ValueChanged<int>? onChanged;
+  final double height, padding;
+  final BoxDecoration track, pill;
+  final Color base, selected;
+  final Widget Function(int index, Color color) cell;
+
+  @override
+  State<_QFluid> createState() => _QFluidState();
+}
+
+class _QFluidState extends State<_QFluid> with SingleTickerProviderStateMixin {
+  late int _index = widget.index;
+  late int _prev = widget.index;
+  late double _from = widget.index.toDouble();
+  int? _held;
+  late final AnimationController _c = AnimationController(vsync: this, duration: QDur.gentle, value: 1);
+
+  double get _pos => lerpDouble(_from, _index.toDouble(), QCurves.fluid.transform(_c.value))!;
+  // 0 -> 1 -> 0, peaking a little before the middle: the blur and the squash on the way.
+  double get _bell => _c.value >= 1 ? 0 : math.sin(math.pi * math.pow(_c.value, 0.8));
+
+  @override
+  void didUpdateWidget(_QFluid old) {
+    super.didUpdateWidget(old);
+    if (widget.index != old.index) _select(widget.index, notify: false);
   }
 
-  double get _pos => lerpDouble(_from, _index.toDouble(), QCurves.glide.transform(_c.value))!;
+  void _select(int i, {bool notify = true}) {
+    if (i == _index) return;
+    final current = _pos;
+    setState(() {
+      _from = current;
+      _prev = _index;
+      _index = i;
+    });
+    if (_reduce(context)) {
+      _c.value = 1;
+    } else {
+      _c.forward(from: 0);
+    }
+    if (notify) widget.onChanged?.call(i);
+  }
 
   @override
   void dispose() {
@@ -573,48 +774,49 @@ class _QSegmentState extends State<QSegment> with SingleTickerProviderStateMixin
     super.dispose();
   }
 
+  Widget _blur(double sigma, Widget child) =>
+      sigma < 0.05 ? child : ImageFiltered(imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma), child: child);
+
   @override
   Widget build(BuildContext context) {
-    final c = _colors(context);
-    final s = _shadows(context);
     final n = widget.labels.length;
-    final style = QText.callout.copyWith(fontSize: 14, fontWeight: FontWeight.w600);
-    Widget row(Color color) => Row(children: [
-          for (var i = 0; i < n; i++)
-            Expanded(
-              child: Center(child: Text(widget.labels[i], style: style.copyWith(color: color), maxLines: 1)),
-            ),
-        ]);
-
     return Container(
-      height: 52,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: c.surfaceSunken, borderRadius: BorderRadius.circular(QRadius.full)),
+      height: widget.height,
+      padding: EdgeInsets.all(widget.padding),
+      decoration: widget.track,
       child: LayoutBuilder(builder: (context, box) {
         final cell = box.maxWidth / n;
         return AnimatedBuilder(
           animation: _c,
           builder: (context, _) {
             final x = _pos * cell;
+            final b = _bell;
             final pill = RRect.fromLTRBR(x, 0, x + cell, box.maxHeight, const Radius.circular(QRadius.full));
+            Widget row(Color color) => Row(children: [
+                  for (var i = 0; i < n; i++)
+                    Expanded(
+                      child: AnimatedScale(
+                        scale: _held == i ? 0.96 : 1,
+                        duration: QDur.base,
+                        curve: QCurves.settle,
+                        child: _blur(i == _prev || i == _index ? 2.5 * b : 0, widget.cell(i, color)),
+                      ),
+                    ),
+                ]);
             return Stack(children: [
               Positioned(
                 left: x,
                 top: 0,
                 bottom: 0,
                 width: cell,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: widget.soft ? c.surfaceRaised : c.accent,
-                    borderRadius: BorderRadius.circular(QRadius.full),
-                    boxShadow: widget.soft ? s.claySm : s.clayAccent,
-                  ),
+                child: Transform.scale(
+                  scaleX: 1 + 0.05 * b,
+                  scaleY: 1 - 0.1 * b,
+                  child: _blur(5 * b, DecoratedBox(decoration: widget.pill)),
                 ),
               ),
-              Positioned.fill(child: row(c.inkMuted)),
-              Positioned.fill(
-                child: ClipPath(clipper: _RRectClipper(pill), child: row(widget.soft ? c.accentInk : c.onAccent)),
-              ),
+              Positioned.fill(child: row(widget.base)),
+              Positioned.fill(child: ClipPath(clipper: _RRectClipper(pill), child: row(widget.selected))),
               Positioned.fill(
                 child: Row(children: [
                   for (var i = 0; i < n; i++)
@@ -623,7 +825,13 @@ class _QSegmentState extends State<QSegment> with SingleTickerProviderStateMixin
                         button: true,
                         selected: i == _index,
                         label: widget.labels[i],
-                        child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _select(i)),
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTapDown: (_) => setState(() => _held = i),
+                          onTapUp: (_) => setState(() => _held = null),
+                          onTapCancel: () => setState(() => _held = null),
+                          onTap: () => _select(i),
+                        ),
                       ),
                     ),
                 ]),
@@ -645,14 +853,16 @@ class _RRectClipper extends CustomClipper<Path> {
   bool shouldReclip(_RRectClipper old) => old.r != r;
 }
 
-/// Opens a Quiete bottom sheet: rises with ease-sheet, closes with a drag down or a tap on the
-/// scrim. Give several [pages] to page through them; the sheet springs its height to each one.
+/// Opens a Quiete bottom sheet. It rises with ease-sheet and follows the finger 1:1; let go past
+/// 100px (or with a flick) and it closes, otherwise it springs back. Give several [pages] to swipe
+/// through them (a real PageView); the sheet's height follows the page in view as you swipe.
 /// Inside a page, call `QSheetPager.of(context).next()` (or `.previous()`) to move.
 Future<T?> showQSheet<T>(BuildContext context, {required List<Widget> pages}) {
   final c = _colors(context);
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
+    enableDrag: false, // the body runs its own 1:1 drag
     backgroundColor: c.surfaceRaised,
     barrierColor: c.scrim,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(QRadius.xl))),
@@ -683,101 +893,162 @@ class _QSheetBody extends StatefulWidget {
   State<_QSheetBody> createState() => _QSheetBodyState();
 }
 
-class _QSheetBodyState extends State<_QSheetBody> {
-  int _page = 0;
-  int _dir = 1; // 1 = forward, -1 = back: which side the next page slides in from
+class _QSheetBodyState extends State<_QSheetBody> with SingleTickerProviderStateMixin {
+  static const _closeAt = 100.0;
+  final PageController _pages = PageController();
+  late final List<double?> _heights = List<double?>.filled(widget.pages.length, null);
+  late final AnimationController _drag = AnimationController.unbounded(vsync: this);
+  double _raw = 0; // finger travel since the drag began
+
+  double get _pos => _pages.hasClients && _pages.position.haveDimensions ? (_pages.page ?? 0) : 0;
 
   void _go(int i) {
     final p = i.clamp(0, widget.pages.length - 1);
-    if (p == _page) return;
-    setState(() { _dir = p > _page ? 1 : -1; _page = p; });
+    _pages.animateToPage(p, duration: _reduce(context) ? const Duration(milliseconds: 1) : QDur.slow, curve: QCurves.glide);
+  }
+
+  void _measured(int i, double h) {
+    if (mounted && _heights[i] != h) setState(() => _heights[i] = h);
+  }
+
+  double _heightAt(double pos) {
+    final known = _heights.whereType<double>();
+    final fallback = known.isEmpty ? 0.0 : known.first;
+    final i = pos.floor().clamp(0, widget.pages.length - 1);
+    final j = math.min(widget.pages.length - 1, i + 1);
+    final f = (pos - i).clamp(0.0, 1.0);
+    return lerpDouble(_heights[i] ?? fallback, _heights[j] ?? fallback, f)!;
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    _drag.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final c = _colors(context);
+    final n = widget.pages.length;
+    final pager = ClipRect(
+      child: PageView(
+        controller: _pages,
+        children: [
+          for (var i = 0; i < n; i++)
+            OverflowBox(
+              alignment: Alignment.topCenter,
+              minHeight: 0,
+              maxHeight: double.infinity,
+              child: _Measure(
+                onHeight: (h) => _measured(i, h),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(QSpace.s5, 0, QSpace.s5, QSpace.s5),
+                  child: widget.pages[i],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
     return QSheetPager(
-      next: () => _go(_page + 1),
-      previous: () => _go(_page - 1),
+      next: () => _go(_pos.round() + 1),
+      previous: () => _go(_pos.round() - 1),
       child: SafeArea(
         top: false,
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
-          onHorizontalDragEnd: (d) {
-            final v = d.primaryVelocity ?? 0;
-            if (v < -200) _go(_page + 1);
-            if (v > 200) _go(_page - 1);
+          onVerticalDragStart: (_) {
+            _drag.stop();
+            _raw = _drag.value;
           },
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 5,
-                margin: const EdgeInsets.only(top: QSpace.s3, bottom: QSpace.s2),
-                decoration: BoxDecoration(color: c.lineStrong, borderRadius: BorderRadius.circular(QRadius.full)),
-              ),
-              // The height springs to the current page.
-              ClipRect(
-                child: AnimatedSize(
-                  duration: QDur.slow,
-                  curve: QCurves.settle,
-                  alignment: Alignment.topCenter,
-                  child: AnimatedSwitcher(
-                    duration: QDur.slow,
-                    switchInCurve: QCurves.glide,
-                    switchOutCurve: QCurves.glide,
-                    layoutBuilder: (current, previous) => Stack(
-                      alignment: Alignment.topCenter,
-                      children: [
-                        for (final p in previous) Positioned(left: 0, right: 0, top: 0, child: p),
-                        ?current,
-                      ],
-                    ),
-                    transitionBuilder: (child, a) {
-                      final incoming = child.key == ValueKey(_page);
-                      final from = Offset(incoming ? _dir.toDouble() : -_dir.toDouble(), 0);
-                      return SlideTransition(
-                        position: Tween(begin: from, end: Offset.zero).animate(a),
-                        child: FadeTransition(opacity: a, child: child),
-                      );
-                    },
-                    child: KeyedSubtree(
-                      key: ValueKey(_page),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(QSpace.s5, QSpace.s2, QSpace.s5, QSpace.s5),
-                        child: widget.pages[_page],
+          onVerticalDragUpdate: (d) {
+            _raw += d.delta.dy;
+            _drag.value = _raw > 0 ? _raw : -math.sqrt(-_raw) * 2; // 1:1 down, a little give up
+          },
+          onVerticalDragEnd: (d) {
+            final v = d.primaryVelocity ?? 0;
+            if (_raw > _closeAt || v > 800) {
+              Navigator.of(context).maybePop();
+            } else {
+              _drag.animateWith(SpringSimulation(const SpringDescription(mass: 1, stiffness: 320, damping: 28), _drag.value, 0, v));
+            }
+            _raw = 0;
+          },
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_drag, _pages]),
+            child: pager,
+            builder: (context, pager) {
+              final pos = _pos;
+              return Transform.translate(
+                offset: Offset(0, _drag.value),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 72,
+                      height: 4,
+                      margin: const EdgeInsets.only(top: 14, bottom: 16),
+                      decoration: BoxDecoration(
+                        color: c.lineStrong.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(QRadius.full),
                       ),
                     ),
-                  ),
-                ),
-              ),
-              if (widget.pages.length > 1)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: QSpace.s4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var i = 0; i < widget.pages.length; i++)
-                        AnimatedContainer(
-                          duration: QDur.base,
-                          curve: QCurves.glide,
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          width: i == _page ? 18 : 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: i == _page ? c.accentInk : c.lineStrong,
-                            borderRadius: BorderRadius.circular(QRadius.full),
-                          ),
+                    SizedBox(height: _heightAt(pos), child: pager),
+                    if (n > 1)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: QSpace.s4),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (var i = 0; i < n; i++)
+                              AnimatedContainer(
+                                duration: QDur.base,
+                                curve: QCurves.glide,
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                width: i == pos.round() ? 18 : 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: i == pos.round() ? c.accentInk : c.lineStrong,
+                                  borderRadius: BorderRadius.circular(QRadius.full),
+                                ),
+                              ),
+                          ],
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-            ],
+              );
+            },
           ),
         ),
       ),
     );
+  }
+}
+
+/// Reports its child's laid-out height (after the frame), so the sheet can follow it.
+class _Measure extends SingleChildRenderObjectWidget {
+  const _Measure({required this.onHeight, required super.child});
+  final ValueChanged<double> onHeight;
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderMeasure(onHeight);
+  @override
+  void updateRenderObject(BuildContext context, _RenderMeasure renderObject) => renderObject.onHeight = onHeight;
+}
+
+class _RenderMeasure extends RenderProxyBox {
+  _RenderMeasure(this.onHeight);
+  ValueChanged<double> onHeight;
+  double? _last;
+  @override
+  void performLayout() {
+    super.performLayout();
+    final h = size.height;
+    if (h != _last) {
+      _last = h;
+      WidgetsBinding.instance.addPostFrameCallback((_) => onHeight(h));
+    }
   }
 }
 
@@ -941,110 +1212,453 @@ class QBlurStackState extends State<QBlurStack> with TickerProviderStateMixin {
   }
 }
 
-/// Glass wave: call `key.currentState!.sweep()` when a task is finished. A glass band crosses the
-/// [child] from left to right and leaves it frosted; [summary] then breathes in on top.
-/// `reset()` clears the haze.
-class QGlassWave extends StatefulWidget {
-  const QGlassWave({super.key, required this.child, required this.summary});
+/// Finish wave: the moment a big task ends. Call `key.currentState!.play(from: buttonKey)`: a soft
+/// iridescent aura lights up on the button, then a wave rolls out of it over the whole [child],
+/// slow at first and gathering speed, with a pastel spectral edge on its front and a dark frosted
+/// haze behind it. The [summary] lines then breathe in one by one. `reset()` fades it all out.
+class QFinishWave extends StatefulWidget {
+  const QFinishWave({super.key, required this.child, required this.summary, this.borderRadius = QRadius.lg});
   final Widget child;
-  final Widget summary;
+  /// The lines of the summary, shown one after the other (on the haze: light text).
+  final List<Widget> summary;
+  final double borderRadius;
 
   @override
-  State<QGlassWave> createState() => QGlassWaveState();
+  State<QFinishWave> createState() => QFinishWaveState();
 }
 
-class QGlassWaveState extends State<QGlassWave> with TickerProviderStateMixin {
-  late final AnimationController _wave = AnimationController(vsync: this, duration: QDur.gentle * 1.4);
-  late final AnimationController _haze = AnimationController(vsync: this, duration: QDur.slow, value: 1);
+const _qIris = [
+  Color(0xFFF6C3D8),
+  Color(0xFFCFC6FF),
+  Color(0xFFB8DFF2),
+  Color(0xFFC3ECD6),
+  Color(0xFFFBE0B6),
+  Color(0xFFF6C3D8),
+];
 
-  void sweep() {
-    _haze.value = 1;
+class QFinishWaveState extends State<QFinishWave> with TickerProviderStateMixin {
+  static final _lead = QDur.base; // the aura lights up first
+  static final _travel = QDur.gentle * 1.9;
+  late final AnimationController _wave = AnimationController(vsync: this, duration: _lead + _travel);
+  late final AnimationController _aura = AnimationController(vsync: this, duration: const Duration(seconds: 6));
+  late final AnimationController _summary = AnimationController(vsync: this, duration: QDur.slow + QDur.stagger * 16);
+  late final AnimationController _leave = AnimationController(vsync: this, duration: const Duration(milliseconds: 360));
+  final _box = GlobalKey();
+  Offset _origin = Offset.zero;
+  bool _active = false;
+
+  double get _p {
+    final lead = _lead.inMilliseconds / _wave.duration!.inMilliseconds;
+    return ((_wave.value - lead) / (1 - lead)).clamp(0.0, 1.0);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _wave.addListener(() {
+      if (_p > 0.62 && _summary.status == AnimationStatus.dismissed) _summary.forward();
+    });
+  }
+
+  void play({GlobalKey? from}) {
+    if (_active) return;
+    final me = _box.currentContext?.findRenderObject() as RenderBox?;
+    if (me == null) return;
+    var o = me.size.center(Offset.zero);
+    final f = from?.currentContext?.findRenderObject() as RenderBox?;
+    if (f != null) o = me.globalToLocal(f.localToGlobal(f.size.center(Offset.zero)));
+    setState(() {
+      _origin = o;
+      _active = true;
+    });
+    _leave.value = 0;
+    _summary.value = 0;
+    if (_reduce(context)) {
+      _wave.value = 1;
+      _summary.forward();
+      return;
+    }
+    _aura.repeat();
     _wave.forward(from: 0);
   }
 
-  void reset() => _haze.reverse().whenComplete(() {
-        _wave.value = 0;
-        _haze.value = 1;
-      });
+  Future<void> reset() async {
+    if (!_active) return;
+    await _leave.forward();
+    if (!mounted) return;
+    _aura.stop();
+    _wave.value = 0;
+    _summary.value = 0;
+    _leave.value = 0;
+    setState(() => _active = false);
+  }
 
   @override
   void dispose() {
     _wave.dispose();
-    _haze.dispose();
+    _aura.dispose();
+    _summary.dispose();
+    _leave.dispose();
+    super.dispose();
+  }
+
+  Widget _line(int i, Widget child) {
+    final total = _summary.duration!.inMilliseconds;
+    final start = (QDur.stagger.inMilliseconds * 2 * i) / total;
+    final end = math.min(1.0, start + QDur.slow.inMilliseconds / total);
+    final t = QCurves.soft.transform(((_summary.value - start) / (end - start)).clamp(0.0, 1.0));
+    return Opacity(opacity: t, child: Transform.translate(offset: Offset(0, 12 * (1 - t)), child: child));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(widget.borderRadius),
+      child: Stack(key: _box, children: [
+        widget.child,
+        if (_active)
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_wave, _aura, _summary, _leave]),
+              builder: (context, _) => LayoutBuilder(builder: (context, box) {
+                final s = box.biggest, o = _origin;
+                final far = [Offset.zero, Offset(s.width, 0), Offset(0, s.height), Offset(s.width, s.height)]
+                    .map((k) => (k - o).distance)
+                    .reduce(math.max);
+                final p = _p;
+                final e = p * p * (0.6 + 0.4 * p); // slow start, then it gathers speed
+                final r = _reduce(context) ? far + 400 : 16 + (far + 260 - 16) * e;
+                final band = 22 + r * 0.14;
+                final auraIn = QCurves.soft.transform(
+                    (_wave.value * _wave.duration!.inMilliseconds / QDur.slow.inMilliseconds).clamp(0.0, 1.0));
+                return Opacity(
+                  opacity: 1 - _leave.value,
+                  child: Stack(children: [
+                    Positioned.fill(
+                      child: ClipPath(
+                        clipper: _CircleClip(o, math.max(0, r - band * 0.5)),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                          child: const ColoredBox(color: Color(0xA8120F0D)),
+                        ),
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: _WavePainter(
+                            origin: o,
+                            r: r,
+                            band: band,
+                            spin: _aura.value,
+                            auraIn: auraIn,
+                            ring: p < 1 && !_reduce(context),
+                            dim: _summary.value,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        ignoring: _summary.value < 0.3,
+                        child: DefaultTextStyle.merge(
+                          style: const TextStyle(color: Color(0xFFF6F2EA)),
+                          textAlign: TextAlign.center,
+                          child: Padding(
+                            padding: const EdgeInsets.all(QSpace.s5),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [for (var i = 0; i < widget.summary.length; i++) _line(i, widget.summary[i])],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ]),
+                );
+              }),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+class _CircleClip extends CustomClipper<Path> {
+  _CircleClip(this.o, this.r);
+  final Offset o;
+  final double r;
+  @override
+  Path getClip(Size size) => Path()..addOval(Rect.fromCircle(center: o, radius: r));
+  @override
+  bool shouldReclip(_CircleClip old) => old.o != o || old.r != r;
+}
+
+class _WavePainter extends CustomPainter {
+  _WavePainter({
+    required this.origin,
+    required this.r,
+    required this.band,
+    required this.spin,
+    required this.auraIn,
+    required this.ring,
+    required this.dim,
+  });
+  final Offset origin;
+  final double r, band, spin, auraIn, dim;
+  final bool ring;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final turn = GradientRotation(spin * 2 * math.pi);
+    if (ring && r > 1) {
+      canvas.drawCircle(
+        origin,
+        math.max(0, r - band * 0.6),
+        Paint()
+          ..shader = SweepGradient(colors: _qIris, transform: turn).createShader(Rect.fromCircle(center: origin, radius: r))
+          ..color = const Color(0xE6000000)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = band * 1.1
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)
+          ..blendMode = BlendMode.screen,
+      );
+    }
+    final seconds = spin * 6;
+    final breathe = 0.5 - 0.5 * math.cos(2 * math.pi * seconds / 5.2);
+    final radius = 100 * (0.2 + 0.8 * auraIn) * (1 + 0.18 * breathe);
+    final alpha = 0.95 * auraIn * (1 - 0.42 * dim);
+    if (alpha > 0.01) {
+      canvas.drawCircle(
+        origin,
+        radius,
+        Paint()
+          ..shader = SweepGradient(colors: _qIris, transform: turn).createShader(Rect.fromCircle(center: origin, radius: radius))
+          ..color = Color.fromRGBO(0, 0, 0, alpha)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 26)
+          ..blendMode = BlendMode.screen,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter old) => true;
+}
+
+/// Breathe: the particle loader. A cloud of points on a slowly turning sphere that breathes in
+/// and out (one breath every 4.2 s) while two ripples travel over it, drawn in depth layers in
+/// [color] (accent-ink by default). Still with reduced motion.
+class QBreathe extends StatefulWidget {
+  const QBreathe({super.key, this.size = 160, this.color});
+  final double size;
+  final Color? color;
+  @override
+  State<QBreathe> createState() => _QBreatheState();
+}
+
+class _QBreatheState extends State<QBreathe> with SingleTickerProviderStateMixin {
+  static const _hour = 3600;
+  late final AnimationController _clock = AnimationController(vsync: this, duration: const Duration(seconds: _hour));
+  Float32List _base = Float32List(0);
+
+  void _build(int n) {
+    final b = Float32List(n * 4);
+    final golden = math.pi * (3 - math.sqrt(5));
+    double hash(double v) => (math.sin(v) * 43758.5453) % 1.0;
+    for (var i = 0; i < n; i++) {
+      final y = 1 - (i + 0.5) / n * 2, rr = math.sqrt(1 - y * y), th = golden * i;
+      final h = hash(i * 12.9898).abs(), j = hash(i * 78.233).abs();
+      b[i * 4] = math.cos(th) * rr + (h - 0.5) * 0.03;
+      b[i * 4 + 1] = y + (j - h) * 0.02;
+      b[i * 4 + 2] = math.sin(th) * rr + (j - 0.5) * 0.03;
+      b[i * 4 + 3] = 0.5 + h * 0.8;
+    }
+    _base = b;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_reduce(context)) {
+      _clock.stop();
+    } else if (!_clock.isAnimating) {
+      _clock.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = _colors(context);
-    final reduce = _reduce(context);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(QRadius.lg),
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_wave, _haze]),
-        builder: (context, _) {
-          final t = reduce ? (_wave.value > 0 ? 1.0 : 0.0) : QCurves.soft.transform(_wave.value);
-          final shown = _wave.value > 0;
-          final cardT = ((_wave.value - 0.6) / 0.4).clamp(0.0, 1.0);
-          return LayoutBuilder(builder: (context, box) {
-            final w = box.maxWidth;
-            final edge = lerpDouble(-0.15 * w, 1.25 * w, t)!; // x of the glass edge
-            return Stack(children: [
-              widget.child,
-              if (shown)
-                Positioned.fill(
-                  child: Opacity(
-                    opacity: _haze.value,
-                    child: ClipRect(
-                      clipper: _LeftOf(edge),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
-                        child: Container(color: c.bg.withValues(alpha: 0.46)),
-                      ),
-                    ),
-                  ),
-                ),
-              if (shown && _wave.isAnimating)
-                Positioned(
-                  left: edge - 18,
-                  top: 0,
-                  bottom: 0,
-                  width: 22,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [
-                        c.surfaceRaised.withValues(alpha: 0),
-                        c.surfaceRaised.withValues(alpha: 0.8),
-                        c.surfaceRaised.withValues(alpha: 0),
-                      ]),
-                    ),
-                  ),
-                ),
-              if (shown)
-                Positioned.fill(
-                  child: Center(
-                    child: Opacity(
-                      opacity: QCurves.soft.transform(cardT) * _haze.value,
-                      child: Transform.translate(
-                        offset: Offset(0, 12 * (1 - QCurves.soft.transform(cardT))),
-                        child: IgnorePointer(ignoring: cardT < 1, child: widget.summary),
-                      ),
-                    ),
-                  ),
-                ),
-            ]);
-          });
-        },
+    final n = (widget.size * widget.size * 0.085).round().clamp(260, 3000);
+    if (_base.length != n * 4) _build(n);
+    return RepaintBoundary(
+      child: SizedBox.square(
+        dimension: widget.size,
+        child: CustomPaint(
+          painter: _BreathePainter(_clock, widget.color ?? _colors(context).accentInk, _base, _hour.toDouble()),
+        ),
       ),
     );
   }
 }
 
-class _LeftOf extends CustomClipper<Rect> {
-  _LeftOf(this.x);
-  final double x;
+class _BreathePainter extends CustomPainter {
+  _BreathePainter(this.clock, this.color, this.base, this.span) : super(repaint: clock);
+  final Animation<double> clock;
+  final Color color;
+  final Float32List base;
+  final double span;
+  static const _layers = 9;
+
   @override
-  Rect getClip(Size size) => Rect.fromLTWH(0, 0, x.clamp(0, size.width), size.height);
+  void paint(Canvas canvas, Size size) {
+    final t = clock.value * span, n = base.length ~/ 4;
+    final w = size.width, h = size.height;
+    final rad = math.min(w, h) * 0.33, dot = math.max(0.55, rad / 120);
+    final inhale = 0.5 - 0.5 * math.cos(t * math.pi * 2 / 4.2);
+    final swell = 1 + 0.09 * inhale, ripple = 0.06 + 0.09 * inhale, twist = 0.55 * math.sin(t * 0.45);
+    final ay = t * 0.32, ax = 0.42 + 0.1 * math.sin(t * 0.27);
+    final cy = math.cos(ay), sy = math.sin(ay), cx = math.cos(ax), sx = math.sin(ax);
+    final buf = List.generate(_layers, (_) => Float32List(n * 2));
+    final count = List.filled(_layers, 0);
+    for (var i = 0; i < n; i++) {
+      var x = base[i * 4], y = base[i * 4 + 1], z = base[i * 4 + 2];
+      final d = swell +
+          ripple * math.sin(2.6 * x + 1.5 * t) * math.cos(2.2 * y - 1.2 * t) +
+          0.035 * math.sin(4.4 * z + 3.1 * y + 2.1 * t);
+      x *= d * 1.08;
+      y *= d * 0.9;
+      z *= d;
+      final tw = twist * y, ct = math.cos(tw), st = math.sin(tw);
+      final xt = x * ct + z * st;
+      z = z * ct - x * st;
+      x = xt;
+      final x1 = x * cy + z * sy, z1 = z * cy - x * sy;
+      final y1 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+      final f = 3 / (3 - z2);
+      final l = ((z2 + 1.2) / 2.4 * _layers).floor().clamp(0, _layers - 1);
+      buf[l][count[l] * 2] = w / 2 + x1 * rad * f;
+      buf[l][count[l] * 2 + 1] = h / 2 + y1 * rad * f;
+      count[l]++;
+    }
+    for (var l = 0; l < _layers; l++) {
+      if (count[l] == 0) continue;
+      canvas.drawRawPoints(
+        ui.PointMode.points,
+        Float32List.sublistView(buf[l], 0, count[l] * 2),
+        Paint()
+          ..color = color.withValues(alpha: 0.1 + 0.8 * l / (_layers - 1))
+          ..strokeWidth = 2 * dot * (0.75 + 0.35 * l / (_layers - 1))
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    final mote = Paint();
+    for (var m = 0; m < 14; m++) {
+      final a = m * 2.39996 + t * 0.12, orb = rad * (1.32 + 0.08 * math.sin(t * 0.3 + m));
+      mote.color = color.withValues(alpha: 0.15 + 0.25 * (0.5 + 0.5 * math.sin(t * 0.6 + m * 1.7)));
+      canvas.drawCircle(Offset(w / 2 + math.cos(a) * orb * 1.06, h / 2 + math.sin(a) * orb * 0.86), dot * 0.9, mote);
+    }
+  }
+
   @override
-  bool shouldReclip(_LeftOf old) => old.x != x;
+  bool shouldRepaint(_BreathePainter old) => old.color != color || old.base != base;
+}
+
+/// Theme switch with a circular reveal. Wrap the app's content once, for example
+/// `MaterialApp(builder: (context, child) => QThemeReveal(child: child!))`, then from a button:
+/// `QThemeReveal.of(context).switchTo(() => setState(() => theme = gym), from: buttonKey)`.
+/// The new theme opens as a circle out of the button (ease-fluid, dur-gentle x 0.8).
+class QThemeReveal extends StatefulWidget {
+  const QThemeReveal({super.key, required this.child});
+  final Widget child;
+  static QThemeRevealState of(BuildContext context) => context.findAncestorStateOfType<QThemeRevealState>()!;
+  @override
+  State<QThemeReveal> createState() => QThemeRevealState();
+}
+
+class QThemeRevealState extends State<QThemeReveal> with SingleTickerProviderStateMixin {
+  final _boundary = GlobalKey();
+  late final AnimationController _c = AnimationController(vsync: this, duration: QDur.gentle * 0.8);
+  ui.Image? _old;
+  Offset _origin = Offset.zero;
+
+  /// Snapshots the screen, runs [apply] (which changes the theme) and reveals the new look.
+  Future<void> switchTo(VoidCallback apply, {GlobalKey? from}) async {
+    final rb = _boundary.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    if (rb == null || _reduce(context) || _c.isAnimating) {
+      apply();
+      return;
+    }
+    final me = context.findRenderObject() as RenderBox;
+    var o = me.size.center(Offset.zero);
+    final f = from?.currentContext?.findRenderObject() as RenderBox?;
+    if (f != null) o = me.globalToLocal(f.localToGlobal(f.size.center(Offset.zero)));
+    final image = await rb.toImage(pixelRatio: MediaQuery.devicePixelRatioOf(context));
+    if (!mounted) {
+      image.dispose();
+      return;
+    }
+    setState(() {
+      _old = image;
+      _origin = o;
+    });
+    apply();
+    await _c.forward(from: 0);
+    if (!mounted) return;
+    setState(() {
+      _old?.dispose();
+      _old = null;
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    _old?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final old = _old;
+    return Stack(children: [
+      RepaintBoundary(key: _boundary, child: widget.child),
+      if (old != null)
+        Positioned.fill(
+          child: IgnorePointer(
+            child: LayoutBuilder(builder: (context, box) {
+              final s = box.biggest, o = _origin;
+              final far = [Offset.zero, Offset(s.width, 0), Offset(0, s.height), Offset(s.width, s.height)]
+                  .map((k) => (k - o).distance)
+                  .reduce(math.max);
+              return AnimatedBuilder(
+                animation: _c,
+                builder: (context, _) => ClipPath(
+                  clipper: _OutsideCircle(o, far * QCurves.fluid.transform(_c.value)),
+                  child: RawImage(image: old, fit: BoxFit.fill),
+                ),
+              );
+            }),
+          ),
+        ),
+    ]);
+  }
+}
+
+class _OutsideCircle extends CustomClipper<Path> {
+  _OutsideCircle(this.o, this.r);
+  final Offset o;
+  final double r;
+  @override
+  Path getClip(Size size) => Path()
+    ..fillType = PathFillType.evenOdd
+    ..addRect(Offset.zero & size)
+    ..addOval(Rect.fromCircle(center: o, radius: r));
+  @override
+  bool shouldReclip(_OutsideCircle old) => old.o != o || old.r != r;
 }

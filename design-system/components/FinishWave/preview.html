@@ -1,0 +1,28 @@
+<!-- @dsCard group="Motion" height=560 subtitle="Finish wave: press Finish workout, a wave rolls out of the button into a haze and the summary breathes in" -->
+<div id="fw" class="q-app" style="padding:16px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
+  <section class="q-finish q-card" style="width:min(100%,380px);height:520px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+    <header style="display:flex;justify-content:space-between;align-items:baseline">
+      <div><p class="q-card__meta" style="margin:0">Today</p><p style="margin:0;font:800 24px/30px var(--font-sans);letter-spacing:-0.02em">Push day</p></div>
+      <p class="q-num q-muted" style="margin:0;font:600 15px/20px var(--font-sans)">52:14</p>
+    </header>
+    <div style="display:grid;gap:10px">
+      <div class="q-card q-card--warm" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><div><p class="q-card__title">Bench press</p><p class="q-card__meta">4 × 8 · 80 kg</p></div><span aria-label="done" style="color:var(--success)">✓</span></div>
+      <div class="q-card q-card--cool" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><div><p class="q-card__title">Overhead press</p><p class="q-card__meta">3 × 10 · 42.5 kg</p></div><span aria-label="done" style="color:var(--success)">✓</span></div>
+      <div class="q-card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow-clay-sm)"><div><p class="q-card__title">Dips</p><p class="q-card__meta">3 × 12 · body weight</p></div><span aria-label="done" style="color:var(--success)">✓</span></div>
+      <div class="q-card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow-clay-sm)"><div><p class="q-card__title">Cable fly</p><p class="q-card__meta">3 × 15 · 12.5 kg</p></div><span aria-label="done" style="color:var(--success)">✓</span></div>
+    </div>
+    <button class="q-btn q-btn--primary q-btn--block" type="button" data-q-finish style="margin-top:auto">Finish workout</button>
+    <div class="q-finish__summary" role="dialog" aria-label="Workout complete">
+      <p class="q-finish__eyebrow">Workout complete</p>
+      <p class="q-finish__big">12,450 kg</p>
+      <div class="q-finish__row"><span>Duration</span><b>52 min</b></div>
+      <div class="q-finish__row"><span>Sets</span><b>13</b></div>
+      <div class="q-finish__row"><span>Personal records</span><b>2</b></div>
+      <div class="q-finish__actions">
+        <button class="q-btn q-btn--soft q-btn--sm" type="button" data-q-finish-back>Back</button>
+        <button class="q-btn q-btn--primary q-btn--sm" type="button" data-q-finish-back>Done</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script>window.Quiete && Quiete.mount(document.getElementById('fw'));</script>

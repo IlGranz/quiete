@@ -1,0 +1,12 @@
+<!-- @dsCard group="Feedback" height=420 subtitle="Breathe: a particle cloud that breathes while something loads" -->
+<div id="br" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;justify-items:center;align-content:center">
+  <div role="status" aria-label="Loading your workouts" style="display:grid;justify-items:center;gap:4px">
+    <div class="q-breathe" style="width:220px"></div>
+    <p class="q-muted" style="margin:0;font:500 14px/20px var(--font-sans)">Loading your workouts…</p>
+  </div>
+  <div class="q-card" role="status" aria-label="Syncing recipes" style="display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px">
+    <div class="q-breathe q-breathe--sm q-breathe--ink"></div>
+    <div><p class="q-card__title">Syncing recipes</p><p class="q-card__meta">12 of 40</p></div>
+  </div>
+</div>
+<script>window.Quiete && Quiete.mount(document.getElementById('br'));</script>

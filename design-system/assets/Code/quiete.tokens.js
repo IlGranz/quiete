@@ -159,6 +159,12 @@ export const quiete = {
       0.72,
       0,
       1
+    ],
+    "fluid": [
+      0.4,
+      0,
+      0.2,
+      1
     ]
   },
   "type": {

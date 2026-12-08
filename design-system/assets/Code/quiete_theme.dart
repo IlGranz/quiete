@@ -254,6 +254,7 @@ abstract final class QCurves {
   static const settle = Cubic(0.34, 1.4, 0.64, 1);
   static const exit = Cubic(0.55, 0, 0.75, 0.2);
   static const sheet = Cubic(0.32, 0.72, 0, 1);
+  static const fluid = Cubic(0.4, 0, 0.2, 1);
 }
 
 /// Clay shadows. Flutter has no inset BoxShadow: the outer shadows come from the tokens,
