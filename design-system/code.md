@@ -113,6 +113,15 @@ function Home() {
 - Clay shadows are strings for `boxShadow` (inset included), from React Native 0.76 with the New Architecture.
 - Differences from the web: React Native has no cheap blur for views, so the fluid pill squashes without blurring and the blur stack moves without motion blur. The theme reveal is not included (one theme per app).
 
+**Android builds on Windows.** Reanimated and Skia generate C++ build paths longer than 260 characters. Turning on Windows long paths is not enough: the Android SDK's default CMake 3.22.1 ships ninja 1.10, which cannot handle them, and the build fails after several minutes in `buildCMakeRelWithDebInfo` with `ninja: error: mkdir(...): No such file or directory`. Install CMake 3.31.6 or newer from the SDK Manager (ninja 1.12) and point the build at it in `android/local.properties`, with forward slashes (backslashes need escaping there):
+
+```properties
+sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk
+cmake.dir=C:/Users/<you>/AppData/Local/Android/Sdk/cmake/3.31.6
+```
+
+`npx expo prebuild --clean` deletes this file, so write it again after every prebuild, before building. Windows long paths must be on too (`LongPathsEnabled` = 1 under `HKLM\SYSTEM\CurrentControlSet\Control\FileSystem`).
+
 Flutter has no inset shadows: `QClay` simulates them with a gradient (light at the top, shade at the bottom), while the outer shadows come from the tokens.
 
 ## One source
