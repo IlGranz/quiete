@@ -23,7 +23,7 @@ The apps are written in Italian. The rules below apply to that Italian copy; the
 
 ## Color
 
-Every app uses **the same token names** with its own theme values. In code you set the theme once (`data-theme="recipes"` on the `<html>` element, or the matching theme in Flutter) and never change it.
+Every app uses **the same token names** with its own theme values. In code you set the theme once (`data-theme="recipes"` on the `<html>` element, or `<QuieteProvider theme="recipes">` in React Native) and never change it.
 
 - Screen background `bg`; cards, lists and text fields on `surface`; sheets, modals and toasts on `surface-raised`; switch tracks and wells on `surface-sunken`.
 - Text in `ink`; secondary text in `ink-muted`. `ink-faint` only for disabled states.
@@ -79,11 +79,11 @@ Animations are Quiete's strongest signature: a whole section, **Motion**, descri
 
 ## Iconography
 
-- Use **Lucide** (lucide.dev; also `lucide_icons` for Flutter and `lucide-react-native`): 1.75px stroke, rounded joins, 24px (20px inside buttons and chips).
+- Use **Lucide** (lucide.dev; also `lucide-react-native`): 1.75px stroke, rounded joins, 24px (20px inside buttons and chips).
 - Icons take the color of the nearby text (`ink`, `ink-muted`, `on-accent`, `accent-ink`).
 - No emoji as icons, no filled icons mixed with stroke icons.
 - The brand has no logo yet: each app's name is set in Manrope 800 in `ink`.
 
 ## Components
 
-The base components (Button, Card, Field, Chip, Switch, TabBar, Toast) and the motion components (LoadingButton, DeleteButton, Segment, BottomSheet, BlurStack, FinishWave, Breathe, ThemeSwitch) each have a live preview and usage guidelines. The CSS classes live in `project/components/bundle.css` and the behaviors in `project/components/bundle.js`, ready to copy; the Flutter versions are in `quiete_theme.dart` and `quiete_widgets.dart`, see **Code**.
+The base components (Button, Card, Field, Chip, Switch, TabBar, Toast) and the motion components (LoadingButton, DeleteButton, Segment, BottomSheet, BlurStack, FinishWave, Breathe, ThemeSwitch) each have a live preview and usage guidelines. The CSS classes live in `project/components/bundle.css` and the behaviors in `project/components/bundle.js`, ready to copy; the React Native versions are in `quiete_native.tsx` (the Flutter ones in `quiete_theme.dart` and `quiete_widgets.dart` are frozen), see **Code**.

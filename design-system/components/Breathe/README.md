@@ -14,4 +14,6 @@ Breathe is the Quiete loader, everywhere something is loading: screens, sections
 
 **Credits**: inspired by the "particle breath" effect on limot.dev; the code here is written from scratch.
 
-**Flutter**: `QBreathe(size: 160)` in `quiete_widgets.dart` (a `CustomPainter` on a repeating ticker, same math); `QMorphButton` uses a 40px one while loading.
+**React Native**: `<QBreathe size={160} />` in `quiete_native.tsx` (Skia, same math; up to about 1,800 particles); `QLoadingButton` uses a 40px one while loading.
+
+**Flutter** (frozen, no longer updated): `QBreathe(size: 160)` in `quiete_widgets.dart` (a `CustomPainter` on a repeating ticker, same math); `QMorphButton` uses a 40px one while loading.

@@ -16,4 +16,6 @@ The bottom navigation bar is a clay pill on `surface` (`shadow-clay`), with an `
 
 **Credits**: the motion is inspired by the "fluid tab interaction" demo by Enzo Manuel Mangano (reactiive.io); the code here is written from scratch.
 
-**Flutter**: `QTabBar(items: [...], index: i, onChanged: ...)` in `quiete_widgets.dart` (pill on `QCurves.fluid`, `ImageFiltered` blur pulse, `ClipPath` crossover of the labels).
+**React Native**: `<QTabBar items={[{ label: 'Today', icon: (color, size) => <House color={color} size={size} /> }, …]} index={i} onChange={go} />` in `quiete_native.tsx`. The pill squashes on the way but does not blur (no cheap view blur in React Native).
+
+**Flutter** (frozen, no longer updated): `QTabBar(items: [...], index: i, onChanged: ...)` in `quiete_widgets.dart` (pill on `QCurves.fluid`, `ImageFiltered` blur pulse, `ClipPath` crossover of the labels).

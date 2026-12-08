@@ -11,3 +11,5 @@ The switch turns a setting on and off immediately, without a Save button.
 
 **Don't**
 - Use it for choices that need confirmation: those need a button.
+
+**React Native**: `<QSwitch value={on} onValueChange={setOn} label="Rest timer sound" />` in `quiete_native.tsx`.

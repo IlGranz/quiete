@@ -14,4 +14,6 @@ The blur stack shows the last few things added (sets logged, products added) and
 **Don't**
 - Don't use it for the full list: link to it.
 
-**Flutter**: `QBlurStack(itemBuilder: (context, i) => …)`; add from code with a `GlobalKey<QBlurStackState>`.
+**React Native**: `<QBlurStack items={items} onAdd={add} />` in `quiete_native.tsx` (items oldest first, the last `rows` are shown). React Native has no cheap blur for views, so the cards move without the motion blur.
+
+**Flutter** (frozen, no longer updated): `QBlurStack(itemBuilder: (context, i) => …)`; add from code with a `GlobalKey<QBlurStackState>`.

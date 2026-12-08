@@ -13,4 +13,6 @@ The theme switch changes the whole app between Recipes and Gym (or between the G
 
 **Credits**: inspired by the "Telegram theme switch" and "theme canvas animation" demos by Enzo Manuel Mangano (reactiive.io); the code here is written from scratch.
 
-**Flutter**: `QThemeReveal` in `quiete_widgets.dart`: `MaterialApp(builder: (context, child) => QThemeReveal(child: child!))`, then `QThemeReveal.of(context).switchTo(() => setState(() => theme = QAppTheme.gymYellow), from: buttonKey)`. It snapshots the screen, applies the new theme underneath and opens a growing hole in the snapshot.
+**React Native**: not included. Each app has one fixed theme, so the reveal belongs to places that show several themes, like this design system's preview page.
+
+**Flutter** (frozen, no longer updated): `QThemeReveal` in `quiete_widgets.dart`: `MaterialApp(builder: (context, child) => QThemeReveal(child: child!))`, then `QThemeReveal.of(context).switchTo(() => setState(() => theme = QAppTheme.gymYellow), from: buttonKey)`. It snapshots the screen, applies the new theme underneath and opens a growing hole in the snapshot.

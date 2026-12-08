@@ -22,4 +22,6 @@ The Quiete button is a 52px clay pill: puffy at rest, it squashes and its shadow
 - Icon-only buttons without an `aria-label`.
 - Hard-coded white text on the accent: always use `on-accent`.
 
-In Flutter: `FilledButton` with `QTheme` applied already has the shape, height and colors. Wrap it in `QPressable` for the Press and in `QClay` for the shadow.
+**React Native**: `<QButton label="Start workout" onPress={start} />` in `quiete_native.tsx`; `variant` is `primary` (default), `soft`, `ghost` or `danger`, plus `small` and `block`.
+
+**Flutter** (frozen, no longer updated): `FilledButton` with `QTheme` applied already has the shape, height and colors. Wrap it in `QPressable` for the Press and in `QClay` for the shadow.

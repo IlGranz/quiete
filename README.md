@@ -29,7 +29,7 @@ Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); onl
 | `design-system/tokens.json` | The single source of truth for every token |
 | `design-system/README.md`, `motion.md`, `app-themes.md`, `code.md` | The brand book |
 | `design-system/components/` | Per-component guidelines and live previews, plus `bundle.css` (all component styles) and `bundle.js` (their behaviors, no dependencies) |
-| `design-system/assets/Code/` | Ready-to-copy code: `quiete.css` (web), `quiete_theme.dart` and `quiete_widgets.dart` (Flutter), `quiete.tokens.js` (React Native / JS) |
+| `design-system/assets/Code/` | Ready-to-copy code: `quiete.css` (web), `quiete.tokens.js` and `quiete_native.tsx` (React Native, the native stack of the apps), `quiete_theme.dart` and `quiete_widgets.dart` (Flutter, frozen) |
 | `scripts/` | Generators for the code files and the preview page |
 
 The brand book refers to files as `project/…`: in this repository that folder is `design-system/`.
@@ -51,17 +51,18 @@ The design system is also kept as a Claude design-system artifact; this reposito
 </html>
 ```
 
-**Flutter** (needs `google_fonts`)
+**React Native** (Expo; see `design-system/code.md` for the native modules to install)
+
+```tsx
+<QuieteProvider theme="gymYellow">
+  <QLoadingButton label="Save workout" doneText="Saved" onPress={save} />
+</QuieteProvider>
+```
+
+**Flutter** (frozen: kept as it is, no longer updated)
 
 ```dart
 MaterialApp(theme: QTheme.build(QAppTheme.gymYellow), home: const Home());
-```
-
-**React Native**
-
-```js
-import { quiete } from './quiete.tokens';
-const c = quiete.themes.recipes;
 ```
 
 ## Changing a token

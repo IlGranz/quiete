@@ -19,3 +19,5 @@ The card is a clay cushion: `surface` background (or a pastel tint), radius `rad
 - Cards inside cards: relief inside relief gets confusing.
 - Cards filled with `accent`: the filled accent is reserved for the main action.
 - More than three lines of text: the rest belongs in the detail.
+
+**React Native**: `<QCard title="Bench press" meta="4 sets × 8" tint="warm" onPress={open}>…</QCard>` in `quiete_native.tsx`.

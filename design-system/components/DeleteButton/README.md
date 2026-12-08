@@ -18,4 +18,6 @@ The delete button asks for confirmation without a dialog: at rest a plain danger
 - Don't use it for actions that are easy to undo: delete directly and offer "Undo" in the toast.
 - Don't put two armed delete buttons on the same screen.
 
-**Flutter**: `QMeltDelete(label: 'Elimina', confirmLabel: 'Conferma', onConfirm: remove)`; a `CustomPainter` draws the pill, the dot and a metaball bridge as one shape.
+**React Native**: `<QDeleteButton label="Elimina" confirmLabel="Conferma" onConfirm={remove} />` in `quiete_native.tsx`; Skia draws the pill, the dot and the metaball bridge.
+
+**Flutter** (frozen, no longer updated): `QMeltDelete(label: 'Elimina', confirmLabel: 'Conferma', onConfirm: remove)`; a `CustomPainter` draws the pill, the dot and a metaball bridge as one shape.

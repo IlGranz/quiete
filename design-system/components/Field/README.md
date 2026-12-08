@@ -28,7 +28,9 @@ The field is transparent with a soft 1.5px `line-field` border, `radius-md` corn
 - Don't use the placeholder as the label: it is only an example.
 - Don't signal an error with color alone: there is always text.
 
-**Flutter**: `QField(label: 'Opening greeting', hint: 'Hi mum! Here is the list:')` in `quiete_widgets.dart`; wrap card contents in `QGround(color: c.surface, child: …)` so the label cuts the border with the card color.
+**React Native**: `<QField label="Weight (kg)" value={w} onChangeText={setW} keyboardType="decimal-pad" />` in `quiete_native.tsx`. Inside `QCard` and `QSheet` the label already cuts the border with their color; on any other surface wrap it in `<QGround color={c.surface}>`.
+
+**Flutter** (frozen, no longer updated): `QField(label: 'Opening greeting', hint: 'Hi mum! Here is the list:')` in `quiete_widgets.dart`; wrap card contents in `QGround(color: c.surface, child: …)` so the label cuts the border with the card color.
 
 **Credits**: floating label after Uiverse.io by alexruix ([slippery-snail-18](https://uiverse.io/alexruix/slippery-snail-18)), letter-by-letter rise after Uiverse.io by AbanoubMagdy1 ([afraid-yak-99](https://uiverse.io/AbanoubMagdy1/afraid-yak-99)), both MIT License, as in the Pasti e spesa app.
 

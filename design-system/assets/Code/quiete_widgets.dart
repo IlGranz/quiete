@@ -1,3 +1,6 @@
+// FROZEN: React Native (quiete_native.tsx) is now the native stack of the Quiete apps. This file is
+// kept as it is and no longer updated; new components are not added here.
+//
 // Quiete — Flutter widgets for the brand moves (written by hand, not generated).
 // Needs quiete_theme.dart next to it. Each widget reads QColors / QShadows from the theme.
 //

@@ -64,7 +64,14 @@ In React Native (Reanimated) the same curves are `Easing.bezier(0.22, 1, 0.36, 1
 - The Expand uses the View Transitions API (`document.startViewTransition`) with the same `view-transition-name` on the card and on the page header.
 - Fluid, Rise, Morph, Melt, Sheet, Blur, Finish wave, Breathe and Reveal need `project/components/bundle.js` (no dependencies): `Quiete.mount()` wires the fields, delete buttons, segments, tab bars, finish waves, loaders and theme buttons it finds; `Quiete.morph()`, `Quiete.sheet()`, `Quiete.blurStack()` and `Quiete.finish()` return small controllers and `Quiete.theme(name, button)` switches the theme. See each component's page.
 
-## In Flutter
+## In React Native
+
+- Everything is in `quiete_native.tsx`, on Reanimated with the same durations (`qTokens.duration`) and curves (`qEase`): the Press is `QPressable` (also inside `QButton`, `QCard`), Fluid is `QTabBar` / `QSegment`, Rise is `QField`, Morph is `QLoadingButton`, Melt is `QDeleteButton`, Sheet is `QSheet`, Blur is `QBlurStack`, Finish wave is `QFinishWave`, Breathe is `QBreathe`. Skia draws the Breathe cloud, the Melt and the Finish wave.
+- Breath on a list: Reanimated's `FadeInDown.duration(qTokens.duration.slow).easing(qEase.soft)` with `.delay(i * qTokens.duration.stagger)`.
+- No cheap view blur in React Native: Fluid squashes without blurring, Blur moves without motion blur.
+- Reduced motion comes from `useReducedMotion()` (`useQ().reduce`): the components drop movement and keep short fades.
+
+## In Flutter (frozen, no longer updated)
 
 - Breath: the `QBreath` widget in `quiete_theme.dart` (pass `index` for a staggered list), or the `flutter_animate` package: `.animate().fadeIn().slideY(begin: 0.05).blur(begin: Offset(6, 6))` with `curve: QCurves.soft, duration: QDur.slow`, and `.animate(interval: QDur.stagger)` on lists.
 - Press: the `QPressable` widget in `quiete_theme.dart` (squashes 1.02 × 0.94 on `onTapDown`, puffs back with `QCurves.settle`).

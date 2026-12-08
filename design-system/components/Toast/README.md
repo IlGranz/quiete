@@ -13,3 +13,5 @@ The toast confirms an action that was just done, offers a way to undo it, and di
 **Don't**
 - Important errors in a toast that disappears: those stay on the screen until they are resolved.
 - More than one line of text.
+
+**React Native**: `<QToast message={text} actionLabel="Undo" onAction={undo} onHide={() => setText(null)} />` in `quiete_native.tsx` (a message shows it, it leaves by itself after about 2.5 seconds).

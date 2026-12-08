@@ -22,4 +22,6 @@ With reduced motion the haze and the summary simply fade in.
 
 **Credits**: inspired by the checkmate effect in the "chessboard" demo by Enzo Manuel Mangano (reactiive.io); the code here is written from scratch.
 
-**Flutter**: `QFinishWave(summary: …, child: …)`; call `play(from: buttonKey)` and `reset()` through a `GlobalKey<QFinishWaveState>` (a `CustomPainter` draws the ring and the aura, `BackdropFilter` clipped to the growing circle makes the haze).
+**React Native**: `<QFinishWave ref={wave} summary={[<QFinishEyebrow>…</QFinishEyebrow>, <QFinishBig>…</QFinishBig>, <QFinishRow label value />, …]}>…</QFinishWave>` in `quiete_native.tsx`; call `wave.current?.play(buttonRef)` from the button that ends the task and `reset()` from Done. Skia draws the ring and the aura, `expo-blur` makes the haze inside the growing circle.
+
+**Flutter** (frozen, no longer updated): `QFinishWave(summary: …, child: …)`; call `play(from: buttonKey)` and `reset()` through a `GlobalKey<QFinishWaveState>` (a `CustomPainter` draws the ring and the aura, `BackdropFilter` clipped to the growing circle makes the haze).

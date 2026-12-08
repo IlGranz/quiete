@@ -17,6 +17,8 @@ The bottom sheet brings a short task up from the bottom edge without leaving the
 - Don't stack a sheet on a sheet.
 - Don't put long scrolling content in it: open a page instead.
 
-**Flutter**: `showQSheet(context, pages: [...])`; inside a page, `QSheetPager.of(context).next()`. The pages are a `PageView`, each one measured so the height can follow the swipe.
+**React Native**: `<QSheet visible={open} onClose={() => setOpen(false)} label="…" pages={[…]} />` in `quiete_native.tsx`; inside a page, `useQSheet().next()`, `.prev()`, `.close()`. The pages are a paging `ScrollView`, each one measured so the height follows the swipe.
+
+**Flutter** (frozen, no longer updated): `showQSheet(context, pages: [...])`; inside a page, `QSheetPager.of(context).next()`. The pages are a `PageView`, each one measured so the height can follow the swipe.
 
 **Credits**: inspired by the "scrollable bottom sheet" demo by Enzo Manuel Mangano (reactiive.io); the code here is written from scratch.

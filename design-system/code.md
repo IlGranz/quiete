@@ -7,8 +7,9 @@ The ready-to-copy files for the apps are in the **Code** asset group. They are g
 | `project/assets/Code/quiete.css` | Web | CSS variables for every theme (`data-theme`), spacing, radii, shadows, durations, curves, type classes `q-display`, `q-body`… |
 | `project/components/bundle.css` | Web | The components (`q-btn`, `q-card`, `q-field`, `q-chip`, `q-switch`, `q-tabbar`, `q-toast`, `q-morph`, `q-melt`, `q-segment`, `q-sheet`, `q-blurstack`, `q-finish`, `q-breathe`, `q-themeswitch`) and the animations (`q-breath`, `q-press`, `q-exit`, `q-milestone`) |
 | `project/components/bundle.js` | Web | `window.Quiete`: the behaviors of the field, loading button, delete button, segment, tab bar, bottom sheet, blur stack, finish wave, breathe loader and theme switch. No dependencies; written by hand |
-| `project/assets/Code/quiete_theme.dart` | Flutter | `QTheme.build(...)`, colors `QColors`, `QSpace`, `QRadius`, `QDur`, `QCurves`, `QText`, the `QShadows` and the widgets `QClay` (clay surface), `QPressable` (Press) and `QBreath` (Breath) |
-| `project/assets/Code/quiete_widgets.dart` | Flutter | Written by hand, next to the theme: `QField`, `QGround`, `QMorphButton`, `QMeltDelete`, `QSegment`, `QTabBar`, `showQSheet`, `QBlurStack`, `QFinishWave`, `QBreathe`, `QThemeReveal` |
+| `project/assets/Code/quiete_native.tsx` | React Native (Expo) | Written by hand: `QuieteProvider` / `useQ()`, `qText`, `QButton`, `QCard`, `QChip`, `QSwitch`, `QToast`, `QField`, `QSegment`, `QTabBar`, `QLoadingButton`, `QDeleteButton`, `QSheet`, `QBlurStack`, `QFinishWave`, `QBreathe` |
+| `project/assets/Code/quiete_theme.dart` | Flutter (frozen) | `QTheme.build(...)`, colors `QColors`, `QSpace`, `QRadius`, `QDur`, `QCurves`, `QText`, the `QShadows` and the widgets `QClay` (clay surface), `QPressable` (Press) and `QBreath` (Breath) |
+| `project/assets/Code/quiete_widgets.dart` | Flutter (frozen) | Written by hand, next to the theme: `QField`, `QGround`, `QMorphButton`, `QMeltDelete`, `QSegment`, `QTabBar`, `showQSheet`, `QBlurStack`, `QFinishWave`, `QBreathe`, `QThemeReveal` |
 | `project/assets/Code/quiete.tokens.js` | React Native / JS | The same as a JavaScript object, with curves ready for `Easing.bezier` and the clay shadows as strings for `boxShadow` (React Native 0.76+) |
 
 ## Web
@@ -37,7 +38,9 @@ The ready-to-copy files for the apps are in the **Code** asset group. They are g
 - `bundle.js` wires what is already in the page when it loads; after you add markup, call `Quiete.mount(container)`.
 - In your own CSS always use the variables: `color: var(--ink-muted)`, `padding: var(--space-4)`, `transition: transform var(--dur-base) var(--ease-soft)`.
 
-## Flutter
+## Flutter (frozen)
+
+React Native is now the native stack of the Quiete apps: the Flutter files stay here as they are but are no longer updated, and new components are not added to them.
 
 Add `google_fonts` to `pubspec.yaml`, copy `quiete_theme.dart` and `quiete_widgets.dart` into `lib/` and:
 
@@ -68,17 +71,47 @@ QMorphButton(label: 'Save workout', doneText: 'Saved', onPressed: save);
 
 ## React Native
 
-```js
-import { quiete } from './quiete.tokens';
-import { Easing } from 'react-native-reanimated';
+The native stack of the Quiete apps (Expo; the same code runs on Android, iOS and the web). Copy `quiete.tokens.js` and `quiete_native.tsx` into the app, next to each other, and install the native modules they use:
 
-const c = quiete.themes.recipes;
-const ease = Easing.bezier(...quiete.easing.soft);
-
-<View style={{ backgroundColor: c.tintCool, borderRadius: quiete.radius.lg, boxShadow: c.shadowClay }} />
+```sh
+npx expo install react-native-reanimated react-native-worklets @shopify/react-native-skia expo-blur expo-font @expo-google-fonts/manrope
 ```
 
-Load Manrope with `@expo-google-fonts/manrope`. Inset shadows in `boxShadow` work from React Native 0.76 with the New Architecture.
+They are native modules: run the app with a development build (`npx expo run:android`, or EAS Build), not Expo Go. On the web, load Skia's CanvasKit before the app (`LoadSkiaWeb` from `@shopify/react-native-skia/lib/module/web`, with `canvaskit.wasm` served from the site root).
+
+```tsx
+import { useFonts } from 'expo-font';
+import { QuieteProvider, quieteFonts, useQ, qText, QCard, QField, QLoadingButton, QTabBar } from './quiete_native';
+
+export default function App() {
+  const [loaded] = useFonts(quieteFonts);
+  if (!loaded) return null;
+  return (
+    <QuieteProvider theme="gymYellow">
+      <Home />
+    </QuieteProvider>
+  );
+}
+
+function Home() {
+  const { c } = useQ();
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg, padding: 16, gap: 16 }}>
+      <Text style={[qText.title1, { color: c.ink }]}>Push day</Text>
+      <QCard title="Bench press" meta="4 sets × 8">
+        <QField label="Weight (kg)" value={w} onChangeText={setW} keyboardType="decimal-pad" />
+      </QCard>
+      <QLoadingButton label="Save workout" doneText="Saved" onPress={save} />
+    </View>
+  );
+}
+```
+
+- Pick the theme **once**, with `QuieteProvider`; read colors with `useQ().c` and the other tokens from `qTokens` (or `quiete` in `quiete.tokens.js`).
+- Text: `qText.body`, `qText.headline`… already carry Manrope; for another weight use `qFont('700')` (custom fonts pick the weight by family name, not by `fontWeight`).
+- Curves: `qEase.soft`, `qEase.settle`… for Reanimated's `withTiming`. Reduced motion is read for you (`useQ().reduce`).
+- Clay shadows are strings for `boxShadow` (inset included), from React Native 0.76 with the New Architecture.
+- Differences from the web: React Native has no cheap blur for views, so the fluid pill squashes without blurring and the blur stack moves without motion blur. The theme reveal is not included (one theme per app).
 
 Flutter has no inset shadows: `QClay` simulates them with a gradient (light at the top, shade at the bottom), while the outer shadows come from the tokens.
 

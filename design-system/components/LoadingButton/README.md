@@ -16,4 +16,6 @@ The loading button shows the whole life of an action in one place: its label shr
 - Don't use it for loading a whole screen whose shape you know: use the skeleton.
 - Don't block the rest of the screen while it runs.
 
-**Flutter**: `QMorphButton(label: 'Save workout', doneText: 'Saved', onPressed: save)`.
+**React Native**: `<QLoadingButton label="Save workout" doneText="Saved" onPress={save} />` in `quiete_native.tsx` (`onPress` returns a Promise).
+
+**Flutter** (frozen, no longer updated): `QMorphButton(label: 'Save workout', doneText: 'Saved', onPressed: save)`.

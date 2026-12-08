@@ -17,4 +17,6 @@ The segment switches between two to four views of the same content, with a pill 
 - Don't use it for navigation between sections of the app: that is the tab bar.
 - Don't put more than one accent segment on a screen.
 
-**Flutter**: `QSegment(labels: ['Week', 'Month', 'Year'], onChanged: show)`; `soft: true` for the soft variant.
+**React Native**: `<QSegment labels={['Week', 'Month', 'Year']} index={i} onChange={show} />` in `quiete_native.tsx`; `soft` for the soft variant. The pill squashes on the way but does not blur (no cheap view blur in React Native).
+
+**Flutter** (frozen, no longer updated): `QSegment(labels: ['Week', 'Month', 'Year'], onChanged: show)`; `soft: true` for the soft variant.
