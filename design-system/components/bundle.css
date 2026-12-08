@@ -31,27 +31,27 @@
   outline-offset: 2px;
 }
 
-/* ---------- Motion: Respiro (entrance) ---------- */
-@keyframes q-respiro {
+/* ---------- Motion: Breath (entrance) ---------- */
+@keyframes q-breath {
   from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
   to   { opacity: 1; transform: none; filter: none; }
 }
-@keyframes q-esci {
+@keyframes q-exit {
   from { opacity: 1; transform: none; }
   to   { opacity: 0; transform: translateY(6px); }
 }
-.q-respiro { animation: q-respiro var(--dur-slow) var(--ease-soft) both; }
-.q-respiro-lista > * { animation: q-respiro var(--dur-slow) var(--ease-soft) both; }
-.q-respiro-lista > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
-.q-respiro-lista > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
-.q-respiro-lista > :nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
-.q-respiro-lista > :nth-child(5) { animation-delay: calc(var(--stagger) * 4); }
-.q-respiro-lista > :nth-child(6) { animation-delay: calc(var(--stagger) * 5); }
-.q-respiro-lista > :nth-child(7) { animation-delay: calc(var(--stagger) * 6); }
-.q-respiro-lista > :nth-child(n+8) { animation-delay: calc(var(--stagger) * 7); }
-.q-esci { animation: q-esci var(--dur-base) var(--ease-exit) both; }
+.q-breath { animation: q-breath var(--dur-slow) var(--ease-soft) both; }
+.q-breath-list > * { animation: q-breath var(--dur-slow) var(--ease-soft) both; }
+.q-breath-list > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.q-breath-list > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+.q-breath-list > :nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+.q-breath-list > :nth-child(5) { animation-delay: calc(var(--stagger) * 4); }
+.q-breath-list > :nth-child(6) { animation-delay: calc(var(--stagger) * 5); }
+.q-breath-list > :nth-child(7) { animation-delay: calc(var(--stagger) * 6); }
+.q-breath-list > :nth-child(n+8) { animation-delay: calc(var(--stagger) * 7); }
+.q-exit { animation: q-exit var(--dur-base) var(--ease-exit) both; }
 
-/* ---------- Motion: Pressione (clay squish) ----------
+/* ---------- Motion: Press (clay squish) ----------
    Pressed: squashes a little (wider and lower) and the shadow turns inward.
    Released: springs back with ease-settle. */
 .q-press, .q-btn, .q-card--tap, .q-chip {
@@ -138,7 +138,7 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-field.is-error .q-field__input { border-color: var(--danger); }
 .q-field.is-error .q-field__help { color: var(--danger); }
 
-/* ---------- Chip (with Goccia) ---------- */
+/* ---------- Chip (with Drop) ---------- */
 .q-chip {
   position: relative;
   isolation: isolate;
@@ -201,7 +201,7 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-switch[aria-checked="true"]::after { transform: translateX(22px); }
 .q-switch[aria-checked="true"]:active::after { transform: translateX(16px); }
 
-/* ---------- Tab bar (with Scivolo) ---------- */
+/* ---------- Tab bar (with Slide) ---------- */
 .q-tabbar {
   position: relative;
   display: grid;
@@ -257,51 +257,51 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
   font: 500 15px/22px var(--font-sans);
   animation: q-toast-in var(--dur-slow) var(--ease-settle) both;
 }
-.q-toast.q-esci { animation: q-esci var(--dur-base) var(--ease-exit) both; }
+.q-toast.q-exit { animation: q-exit var(--dur-base) var(--ease-exit) both; }
 .q-toast__icon { width: 22px; height: 22px; flex: none; color: var(--success); }
 .q-toast__text { flex: 1; }
 
-/* ---------- Traguardo (completion check) ---------- */
+/* ---------- Milestone (completion check) ---------- */
 @keyframes q-draw { to { stroke-dashoffset: 0; } }
-@keyframes q-onda {
+@keyframes q-wave {
   from { opacity: 0.5; transform: scale(0.6); }
   to   { opacity: 0; transform: scale(1.8); }
 }
-@keyframes q-gonfia {
+@keyframes q-puff {
   0%   { transform: scale(0.6); }
   60%  { transform: scale(1.08, 0.94); }
   100% { transform: none; }
 }
-.q-traguardo { position: relative; display: inline-grid; place-items: center; }
-.q-traguardo > :not(.q-traguardo__onda) { animation: q-gonfia var(--dur-slow) var(--ease-settle) both; }
-.q-traguardo__onda {
+.q-milestone { position: relative; display: inline-grid; place-items: center; }
+.q-milestone > :not(.q-milestone__wave) { animation: q-puff var(--dur-slow) var(--ease-settle) both; }
+.q-milestone__wave {
   position: absolute;
   inset: 0;
   border-radius: var(--radius-full);
   background: var(--accent);
-  animation: q-onda var(--dur-gentle) var(--ease-soft) both;
+  animation: q-wave var(--dur-gentle) var(--ease-soft) both;
 }
-.q-traguardo__check path {
+.q-milestone__check path {
   stroke-dasharray: 40;
   stroke-dashoffset: 40;
   animation: q-draw var(--dur-gentle) var(--ease-settle) 120ms forwards;
 }
 
 /* ---------- Skeleton ---------- */
-@keyframes q-onda-skeleton { to { background-position: -200% 0; } }
+@keyframes q-skeleton-wave { to { background-position: -200% 0; } }
 .q-skeleton {
   border-radius: var(--radius-md);
   background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--line) 50%, var(--surface-sunken) 100%);
   background-size: 200% 100%;
-  animation: q-onda-skeleton 1.6s var(--ease-glide) infinite;
+  animation: q-skeleton-wave 1.6s var(--ease-glide) infinite;
 }
 
 /* ---------- Reduced motion: keep fades only ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .q-respiro, .q-respiro-lista > *, .q-toast { animation-name: q-fade; animation-duration: var(--dur-quick); }
+  .q-breath, .q-breath-list > *, .q-toast { animation-name: q-fade; animation-duration: var(--dur-quick); }
   .q-press:active, .q-btn:active, .q-card--tap:active, .q-chip:active { transform: none; }
   .q-chip::before, .q-switch::after, .q-tabbar__pill { transition-duration: 1ms; }
-  .q-skeleton, .q-traguardo__onda, .q-traguardo > * { animation: none; }
-  .q-traguardo__check path { animation-duration: 1ms; }
+  .q-skeleton, .q-milestone__wave, .q-milestone > * { animation: none; }
+  .q-milestone__check path { animation-duration: 1ms; }
 }
 @keyframes q-fade { from { opacity: 0; } to { opacity: 1; } }

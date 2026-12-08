@@ -1,15 +1,15 @@
-La chip è una pillola di plastilina per filtri e scelte multiple: spenta sta in rilievo (`shadow-clay-sm`), accesa si incava; quando si accende il colore `accent-soft` si allarga come una goccia dal punto toccato.
+The chip is a clay pill for filters and multiple choices: when off it is raised (`shadow-clay-sm`), when on it sinks in, and the `accent-soft` color spreads like a drop from the touched point.
 
-**Struttura**: `<button class="q-chip" aria-pressed="false">` con dentro `q-chip__check` (icona spunta Lucide 16px) e il testo. Accesa: classe `is-on` e `aria-pressed="true"`.
+**Structure**: `<button class="q-chip" aria-pressed="false">` containing `q-chip__check` (a 16px Lucide check icon) and the text. On: class `is-on` and `aria-pressed="true"`.
 
-**La Goccia**: al `pointerdown` imposta `--x` e `--y` sulla chip con la posizione del dito rispetto alla chip; il `::before` si apre da lì in `dur-slow` · `ease-soft`. Senza coordinate parte dal centro.
+**The Drop**: on `pointerdown`, set `--x` and `--y` on the chip to the finger position relative to the chip; the `::before` opens from there in `dur-slow` · `ease-soft`. Without coordinates it starts from the center.
 
-**Cosa fornisci**: testo breve (1–3 parole), lo stato acceso/spento, la gestione del click.
+**What you provide**: short text (1–3 words), the on/off state, the click handling.
 
-**Fai**
-- Usale in fila orizzontale scorrevole, `space-2` tra l'una e l'altra.
-- Accesa = incavata (`shadow-clay-pressed`) + fondo `accent-soft` + testo `accent-ink` + spunta: più segnali, non solo il colore.
+**Do**
+- Use them in a horizontally scrolling row, `space-2` apart.
+- On = sunken (`shadow-clay-pressed`) + `accent-soft` background + `accent-ink` text + check mark: several signals, not color alone.
 
-**Non fare**
-- Chip come bottoni d'azione: per agire usa `Button`.
-- Più di una riga di chip senza scorrimento.
+**Don't**
+- Chips as action buttons: to act, use `Button`.
+- More than one row of chips without scrolling.

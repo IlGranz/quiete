@@ -8,9 +8,9 @@ Quiete is the shared design system for my personal apps: one typeface, one spaci
 
 | Theme | App | Look |
 | --- | --- | --- |
-| `ricette` | Recipes and shopping list | Light and natural: oat, sage, terracotta |
-| `palestra-giallo` | Gym | Dark, warm black with yellow |
-| `palestra-azzurro` | Gym (variant) | Dark, cool black with light blue |
+| `recipes` | Recipes and shopping list | Light and natural: oat, sage, terracotta |
+| `gym-yellow` | Gym | Dark, warm black with yellow |
+| `gym-blue` | Gym (variant) | Dark, cool black with light blue |
 
 Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); only the values change. An app picks one theme and never switches it.
 
@@ -19,7 +19,7 @@ Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); onl
 - **Type:** Manrope (Google Fonts), tabular figures for numbers.
 - **Shape:** 4px spacing grid, generous radii, pill-shaped buttons.
 - **Material:** claymorphism. Surfaces look puffy (outer shadow, inner light on top, inner shade at the bottom) and squash when pressed. Text fields stay flat on purpose.
-- **Motion:** six signature moves (Respiro, Pressione, Goccia, Scivolo, Espansione, Traguardo) with shared durations and easing curves; reduced-motion falls back to fades only.
+- **Motion:** six signature moves (Breath, Press, Drop, Slide, Expand, Milestone) with shared durations and easing curves; reduced-motion falls back to fades only.
 
 ## Repository layout
 
@@ -27,21 +27,21 @@ Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); onl
 | --- | --- |
 | `index.html` | The interactive preview page served by GitHub Pages |
 | `design-system/tokens.json` | The single source of truth for every token |
-| `design-system/README.md`, `animazioni.md`, `temi-app.md`, `codice.md` | The brand book (in Italian) |
+| `design-system/README.md`, `motion.md`, `app-themes.md`, `code.md` | The brand book |
 | `design-system/components/` | Per-component guidelines and live previews, plus `bundle.css` with all component styles |
-| `design-system/assets/Codice/` | Ready-to-copy code: `quiete.css` (web), `quiete_theme.dart` (Flutter), `quiete.tokens.js` (React Native / JS) |
+| `design-system/assets/Code/` | Ready-to-copy code: `quiete.css` (web), `quiete_theme.dart` (Flutter), `quiete.tokens.js` (React Native / JS) |
 | `scripts/` | Generators for the code files and the preview page |
 
 The brand book refers to files as `project/…`: in this repository that folder is `design-system/`.
 
-The design system is also kept as a Claude design-system artifact; this repository mirrors it. Files that the artifact page generates on its own (`tokens.css`, `manifest.json`, `api/`) are not included: `design-system/assets/Codice/quiete.css` is the compiled CSS to use.
+The design system is also kept as a Claude design-system artifact; this repository mirrors it. Files that the artifact page generates on its own (`tokens.css`, `manifest.json`, `api/`) are not included: `design-system/assets/Code/quiete.css` is the compiled CSS to use.
 
 ## Using it
 
 **Web**
 
 ```html
-<html data-theme="ricette">
+<html data-theme="recipes">
   <link rel="stylesheet" href="quiete.css">
   <link rel="stylesheet" href="bundle.css">
   <body class="q-app">
@@ -53,14 +53,14 @@ The design system is also kept as a Claude design-system artifact; this reposito
 **Flutter** (needs `google_fonts`)
 
 ```dart
-MaterialApp(theme: QTheme.build(QAppTheme.palestraGiallo), home: const Home());
+MaterialApp(theme: QTheme.build(QAppTheme.gymYellow), home: const Home());
 ```
 
 **React Native**
 
 ```js
 import { quiete } from './quiete.tokens';
-const c = quiete.themes.ricette;
+const c = quiete.themes.recipes;
 ```
 
 ## Changing a token
@@ -73,4 +73,4 @@ const c = quiete.themes.ricette;
    node scripts/build-preview.js
    ```
 
-3. Copy the updated files from `design-system/assets/Codice/` (and `design-system/components/bundle.css` for the web) into every app.
+3. Copy the updated files from `design-system/assets/Code/` (and `design-system/components/bundle.css` for the web) into every app.

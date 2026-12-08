@@ -1,27 +1,27 @@
-<!-- @dsCard group="Contenuti" height=330 subtitle="Plastilina in tinte pastello, entrano col Respiro" -->
+<!-- @dsCard group="Content" height=330 subtitle="Clay in pastel tints, entering with the Breath" -->
 <div class="q-app" style="padding:28px;min-height:100%;box-sizing:border-box">
-  <div id="lista" class="q-respiro-lista" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;align-items:start">
+  <div id="lista" class="q-breath-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;align-items:start">
     <article class="q-card q-card--tap q-card--warm">
-      <p class="q-card__title">Risotto ai funghi</p>
-      <p class="q-card__meta">35 min · 4 persone</p>
+      <p class="q-card__title">Mushroom risotto</p>
+      <p class="q-card__meta">35 min · serves 4</p>
     </article>
     <article class="q-card q-card--tap q-card--cool">
-      <p class="q-card__meta" style="margin:0">Panca piana</p>
+      <p class="q-card__meta" style="margin:0">Bench press</p>
       <p class="q-num" style="margin:4px 0 0;font:800 40px/44px var(--font-sans);letter-spacing:-0.03em">80<span style="font-size:17px;font-weight:600;color:var(--ink-muted)"> kg</span></p>
-      <p class="q-card__meta">4 serie × 8 · +2,5 kg dalla scorsa volta</p>
+      <p class="q-card__meta">4 sets × 8 · +2.5 kg since last time</p>
     </article>
     <article class="q-card q-card--tap q-card--accent">
-      <p class="q-card__title">Lista della spesa</p>
-      <p class="q-card__meta">12 prodotti · 3 già presi</p>
+      <p class="q-card__title">Shopping list</p>
+      <p class="q-card__meta">12 items · 3 already picked</p>
     </article>
   </div>
-  <button id="replay" class="q-btn q-btn--ghost q-btn--sm" style="margin-top:16px">Rivedi l'entrata</button>
+  <button id="replay" class="q-btn q-btn--ghost q-btn--sm" style="margin-top:16px">Replay entrance</button>
 </div>
 <script>
   document.getElementById('replay').addEventListener('click', function () {
     var l = document.getElementById('lista');
-    l.classList.remove('q-respiro-lista');
+    l.classList.remove('q-breath-list');
     void l.offsetWidth;
-    l.classList.add('q-respiro-lista');
+    l.classList.add('q-breath-list');
   });
 </script>

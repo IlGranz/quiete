@@ -1,15 +1,15 @@
-Il toast conferma un'azione appena fatta, con una possibilità di annullarla, e sparisce da solo.
+The toast confirms an action that was just done, offers a way to undo it, and disappears on its own.
 
-**Struttura**: `q-toast` (`role="status"`) con `q-toast__icon` (Lucide 22px, di solito `circle-check` in `success`), `q-toast__text` e un bottone `q-btn--ghost q-btn--sm` opzionale ("Annulla"). Fondo `surface-raised`, ombre `shadow-clay` e `shadow-float`, raggio `radius-lg`.
+**Structure**: `q-toast` (`role="status"`) with `q-toast__icon` (22px Lucide, usually `circle-check` in `success`), `q-toast__text` and an optional `q-btn--ghost q-btn--sm` button ("Undo"). Background `surface-raised`, shadows `shadow-clay` and `shadow-float`, radius `radius-lg`.
 
-**Movimento**: entra salendo di 24px, da sfocato a nitido, in `dur-slow` · `ease-settle` (si gonfia un attimo prima di posarsi); dopo circa 2,5 secondi esce con `q-esci` (`dur-base` · `ease-exit`).
+**Motion**: it enters rising 24px, from blurred to sharp, in `dur-slow` · `ease-settle` (it puffs up for a moment before settling); after about 2.5 seconds it leaves with `q-exit` (`dur-base` · `ease-exit`).
 
-**Cosa fornisci**: una frase al passato, corta ("Ricetta aggiunta alla spesa"), l'azione di annullamento se esiste.
+**What you provide**: a short sentence in the past tense, the undo action if there is one.
 
-**Fai**
-- Posizionalo in basso, sopra la barra di navigazione, con margine `space-4`.
-- Uno alla volta: il nuovo sostituisce il vecchio.
+**Do**
+- Place it at the bottom, above the navigation bar, with a `space-4` margin.
+- One at a time: a new one replaces the old one.
 
-**Non fare**
-- Errori importanti in un toast che sparisce: quelli restano sulla schermata finché non si risolvono.
-- Più di una riga di testo.
+**Don't**
+- Important errors in a toast that disappears: those stay on the screen until they are resolved.
+- More than one line of text.

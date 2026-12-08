@@ -1,7 +1,7 @@
 // Quiete — design tokens (generated from tokens.json; do not edit by hand).
 // Works in React Native and plain JS. Each app picks ONE theme:
 //   import { quiete } from './quiete.tokens';
-//   const c = quiete.themes.ricette;            // or palestraGiallo / palestraAzzurro
+//   const c = quiete.themes.recipes;            // or gymYellow / gymBlue
 //   <View style={{ backgroundColor: c.bg, padding: quiete.space[4], borderRadius: quiete.radius.lg }} />
 // Easing for Reanimated: Easing.bezier(...quiete.easing.soft)
 // Clay shadows: each theme has shadowClay, shadowClaySm, shadowClayAccent, shadowClayPressed, shadowFloat
@@ -10,7 +10,7 @@
 // Font: load Manrope (expo-google-fonts/manrope) and map weights to its font files if needed.
 export const quiete = {
   "themes": {
-    "ricette": {
+    "recipes": {
       "bg": "#f5f1e8",
       "surface": "#fffcf6",
       "surfaceRaised": "#ffffff",
@@ -38,7 +38,7 @@ export const quiete = {
       "shadowClayPressed": "inset 0 3px 8px rgba(92, 72, 40, 0.18), inset 0 -1px 2px rgba(255, 255, 255, 0.7)",
       "shadowFloat": "0 2px 6px rgba(92, 72, 40, 0.06), 0 18px 48px rgba(92, 72, 40, 0.16)"
     },
-    "palestraGiallo": {
+    "gymYellow": {
       "bg": "#0c0c0d",
       "surface": "#161618",
       "surfaceRaised": "#202023",
@@ -66,7 +66,7 @@ export const quiete = {
       "shadowClayPressed": "inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.06)",
       "shadowFloat": "0 12px 40px rgba(0, 0, 0, 0.6)"
     },
-    "palestraAzzurro": {
+    "gymBlue": {
       "bg": "#0a0c0e",
       "surface": "#14171a",
       "surfaceRaised": "#1d2125",

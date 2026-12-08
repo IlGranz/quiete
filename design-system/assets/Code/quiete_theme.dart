@@ -1,7 +1,7 @@
 // Quiete — Flutter theme (generated from tokens.json; do not edit by hand).
 // Dependencies: google_fonts.
 // Usage:
-//   MaterialApp(theme: QTheme.build(QAppTheme.ricette), ...)
+//   MaterialApp(theme: QTheme.build(QAppTheme.recipes), ...)
 //   final c = Theme.of(context).extension<QColors>()!;   // c.accent, c.inkMuted, ...
 //   AnimatedOpacity(duration: QDur.slow, curve: QCurves.soft, ...)
 // Each app picks ONE QAppTheme and never switches it.
@@ -11,7 +11,7 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-enum QAppTheme { ricette, palestraGiallo, palestraAzzurro }
+enum QAppTheme { recipes, gymYellow, gymBlue }
 
 /// Semantic colors. Same names in every app; values come from the app's theme.
 @immutable
@@ -40,50 +40,50 @@ class QColors extends ThemeExtension<QColors> {
     required this.scrim,
   });
 
-  /// Sfondo della schermata. Mai usato per card o campi.
+  /// Screen background. Never used for cards or fields.
   final Color bg;
-  /// Card, righe di lista, barra di navigazione: tutto ciò che sta sopra a bg.
+  /// Cards, list rows, the navigation bar and text fields: everything that sits on top of bg.
   final Color surface;
-  /// Bottom sheet, modali, toast, menu: livelli che galleggiano sopra a surface.
+  /// Bottom sheets, modals, toasts, menus, the switch thumb: layers that float above surface.
   final Color surfaceRaised;
-  /// Campi di testo, track degli switch, pozzetti e skeleton: zone scavate.
+  /// Switch tracks, wells and skeletons: recessed areas.
   final Color surfaceSunken;
-  /// Divisori e bordi decorativi (hairline 1px). Non porta significato: niente contrasto minimo.
+  /// Dividers and decorative 1px hairlines. Carries no meaning, so no minimum contrast.
   final Color line;
-  /// Bordo morbido dei campi di testo (1.5px), come nell’app Pasti e spesa: il 15% di ink dentro bg. È volutamente tenue (circa 1.4:1): il campo si riconosce dal fondo surface e dalla label sopra, e al focus compare l’anello focus.
+  /// Soft 1.5px border of text fields, as in the Pasti e spesa app: 15% of ink mixed into bg. Deliberately faint (about 1.4:1): a field is recognised by its surface fill and the label above it, and the focus ring appears on focus.
   final Color lineField;
-  /// Bordo dei controlli a contrasto (chip non selezionate senza ombra, switch spento, bottone di pericolo). Almeno 3:1 su bg, surface e surface-sunken in ogni tema.
+  /// Border of high-contrast controls (the switch when off, borderless chips that need an outline). At least 3:1 on bg, surface and surface-sunken in every theme.
   final Color lineStrong;
-  /// Testo principale e icone su bg, surface, surface-raised, surface-sunken, accent-soft.
+  /// Primary text and icons on bg, surface, surface-raised, surface-sunken, accent-soft, tint-warm, tint-cool.
   final Color ink;
-  /// Testo secondario (sottotitoli, metadati, label) su tutte le superfici. Almeno 4.5:1 ovunque.
+  /// Secondary text (subtitles, metadata, help text) on every surface and tint. At least 4.5:1 everywhere.
   final Color inkMuted;
-  /// Solo stati disabilitati e decorazioni. Non sotto il 4.5:1 garantito: mai per testo da leggere.
+  /// Disabled states and decoration only. Not guaranteed 4.5:1: never for text that must be read.
   final Color inkFaint;
-  /// Il colore dell'app: riempimento del bottone primario, switch acceso, indicatore della tab attiva. Uno per schermata, con parsimonia.
+  /// The app color: fill of the primary button, the switch when on. One filled element per screen, used sparingly.
   final Color accent;
-  /// Testo e icone sopra accent. Nei temi scuri è scuro, perché l'accento è chiaro.
+  /// Text and icons on accent. Dark in the dark themes, because there the accent is light.
   final Color onAccent;
-  /// Testo, link e icone nel colore dell'app su bg, surface, surface-raised, accent-soft.
+  /// Text, links and icons in the app color on bg, surface, surface-raised, accent-soft and the tints.
   final Color accentInk;
-  /// Sfondo tenue nel colore dell'app: chip selezionate, riga attiva, badge. Ci va sopra ink o accent-ink.
+  /// Soft background in the app color: selected chips, the active tab, a card tint. Use ink or accent-ink on it.
   final Color accentSoft;
-  /// Tinta pastello calda per card in claymorphism (pesca/terracotta). Ci vanno sopra ink, ink-muted, accent-ink.
+  /// Warm pastel tint (peach / terracotta) for claymorphism cards. Use ink, ink-muted or accent-ink on it.
   final Color tintWarm;
-  /// Tinta pastello fredda per card in claymorphism (cielo/menta). Ci vanno sopra ink, ink-muted, accent-ink.
+  /// Cool pastel tint (sky / mint) for claymorphism cards. Use ink, ink-muted or accent-ink on it.
   final Color tintCool;
-  /// Anello di focus (2px pieno, 2px di distanza). Almeno 3:1 su ogni superficie.
+  /// Keyboard focus ring (3px solid, 2px offset). At least 3:1 on every surface.
   final Color focus;
-  /// Conferme e completamenti, sempre con un'icona o una parola accanto. Leggibile come testo su tutte le superfici.
+  /// Confirmations and completions, always with an icon or a word next to it. Readable as text on every surface.
   final Color success;
-  /// Avvisi non bloccanti, con icona o parola. Leggibile come testo su tutte le superfici.
+  /// Non-blocking warnings, with an icon or a word. Readable as text on every surface.
   final Color warning;
-  /// Errori e azioni distruttive, con icona o parola. Leggibile come testo su tutte le superfici.
+  /// Errors and destructive actions, with an icon or a word. Readable as text on every surface.
   final Color danger;
-  /// Velo dietro a bottom sheet e modali.
+  /// Veil behind bottom sheets and modals.
   final Color scrim;
 
-  static const ricette = QColors(
+  static const recipes = QColors(
     bg: Color(0xFFF5F1E8),
     surface: Color(0xFFFFFCF6),
     surfaceRaised: Color(0xFFFFFFFF),
@@ -107,7 +107,7 @@ class QColors extends ThemeExtension<QColors> {
     scrim: Color.fromRGBO(38, 35, 30, 0.32),
   );
 
-  static const palestraGiallo = QColors(
+  static const gymYellow = QColors(
     bg: Color(0xFF0C0C0D),
     surface: Color(0xFF161618),
     surfaceRaised: Color(0xFF202023),
@@ -131,7 +131,7 @@ class QColors extends ThemeExtension<QColors> {
     scrim: Color.fromRGBO(0, 0, 0, 0.6),
   );
 
-  static const palestraAzzurro = QColors(
+  static const gymBlue = QColors(
     bg: Color(0xFF0A0C0E),
     surface: Color(0xFF14171A),
     surfaceRaised: Color(0xFF1D2125),
@@ -279,7 +279,7 @@ class QShadows extends ThemeExtension<QShadows> {
   /// Inner shade at the top of a pressed (sunken) clay object.
   final Color pressedShade;
 
-  static const ricette = QShadows(
+  static const recipes = QShadows(
     clay: [BoxShadow(color: Color.fromRGBO(92, 72, 40, 0.14), offset: Offset(0, 10), blurRadius: 24), BoxShadow(color: Color.fromRGBO(92, 72, 40, 0.06), offset: Offset(0, 2), blurRadius: 4)],
     claySm: [BoxShadow(color: Color.fromRGBO(92, 72, 40, 0.12), offset: Offset(0, 4), blurRadius: 10)],
     clayAccent: [BoxShadow(color: Color.fromRGBO(79, 107, 69, 0.3), offset: Offset(0, 10), blurRadius: 20)],
@@ -289,7 +289,7 @@ class QShadows extends ThemeExtension<QShadows> {
     pressedShade: Color.fromRGBO(92, 72, 40, 0.18),
   );
 
-  static const palestraGiallo = QShadows(
+  static const gymYellow = QShadows(
     clay: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.55), offset: Offset(0, 12), blurRadius: 28)],
     claySm: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.5), offset: Offset(0, 6), blurRadius: 14)],
     clayAccent: [BoxShadow(color: Color.fromRGBO(242, 207, 60, 0.2), offset: Offset(0, 10), blurRadius: 24)],
@@ -299,7 +299,7 @@ class QShadows extends ThemeExtension<QShadows> {
     pressedShade: Color.fromRGBO(0, 0, 0, 0.6),
   );
 
-  static const palestraAzzurro = QShadows(
+  static const gymBlue = QShadows(
     clay: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.55), offset: Offset(0, 12), blurRadius: 28)],
     claySm: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.5), offset: Offset(0, 6), blurRadius: 14)],
     clayAccent: [BoxShadow(color: Color.fromRGBO(105, 195, 255, 0.2), offset: Offset(0, 10), blurRadius: 24)],
@@ -341,20 +341,20 @@ abstract final class QText {
 
 abstract final class QTheme {
   static QColors colors(QAppTheme t) => switch (t) {
-        QAppTheme.ricette => QColors.ricette,
-        QAppTheme.palestraGiallo => QColors.palestraGiallo,
-        QAppTheme.palestraAzzurro => QColors.palestraAzzurro,
+        QAppTheme.recipes => QColors.recipes,
+        QAppTheme.gymYellow => QColors.gymYellow,
+        QAppTheme.gymBlue => QColors.gymBlue,
       };
 
   static QShadows shadows(QAppTheme t) => switch (t) {
-        QAppTheme.ricette => QShadows.ricette,
-        QAppTheme.palestraGiallo => QShadows.palestraGiallo,
-        QAppTheme.palestraAzzurro => QShadows.palestraAzzurro,
+        QAppTheme.recipes => QShadows.recipes,
+        QAppTheme.gymYellow => QShadows.gymYellow,
+        QAppTheme.gymBlue => QShadows.gymBlue,
       };
 
   static ThemeData build(QAppTheme t) {
     final c = colors(t);
-    final dark = t != QAppTheme.ricette;
+    final dark = t != QAppTheme.recipes;
     final scheme = ColorScheme(
       brightness: dark ? Brightness.dark : Brightness.light,
       primary: c.accent,
@@ -470,7 +470,7 @@ abstract final class QTheme {
   }
 }
 
-/// "Pressione": squashes like clay while pressed (1.02 x 0.94) and springs back with a slight overshoot.
+/// "Press": squashes like clay while pressed (1.02 x 0.94) and springs back with a slight overshoot.
 /// Pass [onPressedChanged] to also flip a [QClay] to its pressed look.
 class QPressable extends StatefulWidget {
   const QPressable({super.key, required this.child, this.onTap, this.onPressedChanged});
@@ -567,17 +567,17 @@ class QClay extends StatelessWidget {
   }
 }
 
-/// "Respiro": fades in, rises 12px and un-blurs. Pass [index] for a staggered list (max 8 steps).
-class QRespiro extends StatefulWidget {
-  const QRespiro({super.key, required this.child, this.index = 0});
+/// "Breath": fades in, rises 12px and un-blurs. Pass [index] for a staggered list (max 8 steps).
+class QBreath extends StatefulWidget {
+  const QBreath({super.key, required this.child, this.index = 0});
   final Widget child;
   final int index;
 
   @override
-  State<QRespiro> createState() => _QRespiroState();
+  State<QBreath> createState() => _QBreathState();
 }
 
-class _QRespiroState extends State<QRespiro> with SingleTickerProviderStateMixin {
+class _QBreathState extends State<QBreath> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: QDur.slow);
   late final Animation<double> _t = CurvedAnimation(parent: _c, curve: QCurves.soft);
 

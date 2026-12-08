@@ -1,21 +1,21 @@
-La card è un cuscinetto di plastilina: superficie `surface` (o una tinta pastello), raggio `radius-lg` (24px), ombra `shadow-clay`, padding `space-4` × `space-5`.
+The card is a clay cushion: `surface` background (or a pastel tint), radius `radius-lg` (24px), shadow `shadow-clay`, padding `space-4` × `space-5`.
 
-**Classi**
-- `q-card`: la card in rilievo.
-- Tinte pastello: `q-card--warm` (`tint-warm`), `q-card--cool` (`tint-cool`), `q-card--accent` (`accent-soft`). Alternale per distinguere tipi di contenuto, non per decorare.
-- `q-card--tap`: la card si può toccare. Premuta si abbassa (scala 0.98) e l'ombra entra dentro (`shadow-clay-pressed`).
-- Dentro: `q-card__title` (stile `headline`) e `q-card__meta` (stile `caption` in `ink-muted`). Per un numero protagonista usa `number-md` o `number-xl` con `q-num`.
+**Classes**
+- `q-card`: the raised card.
+- Pastel tints: `q-card--warm` (`tint-warm`), `q-card--cool` (`tint-cool`), `q-card--accent` (`accent-soft`). Alternate them to tell content types apart, not as decoration.
+- `q-card--tap`: the card can be tapped. When pressed it sinks (scale 0.98) and its shadow moves inside (`shadow-clay-pressed`).
+- Inside: `q-card__title` (`headline` style) and `q-card__meta` (`caption` style in `ink-muted`). For a hero number use `number-md` or `number-xl` with `q-num`.
 
-**Cosa fornisci**: un titolo, una riga di metadati e, se serve, un numero o un'immagine (raggio `radius-md` dentro la card).
+**What you provide**: a title, one line of metadata and, if needed, a number or an image (radius `radius-md` inside the card).
 
-**Movimento**: in una lista le card entrano col Respiro in cascata (`q-respiro-lista` sul contenitore). Toccata, una card si apre nel dettaglio con l'**Espansione** (vedi Animazioni).
+**Motion**: in a list, cards enter with the staggered Breath (`q-breath-list` on the container). When tapped, a card opens into its detail with the **Expand** (see Motion).
 
-**Fai**
-- Una card = una cosa (una ricetta, un esercizio, una lista).
-- Tra una card e l'altra metti almeno `space-4`, altrimenti le ombre si toccano.
-- Al massimo tre tinte diverse per schermata.
+**Do**
+- One card = one thing (a recipe, an exercise, a list).
+- Leave at least `space-4` between cards, otherwise the shadows touch.
+- At most three different tints per screen.
 
-**Non fare**
-- Card dentro card: il rilievo dentro il rilievo diventa confuso.
-- Card piene di `accent`: l'accento pieno resta per l'azione principale.
-- Più di tre righe di testo: il resto va nel dettaglio.
+**Don't**
+- Cards inside cards: relief inside relief gets confusing.
+- Cards filled with `accent`: the filled accent is reserved for the main action.
+- More than three lines of text: the rest belongs in the detail.

@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 // Usage: node scripts/generate-code.js [design-system dir]
 const proj = process.argv[2] || path.join(__dirname, '..', 'design-system');
-const out = path.join(proj, 'assets', 'Codice');
+const out = path.join(proj, 'assets', 'Code');
 fs.mkdirSync(out, { recursive: true });
 const T = JSON.parse(fs.readFileSync(path.join(proj, 'tokens.json'), 'utf8'));
 const themes = T.color.themes.map(t => t.id);
@@ -18,7 +18,7 @@ const bez = v => v.slice(v.indexOf('(') + 1, v.indexOf(')')).split(',').map(Numb
 
 // ---------- CSS ----------
 let css = `/* Quiete — design tokens (generated from tokens.json; do not edit by hand).
-   Usage: <html data-theme="ricette"> (or palestra-giallo, palestra-azzurro).
+   Usage: <html data-theme="recipes"> (or gym-yellow, gym-blue).
    Each app sets ONE theme and never changes it. Pair with bundle.css for components. */
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
@@ -36,7 +36,7 @@ for (const th of themes) {
 }
 css += `\n/* Type styles */\n`;
 for (const g of T.type.groups) for (const s of g.styles) {
-  css += `.q-${s.name} { font-family: var(--font-sans); font-size: ${s.fontSize}; line-height: ${s.lineHeight}; font-weight: ${s.fontWeight};${s.letterSpacing ? ` letter-spacing: ${s.letterSpacing};` : ''}${g.name === 'Numeri' ? ' font-variant-numeric: tabular-nums;' : ''}${s.name === 'label' ? ' text-transform: uppercase;' : ''} }\n`;
+  css += `.q-${s.name} { font-family: var(--font-sans); font-size: ${s.fontSize}; line-height: ${s.lineHeight}; font-weight: ${s.fontWeight};${s.letterSpacing ? ` letter-spacing: ${s.letterSpacing};` : ''}${g.name === 'Numbers' ? ' font-variant-numeric: tabular-nums;' : ''}${s.name === 'label' ? ' text-transform: uppercase;' : ''} }\n`;
 }
 fs.writeFileSync(path.join(out, 'quiete.css'), css);
 
@@ -54,14 +54,14 @@ const js = {
   type: Object.fromEntries(T.type.groups.flatMap(g => g.styles.map(s => [camel(s.name), {
     fontFamily: 'Manrope', fontSize: px(s.fontSize), lineHeight: px(s.lineHeight), fontWeight: String(s.fontWeight),
     ...(s.letterSpacing ? { letterSpacing: +(parseFloat(s.letterSpacing) * px(s.fontSize)).toFixed(2) } : {}),
-    ...(g.name === 'Numeri' ? { fontVariant: ['tabular-nums'] } : {}),
+    ...(g.name === 'Numbers' ? { fontVariant: ['tabular-nums'] } : {}),
     ...(s.name === 'label' ? { textTransform: 'uppercase' } : {}),
   }]))),
 };
 let jsOut = `// Quiete — design tokens (generated from tokens.json; do not edit by hand).
 // Works in React Native and plain JS. Each app picks ONE theme:
 //   import { quiete } from './quiete.tokens';
-//   const c = quiete.themes.ricette;            // or palestraGiallo / palestraAzzurro
+//   const c = quiete.themes.recipes;            // or gymYellow / gymBlue
 //   <View style={{ backgroundColor: c.bg, padding: quiete.space[4], borderRadius: quiete.radius.lg }} />
 // Easing for Reanimated: Easing.bezier(...quiete.easing.soft)
 // Clay shadows: each theme has shadowClay, shadowClaySm, shadowClayAccent, shadowClayPressed, shadowFloat
@@ -96,7 +96,7 @@ const enumName = th => camel(th);
 let dart = `// Quiete — Flutter theme (generated from tokens.json; do not edit by hand).
 // Dependencies: google_fonts.
 // Usage:
-//   MaterialApp(theme: QTheme.build(QAppTheme.ricette), ...)
+//   MaterialApp(theme: QTheme.build(QAppTheme.recipes), ...)
 //   final c = Theme.of(context).extension<QColors>()!;   // c.accent, c.inkMuted, ...
 //   AnimatedOpacity(duration: QDur.slow, curve: QCurves.soft, ...)
 // Each app picks ONE QAppTheme and never switches it.
@@ -206,7 +206,7 @@ abstract final class QText {
         fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
       );
 
-${T.type.groups.flatMap(g => g.styles.map(s => `  static TextStyle get ${camel(s.name)} => _m(${px(s.fontSize)}, ${px(s.lineHeight)}, FontWeight.w${s.fontWeight}${s.letterSpacing || g.name === 'Numeri' ? `, ${parseFloat(s.letterSpacing || '0')}` : ''}${g.name === 'Numeri' ? ', true' : ''});`)).join('\n')}
+${T.type.groups.flatMap(g => g.styles.map(s => `  static TextStyle get ${camel(s.name)} => _m(${px(s.fontSize)}, ${px(s.lineHeight)}, FontWeight.w${s.fontWeight}${s.letterSpacing || g.name === 'Numbers' ? `, ${parseFloat(s.letterSpacing || '0')}` : ''}${g.name === 'Numbers' ? ', true' : ''});`)).join('\n')}
 }
 
 abstract final class QTheme {
@@ -220,7 +220,7 @@ ${themes.map(th => `        QAppTheme.${enumName(th)} => QShadows.${enumName(th)
 
   static ThemeData build(QAppTheme t) {
     final c = colors(t);
-    final dark = t != QAppTheme.ricette;
+    final dark = t != QAppTheme.recipes;
     final scheme = ColorScheme(
       brightness: dark ? Brightness.dark : Brightness.light,
       primary: c.accent,
@@ -336,7 +336,7 @@ ${themes.map(th => `        QAppTheme.${enumName(th)} => QShadows.${enumName(th)
   }
 }
 
-/// "Pressione": squashes like clay while pressed (1.02 x 0.94) and springs back with a slight overshoot.
+/// "Press": squashes like clay while pressed (1.02 x 0.94) and springs back with a slight overshoot.
 /// Pass [onPressedChanged] to also flip a [QClay] to its pressed look.
 class QPressable extends StatefulWidget {
   const QPressable({super.key, required this.child, this.onTap, this.onPressedChanged});
@@ -433,17 +433,17 @@ class QClay extends StatelessWidget {
   }
 }
 
-/// "Respiro": fades in, rises 12px and un-blurs. Pass [index] for a staggered list (max 8 steps).
-class QRespiro extends StatefulWidget {
-  const QRespiro({super.key, required this.child, this.index = 0});
+/// "Breath": fades in, rises 12px and un-blurs. Pass [index] for a staggered list (max 8 steps).
+class QBreath extends StatefulWidget {
+  const QBreath({super.key, required this.child, this.index = 0});
   final Widget child;
   final int index;
 
   @override
-  State<QRespiro> createState() => _QRespiroState();
+  State<QBreath> createState() => _QBreathState();
 }
 
-class _QRespiroState extends State<QRespiro> with SingleTickerProviderStateMixin {
+class _QBreathState extends State<QBreath> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: QDur.slow);
   late final Animation<double> _t = CurvedAnimation(parent: _c, curve: QCurves.soft);
 

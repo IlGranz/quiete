@@ -1,9 +1,9 @@
 {
   "v": 3,
   "assetGroups": {
-    "Codice": {
+    "Code": {
       "files": {},
-      "name": "Codice",
+      "name": "Code",
       "order": [
         "README.md",
         "quiete.css",
@@ -21,19 +21,19 @@
   "docs": {
     "readme": "project/README.md",
     "sections": [
-      "project/animazioni.md",
-      "project/codice.md",
-      "project/temi-app.md"
+      "project/motion.md",
+      "project/code.md",
+      "project/app-themes.md"
     ]
   },
   "groups": [
-    "Codice"
+    "Code"
   ],
   "lastChange": {
-    "at": "2026-12-07T23:54:21Z",
+    "at": "2026-12-08T10:00:00Z",
     "by": "Claude",
     "via": "Claude Code",
-    "note": "Claymorphism su bottoni, card, chip, switch, tab e toast; campi di testo come nell’app Pasti e spesa."
+    "note": "Translated the whole design system to English; renamed themes to recipes / gym-yellow / gym-blue."
   },
   "layout": "files",
   "libraries": [],

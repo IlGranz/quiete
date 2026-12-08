@@ -1,13 +1,13 @@
-Lo switch accende e spegne un'impostazione subito, senza bottone Salva.
+The switch turns a setting on and off immediately, without a Save button.
 
-**Struttura**: `<button class="q-switch" role="switch" aria-checked="true|false" aria-label="…">`. Il track è incavato (`shadow-clay-pressed`): spento è `surface-sunken` con un filo `line-strong`, acceso è `accent`. Il pallino è un bottoncino di plastilina `surface-raised` con `shadow-clay-sm`.
+**Structure**: `<button class="q-switch" role="switch" aria-checked="true|false" aria-label="…">`. The track is recessed (`shadow-clay-pressed`): `surface-sunken` with a thin `line-strong` outline when off, `accent` when on. The thumb is a small clay button in `surface-raised` with `shadow-clay-sm`.
 
-**Movimento**: mentre il dito preme, il pallino si allunga (da 26 a 32px) come se venisse tirato; al rilascio scivola e si posa con `ease-settle` in `dur-base`.
+**Motion**: while the finger presses, the thumb stretches (from 26 to 32px) as if it were being pulled; on release it slides and settles with `ease-settle` in `dur-base`.
 
-**Cosa fornisci**: l'etichetta (nella riga, a sinistra) e la stessa come `aria-label`, lo stato, l'effetto immediato.
+**What you provide**: the label (in the row, on the left) and the same text as `aria-label`, the state, the immediate effect.
 
-**Fai**
-- Mettilo a destra in una riga di lista alta almeno 56px; tutta la riga può essere toccabile.
+**Do**
+- Place it on the right of a list row at least 56px tall; the whole row can be tappable.
 
-**Non fare**
-- Usarlo per scelte che richiedono conferma: lì serve un bottone.
+**Don't**
+- Use it for choices that need confirmation: those need a button.

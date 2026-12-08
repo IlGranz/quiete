@@ -1,0 +1,1 @@
+Ready-to-copy files for the apps, generated from `tokens.json`: `quiete.css` (web), `quiete_theme.dart` (Flutter, needs `google_fonts`), `quiete.tokens.js` (React Native and JavaScript). The web components are in `project/components/bundle.css`. How to use them: the **Code** section.

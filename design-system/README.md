@@ -1,87 +1,89 @@
-Quiete è la base comune di tutte le mie app: stessa forma, stesso ritmo, stesse animazioni. **Il colore invece cambia da app ad app**: ogni app sceglie un tema (Ricette, Palestra · Giallo, Palestra · Azzurro, o uno nuovo) e lo tiene fisso, senza modalità chiaro/scuro.
+Quiete is the common base of all my apps: same shapes, same rhythm, same animations. **Color, on the other hand, changes from app to app**: each app picks one theme (Recipes, Gym · Yellow, Gym · Blue, or a new one) and keeps it fixed, with no light/dark mode.
 
-Così due app diverse si riconoscono come sorelle anche se una è color avena e salvia e l'altra è nera e gialla: le riconosci da come respirano, non dal colore.
+That way two different apps feel like siblings even when one is oat and sage and the other is black and yellow: you recognise them by how they move and feel, not by their color.
 
-## Principi
+## Principles
 
-1. **Calma prima di tutto.** Tanto spazio, pochi elementi per schermata, un solo colore forte. Se una schermata sembra piena, togli qualcosa.
-2. **Tutto è di plastilina.** Bottoni, card, chip e barre sono morbidi e gonfi (claymorphism): un'ombra esterna, una luce interna in alto, un'ombra interna in basso. Quando li tocchi si schiacciano. Fanno eccezione i campi di testo, che restano piatti e puliti.
-3. **Il colore è dell'app, la forma è del brand.** Font, raggi, spaziature, ombre e animazioni sono identici ovunque. Cambiano solo i valori dei token colore.
-4. **Movimento morbido ma con carattere.** Ogni animazione si posa piano (`ease-soft`) e nasce dal gesto dell'utente: dal dito, dal bottone, dalla card toccata. Mai movimento decorativo che gira da solo.
-5. **I numeri sono protagonisti.** Peso, minuti, porzioni: grandi, in `number-xl`, con cifre tabellari.
+1. **Calm first.** Plenty of space, few elements per screen, one strong color. If a screen feels full, remove something.
+2. **Everything is made of clay.** Buttons, cards, chips and bars are soft and puffy (claymorphism): an outer shadow, an inner light at the top, an inner shade at the bottom. They squash when you touch them. Text fields are the exception: they stay flat and clean.
+3. **Color belongs to the app, shape belongs to the brand.** Type, radii, spacing, shadows and animations are identical everywhere. Only the color token values change.
+4. **Soft motion with character.** Every animation settles gently (`ease-soft`) and starts from the user's gesture: the finger, the button, the tapped card. No decorative motion that runs on its own.
+5. **Numbers are the heroes.** Weight, minutes, servings: large, in `number-xl`, with tabular figures.
 
-## Il tono delle parole
+## Voice and copy
 
-- Scrivi in italiano, dando del **tu**, frasi brevi. "Salva la ricetta", non "Clicca qui per salvare la ricetta".
-- Bottoni con un **verbo**: "Aggiungi alla spesa", "Inizia l'allenamento", "Annulla".
-- Maiuscola solo a inizio frase, anche nei titoli ("Lista della spesa", non "Lista Della Spesa"). Il maiuscolo tutto è solo per lo stile `label`.
-- Niente emoji nell'interfaccia. Le celebrazioni le fa l'animazione, non le faccine.
-- Errori umani e utili: "Non riesco a salvare: controlla la connessione e riprova", non "Errore 500".
-- Stati vuoti gentili, con un'azione: "Nessuna ricetta ancora. Aggiungi la prima".
+The apps are written in Italian. The rules below apply to that Italian copy; the examples are quoted as they appear in the apps.
 
-## Colore
+- Address the user informally (*tu*), with short sentences: "Salva la ricetta", not "Clicca qui per salvare la ricetta".
+- Buttons start with a **verb**: "Aggiungi alla spesa", "Inizia l'allenamento", "Annulla".
+- Sentence case only, titles included ("Lista della spesa", not "Lista Della Spesa"). All caps only in the `label` style.
+- No emoji in the interface. Celebrations are done by animation, not by faces.
+- Human, useful errors: "Non riesco a salvare: controlla la connessione e riprova", not "Errore 500".
+- Kind empty states with an action: "Nessuna ricetta ancora. Aggiungi la prima".
 
-Ogni app usa **gli stessi nomi di token**, con i valori del suo tema. Nel codice imposti il tema una volta sola (`data-theme="ricette"` sul tag `<html>`, o il tema corrispondente in Flutter) e non lo cambi più.
+## Color
 
-- Sfondo schermata `bg`; card e liste su `surface`; sheet, modali e toast su `surface-raised`; campi e pozzetti su `surface-sunken`.
-- Testo in `ink`; testo secondario in `ink-muted`. `ink-faint` solo per il disabilitato.
-- `accent` è il colore dell'app: **al massimo un elemento pieno per schermata** (il bottone principale o lo switch acceso). Testo sopra l'accento sempre in `on-accent`, mai bianco fisso: nei temi scuri l'accento è chiaro e il testo sopra è scuro.
-- Per testo e icone nel colore dell'app usa `accent-ink`; per un fondo tenuto (chip selezionata, riga attiva) usa `accent-soft`.
-- `success`, `warning`, `danger` solo per stati, sempre con un'icona o una parola: il colore da solo non basta.
-- Divisori in `line`. Campi di testo con bordo `line-field` da 1.5px, come nell'app Pasti e spesa. Altri controlli che hanno un bordo (switch spento) usano `line-strong`.
-- Card in tinte pastello: `tint-warm`, `tint-cool` e `accent-soft`, al massimo tre per schermata. Sopra ci vanno `ink`, `ink-muted` o `accent-ink`.
-- I token `palette-*` sono per grafiche, icone delle app e materiale del brand. Nelle schermate usa sempre i token semantici.
-- Ogni coppia testo/sfondo indicata nelle note dei token rispetta almeno 4.5:1 in tutti e tre i temi; bordi dei controlli e anello di focus almeno 3:1.
+Every app uses **the same token names** with its own theme values. In code you set the theme once (`data-theme="recipes"` on the `<html>` element, or the matching theme in Flutter) and never change it.
 
-Per creare il tema di una nuova app segui la sezione **Temi delle app**.
+- Screen background `bg`; cards, lists and text fields on `surface`; sheets, modals and toasts on `surface-raised`; switch tracks and wells on `surface-sunken`.
+- Text in `ink`; secondary text in `ink-muted`. `ink-faint` only for disabled states.
+- `accent` is the app color: **at most one filled element per screen** (the primary button or a switch that is on). Text on the accent is always `on-accent`, never hard-coded white: in the dark themes the accent is light and the text on it is dark.
+- For text and icons in the app color use `accent-ink`; for a soft background (selected chip, active tab) use `accent-soft`.
+- Pastel card tints: `tint-warm`, `tint-cool` and `accent-soft`, at most three per screen. Put `ink`, `ink-muted` or `accent-ink` on them.
+- `success`, `warning` and `danger` only for states, always with an icon or a word: color alone is not enough.
+- Dividers in `line`. Text fields have a 1.5px `line-field` border, as in the Pasti e spesa app. Other controls with a border (the switch when off) use `line-strong`.
+- The `palette-*` tokens are for graphics, app icons and brand material. On screens always use the semantic tokens.
+- Every text/background pair named in the token notes reaches at least 4.5:1 in all three themes; control borders and the focus ring reach at least 3:1. The one deliberate exception is `line-field` (see the Field guidelines).
 
-## Tipografia
+To create the theme of a new app, follow the **App themes** section.
 
-Un solo font per tutto: **Manrope** (Google Fonts), dal 400 all'800. È morbido e tondo ma resta preciso, e le sue cifre sono belle grandi.
+## Typography
 
-- Un `display` al massimo per schermata. Titolo di pagina in `title-1`, sezioni in `title-2`, card e righe in `headline`.
-- Testo corrente in `body` (16px, mai meno su mobile); bottoni e campi in `callout`; metadati in `caption`.
-- `label` (maiuscolo, spaziato) solo per etichettare gruppi ("OGGI", "COLAZIONE").
-- Numeri importanti in `number-xl` o `number-md` con `font-variant-numeric: tabular-nums`, così non ballano quando cambiano.
-- Titoli in `ink`; mai titoli nel colore d'accento.
+One typeface for everything: **Manrope** (Google Fonts), weights 400 to 800. It is soft and round yet precise, and its figures are nice and large.
 
-## Spazio e forme
+- At most one `display` per screen. Page titles in `title-1`, sections in `title-2`, cards and rows in `headline`.
+- Running text in `body` (16px, never smaller on mobile); buttons and fields in `callout`; metadata in `caption`.
+- `label` (uppercase, letter-spaced) only to label groups ("TODAY", "BREAKFAST").
+- Important numbers in `number-xl` or `number-md` with `font-variant-numeric: tabular-nums`, so they don't jump when they change.
+- Titles in `ink`; never titles in the accent color.
 
-- Griglia da 4px. Margine laterale dello schermo `space-4`; padding delle card `space-4`; tra righe `space-3`; tra blocchi `space-5`; tra sezioni `space-6`.
-- Raggi generosi: card `radius-lg`, campi `radius-md`, sheet e modali `radius-xl`, bottoni principali e chip `radius-full`.
-- Separa le cose con lo spazio prima che con le linee. Se serve una linea, `line` da 1px.
-- Il rilievo si fa solo con le ombre clay:
-  - `shadow-clay` per gli oggetti in rilievo (card, bottone morbido, barra di navigazione, toast);
-  - `shadow-clay-sm` per quelli piccoli (chip, pallino dello switch, bottoni piccoli);
-  - `shadow-clay-accent` solo sugli oggetti pieni di `accent`;
-  - `shadow-clay-pressed` per ciò che è premuto o incavato (chip accesa, track dello switch, tab attiva);
-  - `shadow-float` per i bottom sheet.
-- Lascia almeno `space-4` tra due oggetti in rilievo, così le ombre non si toccano.
-- Nei temi scuri la plastilina c'è lo stesso: luce interna appena accennata e ombre più profonde.
-- Area toccabile minima 44×44px, anche quando l'elemento disegnato è più piccolo.
+## Space, shape and material
 
-## Movimento
+- 4px grid. Screen side margin `space-4`; card padding `space-4` × `space-5`; between rows `space-3`; between blocks `space-5`; between sections `space-6`.
+- Generous radii: cards `radius-lg`, fields `radius-md`, sheets and modals `radius-xl`, primary buttons and chips `radius-full`.
+- Separate things with space before lines. When a line is needed, use a 1px `line`.
+- Depth comes only from the clay shadows:
+  - `shadow-clay` for raised objects (cards, soft button, navigation bar, toast);
+  - `shadow-clay-sm` for small ones (chips, the switch thumb, small buttons);
+  - `shadow-clay-accent` only on objects filled with `accent`;
+  - `shadow-clay-pressed` for whatever is pressed or recessed (a chip when on, the switch track, the active tab);
+  - `shadow-float` for bottom sheets.
+- Leave at least `space-4` between two raised objects, so their shadows don't touch.
+- The dark themes are clay too: the inner light is barely there and the shadows are deeper.
+- Minimum touch target 44×44px, even when the drawn element is smaller.
 
-Le animazioni sono la firma più forte di Quiete: c'è una sezione intera, **Animazioni**, con le sei mosse del brand e i valori esatti. In breve:
+## Motion
 
-- Durate `dur-instant` → `dur-gentle`, curve `ease-soft` (default), `ease-glide`, `ease-settle`, `ease-exit`.
-- Gli elementi entrano con il **Respiro** (salgono di 12px, si mettono a fuoco e compaiono), in cascata di `stagger`.
-- Tutto ciò che si tocca reagisce con la **Pressione**: si schiaccia come plastilina e si rigonfia con `ease-settle`.
-- Con "riduci movimento" attivo restano solo le dissolvenze.
+Animations are Quiete's strongest signature: a whole section, **Motion**, describes the six brand moves with exact values. In short:
 
-## Stati e focus
+- Durations `dur-instant` → `dur-gentle`, curves `ease-soft` (default), `ease-glide`, `ease-settle`, `ease-exit`.
+- Elements enter with the **Breath** (they rise 12px, come into focus and fade in), staggered by `stagger`.
+- Everything you can touch reacts with the **Press**: it squashes like clay and puffs back up with `ease-settle`.
+- With "reduce motion" on, only fades remain.
 
-- Premuto: schiacciato (scala 1.02 × 0.94) con `shadow-clay-pressed`, in `dur-instant`. Disabilitato: opacità 0.4, senza ombra e senza animazione.
-- Focus da tastiera: anello `focus` pieno di 3px, staccato di 2px dall'elemento, con l'angolo che segue il raggio dell'elemento.
-- Caricamento: skeleton su `surface-sunken` con un'onda lenta, non spinner, quando si conosce già la forma del contenuto.
+## States and focus
 
-## Iconografia
+- Pressed: squashed (scale 1.02 × 0.94) with `shadow-clay-pressed`, in `dur-instant`. Disabled: opacity 0.4, no shadow, no animation.
+- Keyboard focus: a solid 3px `focus` ring, 2px away from the element, following the element's corner radius.
+- Loading: a skeleton on `surface-sunken` with a slow wave, not a spinner, when the shape of the content is already known.
 
-- Usa **Lucide** (lucide.dev, anche `lucide_icons` per Flutter e `lucide-react-native`): tratto 1.75px, angoli arrotondati, 24px (20px dentro i bottoni e le chip).
-- Le icone prendono il colore del testo vicino (`ink`, `ink-muted`, `on-accent`, `accent-ink`).
-- Niente emoji come icone, niente icone piene mischiate a icone a tratto.
-- Il brand non ha ancora un logo: il nome di ogni app si scrive in Manrope 800 in `ink`.
+## Iconography
 
-## Componenti
+- Use **Lucide** (lucide.dev; also `lucide_icons` for Flutter and `lucide-react-native`): 1.75px stroke, rounded joins, 24px (20px inside buttons and chips).
+- Icons take the color of the nearby text (`ink`, `ink-muted`, `on-accent`, `accent-ink`).
+- No emoji as icons, no filled icons mixed with stroke icons.
+- The brand has no logo yet: each app's name is set in Manrope 800 in `ink`.
 
-I componenti di base (Bottone, Card, Campo, Chip, Switch, Barra di navigazione, Toast) hanno ognuno un'anteprima dal vivo e le regole d'uso. Le classi CSS stanno in `project/components/bundle.css` e sono pronte da copiare; le stesse regole valgono per i widget Flutter, vedi **Codice**.
+## Components
+
+The base components (Button, Card, Field, Chip, Switch, TabBar, Toast) each have a live preview and usage guidelines. The CSS classes live in `project/components/bundle.css`, ready to copy; the same rules apply to the Flutter widgets, see **Code**.

@@ -1,17 +1,17 @@
-La barra di navigazione in basso è una pillola di plastilina su `surface` (`shadow-clay`), con un incavo `accent-soft` (`shadow-clay-pressed`) che scivola da una voce all'altra.
+The bottom navigation bar is a clay pill on `surface` (`shadow-clay`), with an `accent-soft` recess (`shadow-clay-pressed`) that slides from one item to the next.
 
-**Struttura**: `<nav class="q-tabbar" role="tablist">` con dentro un `q-tabbar__pill` (decorativo) e 3–5 `q-tabbar__tab` (`role="tab"`, `aria-selected`), ciascuno con un'icona Lucide 22px e un'etichetta di una parola.
+**Structure**: `<nav class="q-tabbar" role="tablist">` containing a `q-tabbar__pill` (decorative) and 3–5 `q-tabbar__tab` (`role="tab"`, `aria-selected`), each with a 22px Lucide icon and a one-word label.
 
-**Lo Scivolo**: cambiando voce, la pillola si allunga verso la nuova posizione e poi si stringe sulla voce scelta (`ease-glide`, un po' più di `dur-base`). La voce attiva diventa `accent-ink` e l'icona si solleva di un pixel.
+**The Slide**: when the item changes, the pill stretches toward the new position, then narrows onto the chosen item (`ease-glide`, a little longer than `dur-base`). The active item turns `accent-ink` and its icon lifts by one pixel.
 
-**Cosa fornisci**: le voci (icona + etichetta), la voce attiva, la navigazione.
+**What you provide**: the items (icon + label), the active item, the navigation.
 
-**Fai**
-- Staccala dal bordo: margine `space-4` ai lati e sopra la safe area in basso.
-- Etichette di una parola: "Oggi", "Spesa", "Storico".
+**Do**
+- Detach it from the edges: `space-4` margin on the sides and above the bottom safe area.
+- One-word labels.
 
-**Non fare**
-- Più di 5 voci, o voci senza etichetta.
-- Pillola piena di `accent`: resta `accent-soft`, l'accento pieno è per l'azione principale.
+**Don't**
+- More than 5 items, or items without a label.
+- A pill filled with `accent`: it stays `accent-soft`; the filled accent is for the main action.
 
-In Flutter: un `Stack` con `AnimatedPositioned` (o `AnimatedAlign`) per la pillola, curva `QCurves.glide`.
+In Flutter: a `Stack` with `AnimatedPositioned` (or `AnimatedAlign`) for the pill, curve `QCurves.glide`.

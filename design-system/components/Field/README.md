@@ -1,24 +1,24 @@
-Il campo di testo è quello dell'app Pasti e spesa: label sopra in `ink`, fondo `surface`, bordo morbido `line-field` da 1.5px, angoli `radius-md` (12px), alto 44px.
+The text field is the one from the Pasti e spesa app: label above in `ink`, `surface` background, soft 1.5px `line-field` border, `radius-md` corners (12px), 44px tall.
 
-È l'unico elemento che non è "di plastilina": resta piatto e pulito, così si capisce subito dove si scrive.
+It is the only element that is not made of clay: it stays flat and clean, so it is immediately clear where you type.
 
-**Struttura**: `q-field` (contenitore, meglio un `<label>`) con dentro:
-- `q-field__label`: 14px, peso 500, `ink`, 4px sopra il campo;
-- `q-field__input`: un `<input>` o una `<textarea>` (la textarea è alta almeno 140px e si allunga in verticale), padding 11px × 12px, testo `body`;
-- `q-field__help`, opzionale: 13px in `ink-muted`, 6px sotto.
+**Structure**: `q-field` (container, ideally a `<label>`) containing:
+- `q-field__label`: 14px, weight 500, `ink`, 4px above the field;
+- `q-field__input`: an `<input>` or a `<textarea>` (the textarea is at least 140px tall and grows vertically), 11px × 12px padding, `body` text;
+- `q-field__help`, optional: 13px in `ink-muted`, 6px below.
 
-**Stati**
-- Focus da tastiera: anello `focus` pieno di 3px, staccato di 2px.
-- Errore: `is-error` sul contenitore. Il bordo diventa `danger` e il messaggio in `q-field__help` diventa `danger`.
+**States**
+- Keyboard focus: a solid 3px `focus` ring, 2px away.
+- Error: `is-error` on the container. The border turns `danger` and so does the message in `q-field__help`.
 
-**Cosa fornisci**: una label breve, un placeholder con un esempio ("Es. Pasta e ceci"), un testo di aiuto o di errore, l'`inputmode` giusto (`decimal` per i pesi, `numeric` per le ripetizioni).
+**What you provide**: a short label, a placeholder with an example, a help or error text, the right `inputmode` (`decimal` for weights, `numeric` for reps).
 
-**Fai**
-- Scrivi messaggi d'errore che dicono come rimediare: "Inserisci un peso maggiore di zero".
-- Per i numeri usa `q-num`, così le cifre restano allineate.
+**Do**
+- Write error messages that say how to fix the problem: "Enter a weight greater than zero".
+- Use `q-num` for numbers so the digits stay aligned.
 
-**Non fare**
-- Non mettere la label dentro al campo al posto del placeholder: sparisce mentre scrivi.
-- Non segnalare l'errore solo col colore: c'è sempre il testo.
+**Don't**
+- Don't put the label inside the field instead of the placeholder: it disappears while you type.
+- Don't signal an error with color alone: there is always text.
 
-**Accessibilità**: il bordo `line-field` è volutamente tenue (circa 1.4:1, come in Pasti e spesa), sotto il 3:1 consigliato per i bordi dei controlli. Il campo si riconosce comunque dalla label e dal fondo. Se un giorno serve più evidenza, basta usare `line-strong` come bordo.
+**Accessibility**: the `line-field` border is deliberately faint (about 1.4:1, as in Pasti e spesa), below the 3:1 recommended for control borders. The field is still recognisable by its label and background. If it ever needs more emphasis, use `line-strong` as the border.

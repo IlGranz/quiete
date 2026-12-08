@@ -4,11 +4,11 @@ const path = require('path');
 // Usage: node scripts/build-preview.js [design-system dir] [output html]
 const proj = process.argv[2] || path.join(__dirname, '..', 'design-system');
 const outFile = process.argv[3] || path.join(__dirname, '..', 'index.html');
-const css = fs.readFileSync(path.join(proj, 'assets/Codice/quiete.css'), 'utf8');
+const css = fs.readFileSync(path.join(proj, 'assets/Code/quiete.css'), 'utf8');
 const bundle = fs.readFileSync(path.join(proj, 'components/bundle.css'), 'utf8');
 const comps = [
-  ['Bottoni', 'Button'], ['Card', 'Card'], ['Campi di testo', 'Field'], ['Chip', 'Chip'],
-  ['Switch', 'Switch'], ['Barra di navigazione', 'TabBar'], ['Toast', 'Toast'], ['Animazioni', 'Movimento'],
+  ['Buttons', 'Button'], ['Cards', 'Card'], ['Text fields', 'Field'], ['Chips', 'Chip'],
+  ['Switch', 'Switch'], ['Tab bar', 'TabBar'], ['Toast', 'Toast'], ['Motion', 'Motion'],
 ];
 const sections = comps.map(([title, c]) => {
   const html = fs.readFileSync(path.join(proj, 'components', c, 'preview.html'), 'utf8').split('\n').slice(1).join('\n');
@@ -16,14 +16,14 @@ const sections = comps.map(([title, c]) => {
 }).join('\n');
 // Move @import lines to the top: they are only valid at the start of a stylesheet.
 const all = (css + '\n' + bundle);
-const imports = [...new Set(all.match(/@import[^;]+;/g) || [])].join('\n');
-const body = all.replace(/@import[^;]+;/g, '');
+const imports = [...new Set(all.match(/@import\s+url\([^)]*\)[^;]*;/g) || [])].join('\n');
+const body = all.replace(/@import\s+url\([^)]*\)[^;]*;/g, '');
 const page = `<!DOCTYPE html>
-<html lang="it" data-theme="ricette">
+<html lang="en" data-theme="recipes">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quiete — anteprima interattiva</title>
+<title>Quiete — interactive preview</title>
 <style>
 ${imports}
 ${body}
@@ -42,9 +42,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 <header class="pv-top">
   <p class="pv-title">Quiete</p>
   <div class="pv-themes" id="pv-themes">
-    <button class="q-chip is-on" data-t="ricette" aria-pressed="true">Ricette</button>
-    <button class="q-chip" data-t="palestra-giallo" aria-pressed="false">Palestra · Giallo</button>
-    <button class="q-chip" data-t="palestra-azzurro" aria-pressed="false">Palestra · Azzurro</button>
+    <button class="q-chip is-on" data-t="recipes" aria-pressed="true">Recipes</button>
+    <button class="q-chip" data-t="gym-yellow" aria-pressed="false">Gym · Yellow</button>
+    <button class="q-chip" data-t="gym-blue" aria-pressed="false">Gym · Blue</button>
   </div>
 </header>
 <main class="pv-main">

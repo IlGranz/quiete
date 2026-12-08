@@ -1,5 +1,5 @@
 /* Quiete — design tokens (generated from tokens.json; do not edit by hand).
-   Usage: <html data-theme="ricette"> (or palestra-giallo, palestra-azzurro).
+   Usage: <html data-theme="recipes"> (or gym-yellow, gym-blue).
    Each app sets ONE theme and never changes it. Pair with bundle.css for components. */
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
@@ -36,7 +36,7 @@
   --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
 }
 
-:root, [data-theme="ricette"] {
+:root, [data-theme="recipes"] {
   --bg: #f5f1e8;
   --surface: #fffcf6;
   --surface-raised: #ffffff;
@@ -65,7 +65,7 @@
   --shadow-float: 0 2px 6px rgba(92, 72, 40, 0.06), 0 18px 48px rgba(92, 72, 40, 0.16);
 }
 
-[data-theme="palestra-giallo"] {
+[data-theme="gym-yellow"] {
   --bg: #0c0c0d;
   --surface: #161618;
   --surface-raised: #202023;
@@ -94,7 +94,7 @@
   --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
 
-[data-theme="palestra-azzurro"] {
+[data-theme="gym-blue"] {
   --bg: #0a0c0e;
   --surface: #14171a;
   --surface-raised: #1d2125;

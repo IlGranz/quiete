@@ -1,4 +1,4 @@
-<!-- @dsCard group="Movimento" height=440 page subtitle="Respiro, Espansione e Traguardo dal vivo" -->
+<!-- @dsCard group="Motion" height=440 page subtitle="Breath, Expand and Milestone, live" -->
 <div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <style>
     .mv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
@@ -12,28 +12,28 @@
   </style>
   <div class="mv-grid">
     <div>
-      <p class="mv-cap">RESPIRO</p>
-      <div class="mv-stage" id="respiro">
-        <div id="rlist" class="q-respiro-lista">
-          <div class="mv-row">Colazione</div><div class="mv-row">Pranzo</div><div class="mv-row">Merenda</div><div class="mv-row">Cena</div>
+      <p class="mv-cap">BREATH</p>
+      <div class="mv-stage" id="breath">
+        <div id="rlist" class="q-breath-list">
+          <div class="mv-row">Breakfast</div><div class="mv-row">Lunch</div><div class="mv-row">Snack</div><div class="mv-row">Dinner</div>
         </div>
-        <button class="q-btn q-btn--ghost q-btn--sm" id="rbtn">Rivedi</button>
+        <button class="q-btn q-btn--ghost q-btn--sm" id="rbtn">Replay</button>
       </div>
     </div>
     <div>
-      <p class="mv-cap">ESPANSIONE</p>
+      <p class="mv-cap">EXPAND</p>
       <div class="mv-stage" id="estage">
         <article class="q-card q-card--tap" id="ecard" style="width:62%">
-          <p class="q-card__title">Pasta e ceci</p>
-          <p class="q-card__meta">30 min · tocca per aprire</p>
+          <p class="q-card__title">Pasta and chickpeas</p>
+          <p class="q-card__meta">30 min · tap to open</p>
         </article>
       </div>
     </div>
     <div>
-      <p class="mv-cap">TRAGUARDO</p>
+      <p class="mv-cap">MILESTONE</p>
       <div class="mv-stage" id="tstage">
         <div class="mv-done" id="tdone">
-          <button class="q-btn q-btn--primary" id="tbtn">Completa allenamento</button>
+          <button class="q-btn q-btn--primary" id="tbtn">Finish workout</button>
         </div>
       </div>
     </div>
@@ -46,13 +46,13 @@
     function e(name, fb) { return root.getPropertyValue(name).trim() || fb; }
     var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Respiro
+    // Breath
     document.getElementById('rbtn').addEventListener('click', function () {
       var l = document.getElementById('rlist');
-      l.classList.remove('q-respiro-lista'); void l.offsetWidth; l.classList.add('q-respiro-lista');
+      l.classList.remove('q-breath-list'); void l.offsetWidth; l.classList.add('q-breath-list');
     });
 
-    // Espansione (FLIP from the card to the whole stage)
+    // Expand (FLIP from the card to the whole stage)
     var stage = document.getElementById('estage'), card = document.getElementById('ecard'), open = null;
     card.addEventListener('click', function () {
       if (open) return;
@@ -60,10 +60,10 @@
       var d = document.createElement('div');
       d.className = 'mv-detail';
       d.style.cssText = 'left:0;top:0;width:100%;height:100%;border-radius:0';
-      d.innerHTML = '<div class="mv-detail-body"><p class="q-card__title" style="font-size:22px;line-height:28px">Pasta e ceci</p>' +
-        '<div class="q-respiro-lista" style="margin-top:12px"><p class="q-card__meta">30 min · 4 persone</p>' +
-        '<p style="margin:12px 0 0">Ceci, pasta mista, rosmarino, aglio, olio buono.</p>' +
-        '<button class="q-btn q-btn--soft q-btn--sm" style="margin-top:16px">Chiudi</button></div></div>';
+      d.innerHTML = '<div class="mv-detail-body"><p class="q-card__title" style="font-size:22px;line-height:28px">Pasta and chickpeas</p>' +
+        '<div class="q-breath-list" style="margin-top:12px"><p class="q-card__meta">30 min · serves 4</p>' +
+        '<p style="margin:12px 0 0">Chickpeas, mixed pasta, rosemary, garlic, good olive oil.</p>' +
+        '<button class="q-btn q-btn--soft q-btn--sm" style="margin-top:16px">Close</button></div></div>';
       stage.appendChild(d);
       var from = { x: c.left - s.left, y: c.top - s.top, sx: c.width / s.width, sy: c.height / s.height };
       if (!reduce) {
@@ -84,24 +84,24 @@
       });
     });
 
-    // Traguardo
+    // Milestone
     var tdone = document.getElementById('tdone');
     function startButton() {
-      tdone.innerHTML = '<button class="q-btn q-btn--primary" id="tbtn">Completa allenamento</button>';
+      tdone.innerHTML = '<button class="q-btn q-btn--primary" id="tbtn">Finish workout</button>';
       document.getElementById('tbtn').addEventListener('click', celebrate);
     }
     function celebrate() {
       tdone.innerHTML =
-        '<div class="q-traguardo"><span class="q-traguardo__onda"></span><div class="mv-badge">' +
-        '<svg class="q-traguardo__check" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div></div>' +
+        '<div class="q-milestone"><span class="q-milestone__wave"></span><div class="mv-badge">' +
+        '<svg class="q-milestone__check" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div></div>' +
         '<p class="q-num" style="margin:4px 0 0;font:800 40px/44px var(--font-sans);letter-spacing:-0.03em"><span id="tn">0</span> kg</p>' +
-        '<p class="q-card__meta" style="margin:0">sollevati oggi · nuovo record</p>' +
-        '<button class="q-btn q-btn--ghost q-btn--sm" id="tagain">Rifai</button>';
+        '<p class="q-card__meta" style="margin:0">lifted today · new record</p>' +
+        '<button class="q-btn q-btn--ghost q-btn--sm" id="tagain">Again</button>';
       document.getElementById('tagain').addEventListener('click', startButton);
       var n = document.getElementById('tn'), target = 12450, dur = reduce ? 1 : t('--dur-gentle', 900) * 1.4, t0 = performance.now();
       (function step(now) {
         var p = Math.min(1, (now - t0) / dur), k = 1 - Math.pow(1 - p, 4);
-        n.textContent = Math.round(target * k).toLocaleString('it-IT');
+        n.textContent = Math.round(target * k).toLocaleString('en-US');
         if (p < 1) requestAnimationFrame(step);
       })(t0);
     }

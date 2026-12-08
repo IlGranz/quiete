@@ -1,25 +1,25 @@
-Il bottone di Quiete è una pillola di plastilina alta 52px: gonfia a riposo, quando la premi si schiaccia e l'ombra entra dentro.
+The Quiete button is a 52px clay pill: puffy at rest, it squashes and its shadow moves inside when you press it.
 
-**Varianti** (classe `q-btn` più una di queste):
+**Variants** (class `q-btn` plus one of these):
 
-- `q-btn--primary`: riempito di `accent`, testo `on-accent`, ombra colorata `shadow-clay-accent`. **Uno per schermata**, per l'azione principale.
-- `q-btn--soft`: fondo `surface` con `shadow-clay`, testo `ink`. Per le azioni secondarie importanti.
-- `q-btn--ghost`: solo testo `accent-ink`, senza rilievo. Per Annulla, Indietro e le azioni minori.
-- `q-btn--danger`: fondo `surface` in rilievo, testo `danger`. Solo per azioni distruttive, sempre con una conferma.
-- Modificatori: `q-btn--sm` (40px, dentro card e liste, con `shadow-clay-sm`) e `q-btn--block` (tutta la larghezza, in fondo ai form).
+- `q-btn--primary`: filled with `accent`, text in `on-accent`, colored shadow `shadow-clay-accent`. **One per screen**, for the main action.
+- `q-btn--soft`: `surface` background with `shadow-clay`, text in `ink`. For important secondary actions.
+- `q-btn--ghost`: text only in `accent-ink`, not raised. For Cancel, Back and minor actions.
+- `q-btn--danger`: raised `surface` background, text in `danger`. Only for destructive actions, always with a confirmation.
+- Modifiers: `q-btn--sm` (40px, inside cards and lists, with `shadow-clay-sm`) and `q-btn--block` (full width, at the bottom of forms).
 
-**Pressione**: mentre il dito preme, il bottone si schiaccia (scala 1.02 × 0.94) e prende `shadow-clay-pressed` in `dur-instant`. Al rilascio torna gonfio con `ease-settle`.
+**Press**: while the finger is down the button squashes (scale 1.02 × 0.94) and takes `shadow-clay-pressed` in `dur-instant`. On release it puffs back up with `ease-settle`.
 
-**Cosa fornisci**: il testo, cioè un verbo ("Salva", "Inizia allenamento"); un'icona Lucide da 20px prima del testo, se serve; `disabled` quando il bottone non è disponibile.
+**What you provide**: the label, starting with a verb ("Save", "Start workout"); an optional 20px Lucide icon before the label; `disabled` when the button is not available.
 
-**Fai**
-- Metti il primario in basso, dove arriva il pollice, spesso con `q-btn--block`.
-- Lascia almeno `space-4` intorno ai bottoni in rilievo, così l'ombra respira.
-- Tieni il testo su una riga.
+**Do**
+- Put the primary button at the bottom, within thumb reach, often with `q-btn--block`.
+- Leave at least `space-4` around raised buttons so their shadow can breathe.
+- Keep the label on one line.
 
-**Non fare**
-- Due primari vicini: il secondo diventa `soft` o `ghost`.
-- Bottoni solo icona senza `aria-label`.
-- Testo bianco fisso sopra l'accento: usa sempre `on-accent`.
+**Don't**
+- Two primary buttons side by side: the second becomes `soft` or `ghost`.
+- Icon-only buttons without an `aria-label`.
+- Hard-coded white text on the accent: always use `on-accent`.
 
-In Flutter: `FilledButton` con `QTheme` applicato ha già forma, altezza e colori. Avvolgilo in `QPressable` per la Pressione e in `QClay` per l'ombra.
+In Flutter: `FilledButton` with `QTheme` applied already has the shape, height and colors. Wrap it in `QPressable` for the Press and in `QClay` for the shadow.
