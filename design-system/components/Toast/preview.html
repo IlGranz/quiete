@@ -1,0 +1,27 @@
+<!-- @dsCard group="Feedback" height=200 subtitle="Sale sfocato e si mette a fuoco; esce veloce" -->
+<div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start">
+  <button id="show" class="q-btn q-btn--soft q-btn--sm" style="justify-self:start">Mostra il toast</button>
+  <div id="slot" style="max-width:420px;min-height:64px"></div>
+</div>
+<script>
+  (function () {
+    var slot = document.getElementById('slot');
+    var timer;
+    function show() {
+      clearTimeout(timer);
+      slot.innerHTML =
+        '<div class="q-toast" role="status">' +
+        '<svg class="q-toast__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>' +
+        '<span class="q-toast__text">Ricetta aggiunta alla spesa</span>' +
+        '<button class="q-btn q-btn--ghost q-btn--sm">Annulla</button></div>';
+      timer = setTimeout(function () {
+        var t = slot.querySelector('.q-toast');
+        if (!t) return;
+        t.classList.add('q-esci');
+        t.addEventListener('animationend', function () { t.remove(); }, { once: true });
+      }, 2600);
+    }
+    document.getElementById('show').addEventListener('click', show);
+    show();
+  })();
+</script>

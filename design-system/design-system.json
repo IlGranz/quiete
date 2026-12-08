@@ -1,0 +1,43 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Codice": {
+      "files": {},
+      "name": "Codice",
+      "order": [
+        "README.md",
+        "quiete.css",
+        "quiete.tokens.js",
+        "quiete_theme.dart"
+      ],
+      "tile": "s"
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-12-07T23:43:27Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": [
+      "project/animazioni.md",
+      "project/codice.md",
+      "project/temi-app.md"
+    ]
+  },
+  "groups": [
+    "Codice"
+  ],
+  "lastChange": {
+    "at": "2026-12-07T23:54:21Z",
+    "by": "Claude",
+    "via": "Claude Code",
+    "note": "Claymorphism su bottoni, card, chip, switch, tab e toast; campi di testo come nell’app Pasti e spesa."
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "Quiete",
+  "sections": {},
+  "title": "Quiete"
+}

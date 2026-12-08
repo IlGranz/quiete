@@ -1,0 +1,20 @@
+<!-- @dsCard group="Input" height=190 subtitle="Il pallino si allunga sotto il dito e si posa con ease-settle" -->
+<div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+  <div id="rows" class="q-card" style="padding:4px 16px;max-width:420px">
+    <div style="display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)">
+      <span style="flex:1">Timer di recupero automatico</span>
+      <button class="q-switch" role="switch" aria-checked="true" aria-label="Timer di recupero automatico"></button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;min-height:56px">
+      <span style="flex:1">Aggiungi i condimenti alla spesa</span>
+      <button class="q-switch" role="switch" aria-checked="false" aria-label="Aggiungi i condimenti alla spesa"></button>
+    </div>
+  </div>
+</div>
+<script>
+  document.getElementById('rows').addEventListener('click', function (e) {
+    var s = e.target.closest('.q-switch');
+    if (!s) return;
+    s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+  });
+</script>

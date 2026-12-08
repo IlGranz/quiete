@@ -1,0 +1,307 @@
+/* Quiete — shared component styles (claymorphism).
+   Relies on the CSS custom properties from tokens.css (colors per data-theme,
+   spacing, radius, shadow, duration, easing). Every class is prefixed "q-". */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* Zero-specificity fallbacks: tokens.css always wins when it declares these. */
+:where(:root) {
+  --dur-instant: 100ms; --dur-quick: 180ms; --dur-base: 320ms; --dur-slow: 520ms; --dur-gentle: 900ms; --stagger: 45ms;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --font-sans: Manrope, "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- Base ---------- */
+.q-app {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+.q-num { font-variant-numeric: tabular-nums; }
+.q-muted { color: var(--ink-muted); }
+
+:where(.q-app) :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Motion: Respiro (entrance) ---------- */
+@keyframes q-respiro {
+  from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+@keyframes q-esci {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(6px); }
+}
+.q-respiro { animation: q-respiro var(--dur-slow) var(--ease-soft) both; }
+.q-respiro-lista > * { animation: q-respiro var(--dur-slow) var(--ease-soft) both; }
+.q-respiro-lista > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.q-respiro-lista > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+.q-respiro-lista > :nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+.q-respiro-lista > :nth-child(5) { animation-delay: calc(var(--stagger) * 4); }
+.q-respiro-lista > :nth-child(6) { animation-delay: calc(var(--stagger) * 5); }
+.q-respiro-lista > :nth-child(7) { animation-delay: calc(var(--stagger) * 6); }
+.q-respiro-lista > :nth-child(n+8) { animation-delay: calc(var(--stagger) * 7); }
+.q-esci { animation: q-esci var(--dur-base) var(--ease-exit) both; }
+
+/* ---------- Motion: Pressione (clay squish) ----------
+   Pressed: squashes a little (wider and lower) and the shadow turns inward.
+   Released: springs back with ease-settle. */
+.q-press, .q-btn, .q-card--tap, .q-chip {
+  transition:
+    transform var(--dur-base) var(--ease-settle),
+    box-shadow var(--dur-base) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft);
+}
+.q-press:active, .q-btn:active, .q-chip:active {
+  transform: scale(1.02, 0.94);
+  box-shadow: var(--shadow-clay-pressed);
+  transition-duration: var(--dur-instant);
+  transition-timing-function: var(--ease-soft);
+}
+
+/* ---------- Button ---------- */
+.q-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-full);
+  font: 700 15px/22px var(--font-sans);
+  cursor: pointer;
+  user-select: none;
+}
+.q-btn svg { width: 20px; height: 20px; flex: none; }
+.q-btn--primary { background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-clay-accent); }
+.q-btn--soft { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-clay); }
+.q-btn--ghost { background: rgba(0, 0, 0, 0); color: var(--accent-ink); padding: 0 var(--space-3); }
+.q-btn--ghost:active { box-shadow: none; transform: scale(0.97); }
+.q-btn--danger { background: var(--surface); color: var(--danger); box-shadow: var(--shadow-clay); }
+.q-btn--sm { min-height: 40px; padding: 0 var(--space-4); font-size: 13px; }
+.q-btn--sm.q-btn--soft, .q-btn--sm.q-btn--danger { box-shadow: var(--shadow-clay-sm); }
+.q-btn--block { display: flex; width: 100%; }
+.q-btn:disabled, .q-btn[aria-disabled="true"] { opacity: 0.4; pointer-events: none; box-shadow: none; }
+
+/* ---------- Card ---------- */
+.q-card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-clay);
+  padding: var(--space-4) var(--space-5);
+  color: var(--ink);
+}
+.q-card--warm { background: var(--tint-warm); }
+.q-card--cool { background: var(--tint-cool); }
+.q-card--accent { background: var(--accent-soft); }
+.q-card--tap { cursor: pointer; }
+.q-card--tap:active {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-clay-pressed);
+  transition-duration: var(--dur-instant);
+  transition-timing-function: var(--ease-soft);
+}
+.q-card__title { font: 600 17px/24px var(--font-sans); margin: 0; }
+.q-card__meta { font: 500 13px/18px var(--font-sans); color: var(--ink-muted); margin: var(--space-1) 0 0; }
+
+/* ---------- Field (as in the "Pasti e spesa" app) ---------- */
+.q-field { display: block; }
+.q-field__label { display: block; margin-bottom: 4px; font: 500 14px/20px var(--font-sans); color: var(--ink); }
+.q-field__input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--line-field);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font-sans);
+  transition: border-color var(--dur-quick) var(--ease-soft);
+}
+textarea.q-field__input { min-height: 140px; resize: vertical; }
+.q-field__input::placeholder { color: var(--ink-muted); }
+.q-field__input:focus { outline: none; }
+.q-field__input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.q-field__help { display: block; margin-top: 6px; font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
+.q-field.is-error .q-field__input { border-color: var(--danger); }
+.q-field.is-error .q-field__help { color: var(--danger); }
+
+/* ---------- Chip (with Goccia) ---------- */
+.q-chip {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  border: 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-clay-sm);
+  color: var(--ink);
+  font: 600 13px/18px var(--font-sans);
+  cursor: pointer;
+}
+.q-chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent-soft);
+  clip-path: circle(0% at var(--x, 50%) var(--y, 50%));
+  transition: clip-path var(--dur-slow) var(--ease-soft);
+}
+.q-chip.is-on { box-shadow: var(--shadow-clay-pressed); color: var(--accent-ink); }
+.q-chip.is-on::before { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
+.q-chip__check { width: 0; height: 16px; overflow: hidden; transition: width var(--dur-base) var(--ease-soft); color: var(--accent-ink); }
+.q-chip.is-on .q-chip__check { width: 16px; }
+
+/* ---------- Switch ---------- */
+.q-switch {
+  position: relative;
+  width: 56px;
+  height: 34px;
+  flex: none;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+  box-shadow: var(--shadow-clay-pressed), inset 0 0 0 1px var(--line-strong);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color var(--dur-base) var(--ease-soft), box-shadow var(--dur-base) var(--ease-soft);
+}
+.q-switch::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-clay-sm);
+  transition: transform var(--dur-base) var(--ease-settle), width var(--dur-quick) var(--ease-soft);
+}
+.q-switch:active::after { width: 32px; }
+.q-switch[aria-checked="true"] { background: var(--accent); box-shadow: var(--shadow-clay-pressed); }
+.q-switch[aria-checked="true"]::after { transform: translateX(22px); }
+.q-switch[aria-checked="true"]:active::after { transform: translateX(16px); }
+
+/* ---------- Tab bar (with Scivolo) ---------- */
+.q-tabbar {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: var(--space-2);
+  background: var(--surface);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-clay);
+}
+.q-tabbar__pill {
+  position: absolute;
+  top: var(--space-2);
+  bottom: var(--space-2);
+  left: 0;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  box-shadow: var(--shadow-clay-pressed);
+  transition: transform var(--dur-base) var(--ease-glide), width var(--dur-base) var(--ease-glide);
+}
+.q-tabbar__tab {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 52px;
+  align-content: center;
+  border: 0;
+  background: rgba(0, 0, 0, 0);
+  color: var(--ink-muted);
+  font: 600 12px/16px var(--font-sans);
+  cursor: pointer;
+  transition: color var(--dur-quick) var(--ease-soft);
+}
+.q-tabbar__tab svg { width: 22px; height: 22px; transition: transform var(--dur-base) var(--ease-settle); }
+.q-tabbar__tab[aria-selected="true"] { color: var(--accent-ink); }
+.q-tabbar__tab[aria-selected="true"] svg { transform: translateY(-1px) scale(1.08); }
+
+/* ---------- Toast ---------- */
+@keyframes q-toast-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.92); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+.q-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-clay), var(--shadow-float);
+  font: 500 15px/22px var(--font-sans);
+  animation: q-toast-in var(--dur-slow) var(--ease-settle) both;
+}
+.q-toast.q-esci { animation: q-esci var(--dur-base) var(--ease-exit) both; }
+.q-toast__icon { width: 22px; height: 22px; flex: none; color: var(--success); }
+.q-toast__text { flex: 1; }
+
+/* ---------- Traguardo (completion check) ---------- */
+@keyframes q-draw { to { stroke-dashoffset: 0; } }
+@keyframes q-onda {
+  from { opacity: 0.5; transform: scale(0.6); }
+  to   { opacity: 0; transform: scale(1.8); }
+}
+@keyframes q-gonfia {
+  0%   { transform: scale(0.6); }
+  60%  { transform: scale(1.08, 0.94); }
+  100% { transform: none; }
+}
+.q-traguardo { position: relative; display: inline-grid; place-items: center; }
+.q-traguardo > :not(.q-traguardo__onda) { animation: q-gonfia var(--dur-slow) var(--ease-settle) both; }
+.q-traguardo__onda {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  animation: q-onda var(--dur-gentle) var(--ease-soft) both;
+}
+.q-traguardo__check path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: q-draw var(--dur-gentle) var(--ease-settle) 120ms forwards;
+}
+
+/* ---------- Skeleton ---------- */
+@keyframes q-onda-skeleton { to { background-position: -200% 0; } }
+.q-skeleton {
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--line) 50%, var(--surface-sunken) 100%);
+  background-size: 200% 100%;
+  animation: q-onda-skeleton 1.6s var(--ease-glide) infinite;
+}
+
+/* ---------- Reduced motion: keep fades only ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .q-respiro, .q-respiro-lista > *, .q-toast { animation-name: q-fade; animation-duration: var(--dur-quick); }
+  .q-press:active, .q-btn:active, .q-card--tap:active, .q-chip:active { transform: none; }
+  .q-chip::before, .q-switch::after, .q-tabbar__pill { transition-duration: 1ms; }
+  .q-skeleton, .q-traguardo__onda, .q-traguardo > * { animation: none; }
+  .q-traguardo__check path { animation-duration: 1ms; }
+}
+@keyframes q-fade { from { opacity: 0; } to { opacity: 1; } }

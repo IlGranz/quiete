@@ -1,0 +1,27 @@
+<!-- @dsCard group="Contenuti" height=330 subtitle="Plastilina in tinte pastello, entrano col Respiro" -->
+<div class="q-app" style="padding:28px;min-height:100%;box-sizing:border-box">
+  <div id="lista" class="q-respiro-lista" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;align-items:start">
+    <article class="q-card q-card--tap q-card--warm">
+      <p class="q-card__title">Risotto ai funghi</p>
+      <p class="q-card__meta">35 min · 4 persone</p>
+    </article>
+    <article class="q-card q-card--tap q-card--cool">
+      <p class="q-card__meta" style="margin:0">Panca piana</p>
+      <p class="q-num" style="margin:4px 0 0;font:800 40px/44px var(--font-sans);letter-spacing:-0.03em">80<span style="font-size:17px;font-weight:600;color:var(--ink-muted)"> kg</span></p>
+      <p class="q-card__meta">4 serie × 8 · +2,5 kg dalla scorsa volta</p>
+    </article>
+    <article class="q-card q-card--tap q-card--accent">
+      <p class="q-card__title">Lista della spesa</p>
+      <p class="q-card__meta">12 prodotti · 3 già presi</p>
+    </article>
+  </div>
+  <button id="replay" class="q-btn q-btn--ghost q-btn--sm" style="margin-top:16px">Rivedi l'entrata</button>
+</div>
+<script>
+  document.getElementById('replay').addEventListener('click', function () {
+    var l = document.getElementById('lista');
+    l.classList.remove('q-respiro-lista');
+    void l.offsetWidth;
+    l.classList.add('q-respiro-lista');
+  });
+</script>

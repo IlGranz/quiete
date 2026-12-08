@@ -1,0 +1,18 @@
+<!-- @dsCard group="Input" height=330 subtitle="Come nell'app Pasti e spesa: label sopra, bordo morbido" -->
+<div class="q-app" style="padding:24px;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));min-height:100%;box-sizing:border-box;align-content:start">
+  <label class="q-field">
+    <span class="q-field__label">Nome della ricetta</span>
+    <input class="q-field__input" placeholder="Es. Pasta e ceci" />
+    <span class="q-field__help">Lo vedrai nella lista e nella spesa.</span>
+  </label>
+  <label class="q-field is-error">
+    <span class="q-field__label">Peso (kg)</span>
+    <input class="q-field__input q-num" value="0" inputmode="decimal" />
+    <span class="q-field__help">Inserisci un peso maggiore di zero.</span>
+  </label>
+  <label class="q-field" style="grid-column:1/-1">
+    <span class="q-field__label">Ingredienti, uno per riga</span>
+    <textarea class="q-field__input" placeholder="200 g petto di pollo&#10;1 zucchina&#10;olio"></textarea>
+  </label>
+</div>
+<script>/* Focus a field with the keyboard to see the focus ring. */</script>

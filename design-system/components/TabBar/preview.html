@@ -1,0 +1,54 @@
+<!-- @dsCard group="Navigazione" height=170 subtitle="Lo Scivolo: la pillola si allunga e si sposta" -->
+<div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+  <nav id="bar" class="q-tabbar" role="tablist" style="max-width:420px">
+    <span class="q-tabbar__pill" aria-hidden="true"></span>
+    <button class="q-tabbar__tab" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Oggi
+    </button>
+    <button class="q-tabbar__tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Cerca
+    </button>
+    <button class="q-tabbar__tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Spesa
+    </button>
+    <button class="q-tabbar__tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profilo
+    </button>
+  </nav>
+</div>
+<script>
+  (function () {
+    var bar = document.getElementById('bar');
+    var pill = bar.querySelector('.q-tabbar__pill');
+    var tabs = Array.prototype.slice.call(bar.querySelectorAll('.q-tabbar__tab'));
+    function box(t) { return { l: t.offsetLeft, w: t.offsetWidth }; }
+    function place(t) { var b = box(t); pill.style.left = b.l + 'px'; pill.style.width = b.w + 'px'; }
+    function cssTime(name, fallback) {
+      var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v ? parseFloat(v) * (v.indexOf('ms') > -1 ? 1 : 1000) : fallback;
+    }
+    place(tabs[0]);
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        var cur = tabs.filter(function (x) { return x.getAttribute('aria-selected') === 'true'; })[0];
+        if (cur === t) return;
+        var a = box(cur), b = box(t);
+        var l = Math.min(a.l, b.l), r = Math.max(a.l + a.w, b.l + b.w);
+        tabs.forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduce && pill.animate) {
+          var ease = getComputedStyle(document.documentElement).getPropertyValue('--ease-glide').trim() || 'ease-in-out';
+          pill.animate([
+            { left: a.l + 'px', width: a.w + 'px' },
+            { left: (l + (r - l) * 0.15) + 'px', width: ((r - l) * 0.7) + 'px', offset: 0.5 },
+            { left: b.l + 'px', width: b.w + 'px' }
+          ], { duration: cssTime('--dur-base', 320) * 1.2, easing: ease });
+        }
+        place(t);
+      });
+    });
+    addEventListener('resize', function () {
+      place(tabs.filter(function (x) { return x.getAttribute('aria-selected') === 'true'; })[0]);
+    });
+  })();
+</script>

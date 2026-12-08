@@ -1,0 +1,136 @@
+/* Quiete — design tokens (generated from tokens.json; do not edit by hand).
+   Usage: <html data-theme="ricette"> (or palestra-giallo, palestra-azzurro).
+   Each app sets ONE theme and never changes it. Pair with bundle.css for components. */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --palette-oat: #f5f1e8;
+  --palette-sage: #4f6b45;
+  --palette-clay: #c4703f;
+  --palette-night: #0c0c0d;
+  --palette-sun: #f2cf3c;
+  --palette-sky: #69c3ff;
+  --font-sans: Manrope, "Segoe UI", system-ui, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 999px;
+  --dur-instant: 100ms;
+  --dur-quick: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 520ms;
+  --dur-gentle: 900ms;
+  --stagger: 45ms;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
+}
+
+:root, [data-theme="ricette"] {
+  --bg: #f5f1e8;
+  --surface: #fffcf6;
+  --surface-raised: #ffffff;
+  --surface-sunken: #ece6d9;
+  --line: #e2dbcc;
+  --line-field: #d6d2ca;
+  --line-strong: #847b6b;
+  --ink: #26231e;
+  --ink-muted: #655e53;
+  --ink-faint: #a39b8d;
+  --accent: #4f6b45;
+  --on-accent: #fffcf6;
+  --accent-ink: #46603d;
+  --accent-soft: #e3eadb;
+  --tint-warm: #f5dccb;
+  --tint-cool: #d9e6ea;
+  --focus: #46603d;
+  --success: #36703f;
+  --warning: #8a5f00;
+  --danger: #a8402a;
+  --scrim: rgba(38, 35, 30, 0.32);
+  --shadow-clay: 0 10px 24px rgba(92, 72, 40, 0.14), 0 2px 4px rgba(92, 72, 40, 0.06), inset 0 2px 3px rgba(255, 255, 255, 0.9), inset 0 -6px 12px rgba(120, 95, 60, 0.12);
+  --shadow-clay-sm: 0 4px 10px rgba(92, 72, 40, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.9), inset 0 -3px 6px rgba(120, 95, 60, 0.1);
+  --shadow-clay-accent: 0 10px 20px rgba(79, 107, 69, 0.3), inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -5px 8px rgba(30, 45, 25, 0.35);
+  --shadow-clay-pressed: inset 0 3px 8px rgba(92, 72, 40, 0.18), inset 0 -1px 2px rgba(255, 255, 255, 0.7);
+  --shadow-float: 0 2px 6px rgba(92, 72, 40, 0.06), 0 18px 48px rgba(92, 72, 40, 0.16);
+}
+
+[data-theme="palestra-giallo"] {
+  --bg: #0c0c0d;
+  --surface: #161618;
+  --surface-raised: #202023;
+  --surface-sunken: #111113;
+  --line: #2a2a2e;
+  --line-field: #2f2f2f;
+  --line-strong: #6a6a72;
+  --ink: #f3f2ee;
+  --ink-muted: #a3a29c;
+  --ink-faint: #6a6a66;
+  --accent: #f2cf3c;
+  --on-accent: #141210;
+  --accent-ink: #f2cf3c;
+  --accent-soft: #2b2611;
+  --tint-warm: #2c2019;
+  --tint-cool: #18232a;
+  --focus: #f2cf3c;
+  --success: #5fd08a;
+  --warning: #f2a93c;
+  --danger: #ff7a6b;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow-clay: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.1), inset 0 -6px 12px rgba(0, 0, 0, 0.45);
+  --shadow-clay-sm: 0 6px 14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1), inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+  --shadow-clay-accent: 0 10px 24px rgba(242, 207, 60, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.55), inset 0 -5px 8px rgba(140, 100, 0, 0.35);
+  --shadow-clay-pressed: inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.06);
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="palestra-azzurro"] {
+  --bg: #0a0c0e;
+  --surface: #14171a;
+  --surface-raised: #1d2125;
+  --surface-sunken: #0f1113;
+  --line: #262b30;
+  --line-field: #2c2f31;
+  --line-strong: #66707a;
+  --ink: #eef2f5;
+  --ink-muted: #9aa3ab;
+  --ink-faint: #636b73;
+  --accent: #69c3ff;
+  --on-accent: #071521;
+  --accent-ink: #7ccbff;
+  --accent-soft: #10243a;
+  --tint-warm: #2a2019;
+  --tint-cool: #122433;
+  --focus: #69c3ff;
+  --success: #5fd08a;
+  --warning: #f2b54a;
+  --danger: #ff7a6b;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow-clay: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(220, 240, 255, 0.1), inset 0 -6px 12px rgba(0, 0, 0, 0.45);
+  --shadow-clay-sm: 0 6px 14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(220, 240, 255, 0.1), inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+  --shadow-clay-accent: 0 10px 24px rgba(105, 195, 255, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.5), inset 0 -5px 8px rgba(20, 80, 140, 0.35);
+  --shadow-clay-pressed: inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(220, 240, 255, 0.06);
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Type styles */
+.q-display { font-family: var(--font-sans); font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; }
+.q-title-1 { font-family: var(--font-sans); font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.015em; }
+.q-title-2 { font-family: var(--font-sans); font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.q-headline { font-family: var(--font-sans); font-size: 17px; line-height: 24px; font-weight: 600; }
+.q-body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 400; }
+.q-callout { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 500; }
+.q-caption { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 500; }
+.q-label { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.q-number-xl { font-family: var(--font-sans); font-size: 56px; line-height: 56px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.q-number-md { font-family: var(--font-sans); font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }

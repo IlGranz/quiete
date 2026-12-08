@@ -1,0 +1,25 @@
+<!-- @dsCard group="Input" height=150 subtitle="La Goccia parte dal punto toccato" -->
+<div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+  <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px">
+    <button class="q-chip is-on" aria-pressed="true"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Vegetariano</button>
+    <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Veloce</button>
+    <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Petto e tricipiti</button>
+    <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Senza glutine</button>
+  </div>
+  <p class="q-muted" style="margin:16px 0 0;font:500 13px/18px var(--font-sans)">Tocca una chip in punti diversi.</p>
+</div>
+<script>
+  document.getElementById('chips').addEventListener('pointerdown', function (e) {
+    var c = e.target.closest('.q-chip');
+    if (!c) return;
+    var r = c.getBoundingClientRect();
+    c.style.setProperty('--x', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--y', (e.clientY - r.top) + 'px');
+  });
+  document.getElementById('chips').addEventListener('click', function (e) {
+    var c = e.target.closest('.q-chip');
+    if (!c) return;
+    var on = c.classList.toggle('is-on');
+    c.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+</script>
