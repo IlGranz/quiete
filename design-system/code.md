@@ -111,7 +111,7 @@ function Home() {
 - Text: `qText.body`, `qText.headline`… already carry Manrope; for another weight use `qFont('700')` (custom fonts pick the weight by family name, not by `fontWeight`).
 - Curves: `qEase.soft`, `qEase.settle`… for Reanimated's `withTiming`. Reduced motion is read for you (`useQ().reduce`).
 - Clay shadows are strings for `boxShadow` (inset included), from React Native 0.76 with the New Architecture.
-- Differences from the web: React Native has no cheap blur for views, so the fluid pill squashes without blurring and the blur stack moves without motion blur. The theme reveal is not included (one theme per app).
+- Differences from the web: the fluid pill blurs with the `filter` style, which works on the web and on Android 12+ only (elsewhere it just squashes), and the blur stack moves without motion blur. The theme reveal is not included (one theme per app).
 
 **Android builds on Windows.** Reanimated and Skia generate C++ build paths longer than 260 characters. Turning on Windows long paths is not enough: the Android SDK's default CMake 3.22.1 ships ninja 1.10, which cannot handle them, and the build fails after several minutes in `buildCMakeRelWithDebInfo` with `ninja: error: mkdir(...): No such file or directory`. Install CMake 3.31.6 or newer from the SDK Manager (ninja 1.12) and point the build at it in `android/local.properties`, with forward slashes (backslashes need escaping there):
 

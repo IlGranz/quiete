@@ -18,9 +18,9 @@
 // They are native modules: use a development build, not Expo Go. On the web, load Skia's
 // CanvasKit first (LoadSkiaWeb from @shopify/react-native-skia/lib/module/web).
 //
-// Differences from the web version, on purpose: React Native has no cheap blur filter for
-// views, so the fluid pill squashes without blurring and the blur stack moves without motion
-// blur. Everything else follows the same timings and curves as the web components.
+// Differences from the web version, on purpose: the fluid pill blurs with the `filter` style,
+// which works on the web and on Android 12+ only (elsewhere it just squashes), and the blur
+// stack moves without motion blur. Everything else follows the same timings and curves as the web components.
 
 import React, {
   createContext,
@@ -79,7 +79,7 @@ import {
   useClock,
   vec,
 } from '@shopify/react-native-skia';
-import { BlurView } from 'expo-blur';
+import { BlurTargetView, BlurView } from 'expo-blur';
 import {
   Manrope_400Regular,
   Manrope_500Medium,
@@ -627,9 +627,16 @@ function Fluid({
       left: look.pad + pos.value * cell.value,
       width: cell.value,
       transform: [{ scaleX: 1 + 0.05 * bell }, { scaleY: 1 - 0.1 * bell }],
+      // The pill blurs on the way and lands sharp. `filter` blurs on the web and on Android 12+;
+      // elsewhere it is ignored. Stronger than the web (5px) because a phone screen is dense.
+      filter: `blur(${(10 * bell).toFixed(2)}px)`,
     };
   });
-  const window = useAnimatedStyle(() => ({ left: look.pad + pos.value * cell.value, width: cell.value }));
+  // The colored copy of the cells blurs with the pill.
+  const window = useAnimatedStyle(() => {
+    const bell = prog.value >= 1 ? 0 : Math.sin(Math.PI * Math.pow(prog.value, 0.8));
+    return { left: look.pad + pos.value * cell.value, width: cell.value, filter: `blur(${(5 * bell).toFixed(2)}px)` };
+  });
   const inner = useAnimatedStyle(() => ({ left: -pos.value * cell.value, width: cell.value * count }));
   const row = (color: string) => (
     <View style={{ flexDirection: 'row', flex: 1 }}>
@@ -704,8 +711,9 @@ export function QSegment({ labels, index = 0, onChange, soft }: { labels: string
 }
 
 export type QTabItem = { label: string; icon: (color: string, size: number) => React.ReactNode };
-/** Bottom navigation: 3 to 5 items, a 22px icon and a one-word label each. */
-export function QTabBar({ items, index = 0, onChange, style }: { items: QTabItem[]; index?: number; onChange?: (i: number) => void; style?: StyleProp<ViewStyle> }) {
+/** Bottom navigation: 3 to 5 items, a 22px icon and a one-word label each. With iconOnly the
+ *  labels are hidden (24px icons) and stay as accessibility labels. */
+export function QTabBar({ items, index = 0, onChange, style, iconOnly }: { items: QTabItem[]; index?: number; onChange?: (i: number) => void; style?: StyleProp<ViewStyle>; iconOnly?: boolean }) {
   const { c } = useQ();
   const look: FluidLook = {
     pad: S[2],
@@ -726,8 +734,11 @@ export function QTabBar({ items, index = 0, onChange, style }: { items: QTabItem
         role="tab"
         renderCell={(i, color) => (
           <View style={{ alignItems: 'center', gap: 2 }}>
-            {items[i].icon(color, 22)}
-            <Text numberOfLines={1} style={[qText.label, qFont('600'), { fontSize: 12, lineHeight: 16, color }]}>{items[i].label}</Text>
+            {items[i].icon(color, iconOnly ? 24 : 22)}
+            {/* A long one-word label (e.g. "Allenamento") shrinks to fit its cell (not on the web). */}
+            {iconOnly ? null : (
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[qText.label, qFont('600'), { fontSize: 12, lineHeight: 16, color, paddingHorizontal: 2 }]}>{items[i].label}</Text>
+            )}
           </View>
         )}
       />
@@ -975,7 +986,7 @@ export function QDeleteButton({
   const { c, reduce } = useQ();
   const [armed, setArmed] = useState(false);
   const [labelW, setLabelW] = useState(0);
-  const h = 52, gap = 16, rest = (gap + h) / 2;
+  const h = 52, gap = 16, rest = (gap + h) / 2, M = 20;
   const pillW = Math.max(140, labelW + 56);
   const slide = useSharedValue(0), tint = useSharedValue(0), show = useSharedValue(0);
   const pressPill = useSharedValue(1), pressDot = useSharedValue(1);
@@ -1032,8 +1043,10 @@ export function QDeleteButton({
         accessibilityElementsHidden
         importantForAccessibility="no"
       >{label.length > confirmLabel.length ? label : confirmLabel}</Text>
-      <Canvas style={{ position: 'absolute', left: 0, top: -12, width: W, height: h + 30 }} pointerEvents="none">
-        <Group transform={[{ translateY: 12 }]}>
+      {/* The canvas overflows the button by M on each side, so the soft shadow and the round ends
+          are not cut when the armed pill and the close button touch the edges. */}
+      <Canvas style={{ position: 'absolute', left: -M, top: -12, width: W + 2 * M, height: h + 30 }} pointerEvents="none">
+        <Group transform={[{ translateX: M }, { translateY: 12 }]}>
           <Group transform={[{ translateY: 6 }]} color="rgba(0,0,0,0.12)">
             <BlurMask blur={6} style="normal" />
             <Path path={pillPath} />
@@ -1360,6 +1373,9 @@ export const QFinishWave = forwardRef<QFinishWaveHandle, {
 }>(function QFinishWave({ children, summary, onFinish, style }, ref) {
   const { reduce } = useQ();
   const box = useRef<QViewRef>(null);
+  // On Android the blur reads what is inside this target (expo-blur's BlurTargetView); without
+  // one it falls back to a plain translucent layer, so the haze would not blur at all.
+  const target = useRef<QViewRef>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [active, setActive] = useState(false);
   const [lines, setLines] = useState(false);
@@ -1411,6 +1427,12 @@ export const QFinishWave = forwardRef<QFinishWaveHandle, {
     const rh = Math.max(0, r.value - band.value * 0.5);
     return { left: ox.value - rh, top: oy.value - rh, width: rh * 2, height: rh * 2, borderRadius: rh };
   });
+  // The blur keeps the size of the whole area and only its round window grows: resizing a native
+  // blur on every frame is slow on Android.
+  const hazeInner = useAnimatedStyle(() => {
+    const rh = Math.max(0, r.value - band.value * 0.5);
+    return { left: rh - ox.value, top: rh - oy.value };
+  });
   const fadeAll = useAnimatedStyle(() => ({ opacity: 1 - leave.value }));
   const center = useDerivedValue(() => vec(ox.value, oy.value));
   const turn = useDerivedValue(() => [{ rotate: ((clock.value / 6000) % 1) * Math.PI * 2 }]);
@@ -1430,12 +1452,22 @@ export const QFinishWave = forwardRef<QFinishWaveHandle, {
       style={[{ overflow: 'hidden' }, style]}
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
-      {children}
+      <BlurTargetView ref={target} style={{ flexGrow: 1, flexShrink: 1, alignSelf: 'stretch' }}>
+        {children}
+      </BlurTargetView>
       {active ? (
         <Animated.View style={[StyleSheet.absoluteFill, fadeAll]}>
           <Animated.View pointerEvents="none" style={[{ position: 'absolute', overflow: 'hidden' }, haze]}>
-            <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(18,15,13,0.58)' }]} />
+            <Animated.View style={[{ position: 'absolute', width: size.w, height: size.h }, hazeInner]}>
+              <BlurView
+                intensity={80}
+                tint="dark"
+                blurTarget={target}
+                blurMethod="dimezisBlurViewSdk31Plus"
+                style={StyleSheet.absoluteFill}
+              />
+            </Animated.View>
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(18,15,13,0.5)' }]} />
           </Animated.View>
           <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
             <Group transform={turn} origin={center}>

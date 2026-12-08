@@ -68,7 +68,7 @@ In React Native (Reanimated) the same curves are `Easing.bezier(0.22, 1, 0.36, 1
 
 - Everything is in `quiete_native.tsx`, on Reanimated with the same durations (`qTokens.duration`) and curves (`qEase`): the Press is `QPressable` (also inside `QButton`, `QCard`), Fluid is `QTabBar` / `QSegment`, Rise is `QField`, Morph is `QLoadingButton`, Melt is `QDeleteButton`, Sheet is `QSheet`, Blur is `QBlurStack`, Finish wave is `QFinishWave`, Breathe is `QBreathe`. Skia draws the Breathe cloud, the Melt and the Finish wave.
 - Breath on a list: Reanimated's `FadeInDown.duration(qTokens.duration.slow).easing(qEase.soft)` with `.delay(i * qTokens.duration.stagger)`.
-- No cheap view blur in React Native: Fluid squashes without blurring, Blur moves without motion blur.
+- Fluid blurs with the `filter` style (web and Android 12+ only; elsewhere it just squashes). Blur moves without motion blur: React Native has no cheap motion blur for views.
 - Reduced motion comes from `useReducedMotion()` (`useQ().reduce`): the components drop movement and keep short fades.
 
 ## In Flutter (frozen, no longer updated)
