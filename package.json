@@ -1,0 +1,33 @@
+{
+  "name": "quiete",
+  "version": "0.1.0",
+  "description": "Quiete design system: React Native (Expo) components and design tokens",
+  "license": "UNLICENSED",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IlGranz/quiete.git"
+  },
+  "main": "design-system/assets/Code/quiete_native.tsx",
+  "types": "design-system/assets/Code/quiete_native.tsx",
+  "react-native": "design-system/assets/Code/quiete_native.tsx",
+  "exports": {
+    ".": "./design-system/assets/Code/quiete_native.tsx",
+    "./tokens": "./design-system/assets/Code/quiete.tokens.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "design-system/assets/Code/quiete_native.tsx",
+    "design-system/assets/Code/quiete.tokens.js"
+  ],
+  "sideEffects": false,
+  "peerDependencies": {
+    "@expo-google-fonts/manrope": "*",
+    "@shopify/react-native-skia": ">=2",
+    "expo-blur": "*",
+    "react": "*",
+    "react-native": ">=0.76",
+    "react-native-reanimated": ">=4",
+    "react-native-worklets": "*"
+  }
+}

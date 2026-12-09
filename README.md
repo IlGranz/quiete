@@ -29,7 +29,7 @@ Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); onl
 | `design-system/tokens.json` | The single source of truth for every token |
 | `design-system/README.md`, `motion.md`, `app-themes.md`, `code.md` | The brand book |
 | `design-system/components/` | Per-component guidelines and live previews, plus `bundle.css` (all component styles) and `bundle.js` (their behaviors, no dependencies) |
-| `design-system/assets/Code/` | Ready-to-copy code: `quiete.css` (web), `quiete.tokens.js` and `quiete_native.tsx` (React Native, the native stack of the apps), `quiete_theme.dart` and `quiete_widgets.dart` (Flutter, frozen) |
+| `design-system/assets/Code/` | The code files: `quiete.css` (web), `quiete.tokens.js` and `quiete_native.tsx` (React Native, the native stack of the apps, shipped as the `quiete` package), `quiete_theme.dart` and `quiete_widgets.dart` (Flutter, frozen) |
 | `scripts/` | Generators for the code files and the preview page |
 
 The brand book refers to files as `project/…`: in this repository that folder is `design-system/`.
@@ -53,7 +53,16 @@ The design system is also kept as a Claude design-system artifact; this reposito
 
 **React Native** (Expo; see `design-system/code.md` for the native modules to install)
 
+Install the package from this repository, pinned to a release tag, instead of copying the files:
+
+```sh
+npm i github:IlGranz/quiete#v0.1.0
+```
+
 ```tsx
+import { QuieteProvider, QLoadingButton } from 'quiete';
+import { quiete } from 'quiete/tokens'; // the raw tokens, if needed
+
 <QuieteProvider theme="gymYellow">
   <QLoadingButton label="Save workout" doneText="Saved" onPress={save} />
 </QuieteProvider>
@@ -75,4 +84,13 @@ MaterialApp(theme: QTheme.build(QAppTheme.gymYellow), home: const Home());
    node scripts/build-preview.js
    ```
 
-3. Copy the updated files from `design-system/assets/Code/` (and `design-system/components/bundle.css` and `bundle.js` for the web) into every app.
+3. Web apps: copy the updated `design-system/assets/Code/quiete.css` and `design-system/components/bundle.css` and `bundle.js` into every app.
+4. React Native apps: release a new package version (below).
+
+## Releasing the React Native package
+
+The package (`package.json` at the root) ships `quiete_native.tsx` and `quiete.tokens.js` as source; Metro compiles them inside each Expo app. Apps install it from a Git tag, not from the npm registry.
+
+1. Bump `version` in `package.json` and commit.
+2. Tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.
+3. In each app: `npm i github:IlGranz/quiete#v0.2.0`.

@@ -1,6 +1,6 @@
 # Code
 
-The ready-to-copy files for the apps are in the **Code** asset group. They are generated from `tokens.json`: when you change a value, regenerate them and copy them into every app.
+The code files for the apps are in the **Code** asset group. They are generated from `tokens.json`: when you change a value, regenerate them. Web apps copy them; React Native apps install them as the `quiete` package.
 
 | File | For | Contents |
 | --- | --- | --- |
@@ -71,9 +71,10 @@ QMorphButton(label: 'Save workout', doneText: 'Saved', onPressed: save);
 
 ## React Native
 
-The native stack of the Quiete apps (Expo; the same code runs on Android, iOS and the web). Copy `quiete.tokens.js` and `quiete_native.tsx` into the app, next to each other, and install the native modules they use:
+The native stack of the Quiete apps (Expo; the same code runs on Android, iOS and the web). Install the `quiete` package from the repository, pinned to a release tag (it ships `quiete_native.tsx` and `quiete.tokens.js` as source), and the native modules they use:
 
 ```sh
+npm i github:IlGranz/quiete#v0.1.0
 npx expo install react-native-reanimated react-native-worklets @shopify/react-native-skia expo-blur expo-font @expo-google-fonts/manrope
 ```
 
@@ -81,7 +82,7 @@ They are native modules: run the app with a development build (`npx expo run:and
 
 ```tsx
 import { useFonts } from 'expo-font';
-import { QuieteProvider, quieteFonts, useQ, qText, QCard, QField, QLoadingButton, QTabBar } from './quiete_native';
+import { QuieteProvider, quieteFonts, useQ, qText, QCard, QField, QLoadingButton, QTabBar } from 'quiete';
 
 export default function App() {
   const [loaded] = useFonts(quieteFonts);
@@ -126,4 +127,4 @@ Flutter has no inset shadows: `QClay` simulates them with a gradient (light at t
 
 ## One source
 
-Keep these files in one shared place (this repository) and copy them from there into each app. When you change a token, change it here, regenerate the files and update all the apps together.
+Keep these files in one shared place (this repository). Web apps copy them from here; React Native apps install the `quiete` package from a Git tag. When you change a token, change it here, regenerate the files, release a new package version and update all the apps together.
