@@ -8,6 +8,16 @@ The blur stack shows the last few things added (sets logged, products added) and
 
 **What you provide**: the content of each card (title and one meta line), how many rows to keep.
 
+**States**
+- normal: a list of cards, each blurred by how fast it moves.
+- on: none: it has no on/off state.
+- pressed: none: the cards inside are normal cards.
+- disabled: none: it is not a control.
+- focus: none: it is not a control.
+- error: none: it has no error state.
+- loading: none: it never waits for anything.
+- empty: none: use the Empty state in its place.
+
 **Do**
 - Use it where adding is the main gesture and the user wants to see the last few at a glance.
 

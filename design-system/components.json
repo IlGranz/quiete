@@ -1,0 +1,383 @@
+{
+  "_about": "Guard for scripts/check-coverage.js. One entry per component: README folder in design-system/components/, gallery title (scripts/build-preview.js), web class (bundle.css), native exports (quiete_native.tsx), and the states the README must name (subset of normal, on, pressed, disabled, focus, error, loading, empty). nativeInternal and cssInternal list exports and classes that are not components.",
+  "nativeInternal": [
+    "QClayInset",
+    "QGround",
+    "QPressable"
+  ],
+  "cssInternal": [
+    "q-app",
+    "q-num",
+    "q-muted",
+    "q-no-anim",
+    "q-title-1",
+    "q-title-2",
+    "q-theming"
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "folder": "Button",
+      "title": "Buttons",
+      "webClass": "q-btn",
+      "native": [
+        "QButton"
+      ],
+      "states": [
+        "normal",
+        "pressed",
+        "disabled",
+        "focus"
+      ]
+    },
+    {
+      "name": "LoadingButton",
+      "folder": "LoadingButton",
+      "title": "Loading button",
+      "webClass": "q-morph",
+      "native": [
+        "QLoadingButton"
+      ],
+      "states": [
+        "normal",
+        "pressed",
+        "error",
+        "loading",
+        "focus"
+      ],
+      "alsoClasses": [
+        "q-morph-status"
+      ]
+    },
+    {
+      "name": "DeleteButton",
+      "folder": "DeleteButton",
+      "title": "Delete button",
+      "webClass": "q-melt",
+      "native": [
+        "QDeleteButton"
+      ],
+      "states": [
+        "normal",
+        "on",
+        "pressed",
+        "focus"
+      ]
+    },
+    {
+      "name": "Card",
+      "folder": "Card",
+      "title": "Cards",
+      "webClass": "q-card",
+      "native": [
+        "QCard"
+      ],
+      "states": [
+        "normal",
+        "pressed",
+        "focus"
+      ]
+    },
+    {
+      "name": "BottomSheet",
+      "folder": "BottomSheet",
+      "title": "Bottom sheet",
+      "webClass": "q-sheet",
+      "native": [
+        "QSheet"
+      ],
+      "states": [
+        "normal",
+        "focus"
+      ]
+    },
+    {
+      "name": "Field",
+      "folder": "Field",
+      "title": "Text fields",
+      "webClass": "q-field",
+      "native": [
+        "QField"
+      ],
+      "states": [
+        "normal",
+        "focus",
+        "error",
+        "empty"
+      ]
+    },
+    {
+      "name": "Chip",
+      "folder": "Chip",
+      "title": "Chips",
+      "webClass": "q-chip",
+      "native": [
+        "QChip"
+      ],
+      "states": [
+        "normal",
+        "on",
+        "pressed",
+        "disabled",
+        "focus"
+      ]
+    },
+    {
+      "name": "Check",
+      "folder": "Check",
+      "title": "Check",
+      "webClass": "q-check",
+      "native": [
+        "QCheck",
+        "QCheckRow",
+        "QStrike"
+      ],
+      "states": [
+        "normal",
+        "on",
+        "pressed",
+        "disabled",
+        "focus"
+      ],
+      "alsoClasses": [
+        "q-checkrow",
+        "q-strike"
+      ]
+    },
+    {
+      "name": "IconButton",
+      "folder": "IconButton",
+      "title": "Icon button",
+      "webClass": "q-iconbtn",
+      "native": [
+        "QIconButton"
+      ],
+      "states": [
+        "normal",
+        "pressed",
+        "disabled",
+        "focus"
+      ]
+    },
+    {
+      "name": "Stepper",
+      "folder": "Stepper",
+      "title": "Stepper",
+      "webClass": "q-stepper",
+      "native": [
+        "QStepper"
+      ],
+      "states": [
+        "normal",
+        "pressed",
+        "focus",
+        "empty"
+      ]
+    },
+    {
+      "name": "Badge",
+      "folder": "Badge",
+      "title": "Badge",
+      "webClass": "q-badge",
+      "native": [
+        "QBadge"
+      ],
+      "states": [
+        "normal",
+        "empty"
+      ],
+      "alsoClasses": [
+        "q-badge-host"
+      ]
+    },
+    {
+      "name": "Label",
+      "folder": "Label",
+      "title": "Section label",
+      "webClass": "q-label",
+      "native": [
+        "QLabel"
+      ],
+      "states": [
+        "normal"
+      ]
+    },
+    {
+      "name": "Switch",
+      "folder": "Switch",
+      "title": "Switch",
+      "webClass": "q-switch",
+      "native": [
+        "QSwitch"
+      ],
+      "states": [
+        "normal",
+        "on",
+        "pressed",
+        "disabled",
+        "focus"
+      ]
+    },
+    {
+      "name": "Segment",
+      "folder": "Segment",
+      "title": "Segment",
+      "webClass": "q-segment",
+      "native": [
+        "QSegment"
+      ],
+      "states": [
+        "normal",
+        "pressed",
+        "focus"
+      ]
+    },
+    {
+      "name": "TabBar",
+      "folder": "TabBar",
+      "title": "Tab bar",
+      "webClass": "q-tabbar",
+      "native": [
+        "QTabBar",
+        "QFloatingTabBar"
+      ],
+      "states": [
+        "normal",
+        "pressed",
+        "focus"
+      ]
+    },
+    {
+      "name": "TopBar",
+      "folder": "TopBar",
+      "title": "Top bar",
+      "webClass": "q-topbar",
+      "native": [
+        "QTopBar",
+        "QTopBarAction"
+      ],
+      "states": [
+        "normal",
+        "pressed",
+        "focus"
+      ]
+    },
+    {
+      "name": "ThemeSwitch",
+      "folder": "ThemeSwitch",
+      "title": "Theme switch",
+      "webClass": "q-themeswitch",
+      "native": [],
+      "states": [
+        "normal",
+        "pressed",
+        "focus"
+      ]
+    },
+    {
+      "name": "Toast",
+      "folder": "Toast",
+      "title": "Toast",
+      "webClass": "q-toast",
+      "native": [
+        "QToast"
+      ],
+      "states": [
+        "normal"
+      ]
+    },
+    {
+      "name": "Empty",
+      "folder": "Empty",
+      "title": "Empty state",
+      "webClass": "q-empty",
+      "native": [
+        "QEmpty"
+      ],
+      "states": [
+        "normal",
+        "empty"
+      ]
+    },
+    {
+      "name": "Skeleton",
+      "folder": "Skeleton",
+      "title": "Skeleton",
+      "webClass": "q-skeleton",
+      "native": [
+        "QSkeleton"
+      ],
+      "states": [
+        "loading"
+      ]
+    },
+    {
+      "name": "Breathe",
+      "folder": "Breathe",
+      "title": "Breathe loader",
+      "webClass": "q-breathe",
+      "native": [
+        "QBreathe"
+      ],
+      "states": [
+        "loading"
+      ]
+    },
+    {
+      "name": "Motion",
+      "folder": "Motion",
+      "title": "Motion",
+      "webClass": "q-breath",
+      "native": [],
+      "states": [
+        "normal"
+      ],
+      "alsoClasses": [
+        "q-breath-list",
+        "q-exit",
+        "q-press",
+        "q-milestone"
+      ]
+    },
+    {
+      "name": "BlurStack",
+      "folder": "BlurStack",
+      "title": "Blur stack",
+      "webClass": "q-blurstack",
+      "native": [
+        "QBlurStack"
+      ],
+      "states": [
+        "normal"
+      ]
+    },
+    {
+      "name": "FinishWave",
+      "folder": "FinishWave",
+      "title": "Finish wave",
+      "webClass": "q-finish",
+      "native": [
+        "QFinishWave",
+        "QFinishEyebrow",
+        "QFinishBig",
+        "QFinishRow"
+      ],
+      "states": [
+        "normal"
+      ]
+    },
+    {
+      "name": "Halo",
+      "folder": "Halo",
+      "title": "Halo",
+      "webClass": "q-halo",
+      "native": [
+        "QHalo"
+      ],
+      "states": [
+        "normal",
+        "on"
+      ]
+    }
+  ]
+}

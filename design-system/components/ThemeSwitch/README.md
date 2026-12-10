@@ -4,6 +4,16 @@ The theme switch changes the whole app between Recipes and Gym (or between the G
 
 **Motion: the circular reveal.** The new theme grows as a circle from the button's centre to the farthest corner in `dur-gentle` × 0.8 on `ease-fluid`: it sets off slowly and speeds up. The old icon turns away (−90°, scale 0.4) while the other one turns in with `ease-settle`. It uses the View Transitions API; where that is missing, or with reduced motion, the theme simply changes.
 
+**States**
+- normal: a round clay button with the icon of the current theme.
+- on: none: it cycles between themes, there is no on/off.
+- pressed: the Press squash.
+- disabled: none: always available.
+- focus: the global focus ring (3px `focus`, 2px offset), shown for keyboard focus only.
+- error: none: it has no error state.
+- loading: none: it never waits for anything.
+- empty: none: it has nothing to be empty of.
+
 **Do**
 - Put it in a fixed place (the top bar, the settings screen).
 - Save the choice and apply it before the first paint on the next launch.

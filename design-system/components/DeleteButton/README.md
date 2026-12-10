@@ -10,6 +10,16 @@ The delete button asks for confirmation without a dialog: at rest a plain danger
 
 **What you provide**: the two labels in the app's language and what happens on confirm.
 
+**States**
+- normal: a plain danger pill reading "Delete".
+- on: waiting for the confirmation: the pill slid left, dark, reading "Confirm", with the round close button beside it.
+- pressed: the Press squash.
+- disabled: none: a delete that cannot happen should not be shown.
+- focus: the global focus ring (3px `focus`, 2px offset), shown for keyboard focus only.
+- error: none: it has no error state.
+- loading: none: it never waits for anything.
+- empty: none: it has nothing to be empty of.
+
 **Do**
 - Use it for deletions that cannot be undone from a toast.
 - After confirming, show a toast with what was deleted.

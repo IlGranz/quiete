@@ -1,0 +1,28 @@
+<!-- @dsCard group="Input" height=520 subtitle="One choice style: raised when off, sunken and accent-soft when on" -->
+<div id="ck" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:20px;align-content:start;max-width:460px">
+  <div class="q-card" style="padding:4px 16px">
+    <p class="q-label" style="padding:12px 0 0">Spesa (barrato)</p>
+    <div class="q-checkrow q-checkrow--strike"><button class="q-checkrow__main" role="checkbox" aria-checked="true"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Latte</span><span class="q-checkrow__meta">Burrito</span></span><span class="q-checkrow__value">1 l</span></button></div>
+    <div class="q-checkrow q-checkrow--strike"><button class="q-checkrow__main" role="checkbox" aria-checked="false"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Limoni</span><span class="q-checkrow__meta">Burrito</span></span><span class="q-checkrow__value">3</span></button></div>
+    <div class="q-checkrow q-checkrow--strike is-last"><button class="q-checkrow__main" role="checkbox" aria-checked="false"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Pomodori</span><span class="q-checkrow__meta">Sugo base</span></span><span class="q-checkrow__value">400 g</span></button><button class="q-iconbtn q-iconbtn--flat" aria-label="Rimuovi Pomodori"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  </div>
+  <div class="q-card" style="padding:4px 16px">
+    <p class="q-label" style="padding:12px 0 0">Dispensa (segnato = manca)</p>
+    <div class="q-checkrow"><button class="q-checkrow__main" role="checkbox" aria-checked="true"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Olio</span><span class="q-checkrow__meta">Condimenti</span></span><span class="q-checkrow__value"></span></button></div>
+    <div class="q-checkrow is-last"><button class="q-checkrow__main" role="checkbox" aria-checked="false"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Sale</span><span class="q-checkrow__meta">Condimenti</span></span><span class="q-checkrow__value"></span></button></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <button class="q-check" role="checkbox" aria-checked="false" aria-label="Off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+    <button class="q-check" role="checkbox" aria-checked="true" aria-label="On"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+    <button class="q-check" role="checkbox" aria-checked="false" aria-label="Off, disabled" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+    <button class="q-check" role="checkbox" aria-checked="true" aria-label="On, disabled" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+    <span class="q-muted" style="font:500 13px/18px var(--font-sans)">off · on · disabled · disabled on</span>
+  </div>
+</div>
+<script>
+  document.getElementById("ck").addEventListener("click", function (e) {
+    var b = e.target.closest(".q-checkrow__main, button.q-check");
+    if (!b || b.disabled) return;
+    b.setAttribute("aria-checked", b.getAttribute("aria-checked") === "true" ? "false" : "true");
+  });
+</script>

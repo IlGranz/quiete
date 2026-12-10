@@ -57,14 +57,14 @@
 /* ---------- Motion: Press (clay squish) ----------
    Pressed: squashes a little (wider and lower) and the shadow turns inward.
    Released: springs back with ease-settle. */
-.q-press, .q-btn, .q-card--tap, .q-chip {
+.q-press, .q-btn, .q-card--tap, .q-chip, .q-topbar__back {
   transition:
     transform var(--dur-base) var(--ease-settle),
     box-shadow var(--dur-base) var(--ease-soft),
     background-color var(--dur-quick) var(--ease-soft),
     color var(--dur-quick) var(--ease-soft);
 }
-.q-press:active, .q-btn:active, .q-chip:active {
+.q-press:active, .q-btn:active, .q-chip:active, .q-topbar__back:active {
   transform: scale(1.02, 0.94);
   box-shadow: var(--shadow-clay-pressed);
   transition-duration: var(--dur-instant);
@@ -91,7 +91,8 @@
 .q-btn--ghost { background: rgba(0, 0, 0, 0); color: var(--accent-ink); padding: 0 var(--space-3); }
 .q-btn--ghost:active { box-shadow: none; transform: scale(0.97); }
 .q-btn--danger { background: var(--surface); color: var(--danger); box-shadow: var(--shadow-clay); }
-.q-btn--sm { min-height: 40px; padding: 0 var(--space-4); font-size: 13px; }
+.q-btn--sm { position: relative; min-height: 40px; padding: 0 var(--space-4); font-size: 13px; }
+.q-btn--sm::after { content: ""; position: absolute; inset: -2px 0; } /* hit area of 44px */
 .q-btn--sm.q-btn--soft, .q-btn--sm.q-btn--danger { box-shadow: var(--shadow-clay-sm); }
 .q-btn--block { display: flex; width: 100%; }
 .q-btn:disabled, .q-btn[aria-disabled="true"] { opacity: 0.4; pointer-events: none; box-shadow: none; }
@@ -200,22 +201,45 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-field.is-error .q-field__label:not(.is-split),
 .q-field.is-error .q-field__help { color: var(--danger); }
 
-/* ---------- Chip (with Drop) ---------- */
+/* ---------- Choice style (chip, check) ----------
+   ONE look for every choice control: off is raised on `surface` with a `line-strong` border;
+   on is sunken, `accent-soft` and `accent-ink`. The border keeps its width in both states, so
+   nothing moves. Change it here and the chip and the check change together. Disabled: opacity .4,
+   no shadow, no touches. */
+.q-chip, .q-check {
+  background: var(--surface);
+  border: var(--border-control) solid var(--line-strong);
+  box-shadow: var(--shadow-clay-sm);
+  color: var(--ink);
+  transition:
+    transform var(--dur-base) var(--ease-settle),
+    box-shadow var(--dur-slow) var(--ease-soft),
+    background-color var(--dur-slow) var(--ease-soft),
+    border-color var(--dur-slow) var(--ease-soft),
+    color var(--dur-slow) var(--ease-soft);
+}
+.q-chip.is-on,
+.q-check.is-on, .q-check[aria-checked="true"], .q-checkrow__main[aria-checked="true"] .q-check {
+  border-color: var(--accent-soft);
+  box-shadow: var(--shadow-clay-pressed);
+  color: var(--accent-ink);
+}
+.q-check.is-on, .q-check[aria-checked="true"], .q-checkrow__main[aria-checked="true"] .q-check { background: var(--accent-soft); }
+.q-chip:disabled, .q-chip[aria-disabled="true"],
+.q-check:disabled, .q-check[aria-disabled="true"] { opacity: 0.4; box-shadow: none; pointer-events: none; }
+
+/* ---------- Chip (with Drop) ----------
+   The hit area reaches 44px with an invisible ::after (2px above and below the 40px pill, plus the border). */
 .q-chip {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   min-height: 40px;
   padding: 0 var(--space-4);
   border-radius: var(--radius-full);
-  border: 0;
-  background: var(--surface);
-  box-shadow: var(--shadow-clay-sm);
-  color: var(--ink);
-  font: 600 13px/18px var(--font-sans);
+  font: 600 14px/20px var(--font-sans);
   cursor: pointer;
 }
 .q-chip::before {
@@ -223,14 +247,143 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
   position: absolute;
   inset: 0;
   z-index: -1;
+  border-radius: inherit;
   background: var(--accent-soft);
   clip-path: circle(0% at var(--x, 50%) var(--y, 50%));
   transition: clip-path var(--dur-slow) var(--ease-soft);
 }
-.q-chip.is-on { box-shadow: var(--shadow-clay-pressed); color: var(--accent-ink); }
+.q-chip::after { content: ""; position: absolute; inset: calc(-2px - var(--border-control)) 0; } /* the border is outside the box it is placed in */
 .q-chip.is-on::before { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
 .q-chip__check { width: 0; height: 16px; overflow: hidden; transition: width var(--dur-base) var(--ease-soft); color: var(--accent-ink); }
 .q-chip.is-on .q-chip__check { width: 16px; }
+
+/* ---------- Check and check row ----------
+   .q-check is the 28px box (a button on its own, or a span inside a row). The tick appears with
+   opacity and scale in dur-base · ease-settle. .q-checkrow is a row: the whole main button is the
+   target; an optional trailing element (an icon button) sits after it. */
+.q-check {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.q-check::before { content: ""; position: absolute; inset: calc(-8px - var(--border-control)); } /* hit area of 44px */
+.q-check:active { transform: scale(0.94); }
+.q-check svg { width: 18px; height: 18px; opacity: 0; transform: scale(0.4); transition: opacity var(--dur-base) var(--ease-settle), transform var(--dur-base) var(--ease-settle); }
+.q-check.is-on svg, .q-check[aria-checked="true"] svg, .q-checkrow__main[aria-checked="true"] .q-check svg { opacity: 1; transform: none; }
+
+.q-checkrow { display: flex; align-items: center; gap: var(--space-2); min-height: 56px; border-bottom: 1px solid var(--line); }
+.q-checkrow:last-child, .q-checkrow.is-last { border-bottom: 0; }
+.q-checkrow__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  align-self: stretch;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur-base) var(--ease-settle), opacity var(--dur-quick) var(--ease-soft);
+}
+.q-checkrow__main:active { transform: scale(0.99, 0.97); transition-duration: var(--dur-instant); }
+.q-checkrow__main:disabled, .q-checkrow__main[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
+.q-checkrow__text { flex: 1; min-width: 0; }
+.q-checkrow__title { display: block; width: fit-content; max-width: 100%; font: 600 16px/24px var(--font-sans); }
+.q-checkrow__meta { display: block; font: 500 13px/18px var(--font-sans); color: var(--ink-muted); }
+.q-checkrow__value { flex: none; font: 700 15px/22px var(--font-sans); font-variant-numeric: tabular-nums; }
+.q-checkrow__title, .q-checkrow__value { transition: color var(--dur-slow) var(--ease-soft), background-size var(--dur-slow) var(--ease-soft); }
+/* on only mutes the text (a pantry item that is ticked is missing); with --strike it is also struck through */
+.q-checkrow__main[aria-checked="true"] .q-checkrow__title, .q-checkrow__main[aria-checked="true"] .q-checkrow__value { color: var(--ink-muted); }
+.q-checkrow--strike .q-checkrow__title, .q-checkrow--strike .q-checkrow__value { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 2px; }
+.q-checkrow--strike .q-checkrow__main[aria-checked="true"] .q-checkrow__title,
+.q-checkrow--strike .q-checkrow__main[aria-checked="true"] .q-checkrow__value { background-size: 100% 2px; }
+
+/* ---------- Strike: a line drawn across text ----------
+   Use it on any inline text; add is-on to draw the line left to right while the text mutes. */
+.q-strike {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 2px;
+  transition: background-size var(--dur-slow) var(--ease-soft), color var(--dur-slow) var(--ease-soft);
+}
+.q-strike.is-on { background-size: 100% 2px; color: var(--ink-muted); }
+
+/* ---------- Icon button ----------
+   A 44px clay circle with a 20px icon. --flat has no fill and no shadow (a remove x inside a row).
+   Always give it an aria-label. */
+.q-iconbtn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-clay-sm);
+  cursor: pointer;
+  transition: transform var(--dur-base) var(--ease-settle), box-shadow var(--dur-base) var(--ease-soft), opacity var(--dur-quick) var(--ease-soft);
+}
+.q-iconbtn svg { width: 20px; height: 20px; }
+.q-iconbtn:active { transform: scale(0.94); box-shadow: var(--shadow-clay-pressed); transition-duration: var(--dur-instant); transition-timing-function: var(--ease-soft); }
+.q-iconbtn--flat { background: none; box-shadow: none; }
+.q-iconbtn--flat:active { box-shadow: none; }
+.q-iconbtn:disabled, .q-iconbtn[aria-disabled="true"] { opacity: 0.4; box-shadow: none; pointer-events: none; }
+
+/* ---------- Stepper ----------
+   [ - ] value [ + ]. Quiete.stepper() (and the click listener) keeps data-q-value between
+   data-q-min and data-q-max, disables the button that would pass a limit, and with data-q-collapse
+   hides the - button and the value at the minimum. */
+.q-stepper { display: inline-flex; align-items: center; gap: var(--space-1); }
+.q-stepper__value { min-width: 32px; text-align: center; color: var(--ink); font: 700 24px/28px var(--font-sans); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.q-stepper [data-q-step="-1"] { color: var(--ink-muted); }
+.q-stepper [data-q-step="1"] { color: var(--accent-ink); }
+.q-stepper.is-collapsed [data-q-step="-1"], .q-stepper.is-collapsed .q-stepper__value { display: none; }
+
+/* ---------- Badge: a count on an icon ----------
+   Put the icon and the badge in a q-badge-host (position: relative, 24px icon). Quiete.badge()
+   hides it at 0 and shows 99+ above 99. */
+.q-badge-host { position: relative; display: inline-block; line-height: 0; }
+.q-badge {
+  position: absolute;
+  top: -6px;
+  left: 14px;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--accent-ink);
+  color: var(--on-accent);
+  font: 700 12px/18px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  pointer-events: none;
+}
+.q-badge:empty, .q-badge[hidden] { display: none; }
+
+/* ---------- Section label ----------
+   The type class .q-label (quiete.css) is uppercase; here it gets its color. No spacing of its own. */
+.q-label { margin: 0; color: var(--ink-muted); }
+
+/* ---------- Empty state ---------- */
+.q-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); padding: var(--space-6); }
+.q-empty__title { margin: 0; color: var(--ink); font: 600 22px/28px var(--font-sans); letter-spacing: -0.01em; }
+.q-empty__text { margin: 0; color: var(--ink-muted); font: 400 16px/24px var(--font-sans); }
+.q-empty > .q-btn { margin-top: calc(var(--space-3) - var(--space-2)); }
 
 /* ---------- Switch ---------- */
 .q-switch {
@@ -258,10 +411,14 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
   box-shadow: var(--shadow-clay-sm);
   transition: transform var(--dur-base) var(--ease-settle), width var(--dur-quick) var(--ease-soft);
 }
+.q-switch::before { content: ""; position: absolute; inset: -5px 0; } /* hit area of 44px */
 .q-switch:active::after { width: 32px; }
 .q-switch[aria-checked="true"] { background: var(--accent); box-shadow: var(--shadow-clay-pressed); }
 .q-switch[aria-checked="true"]::after { transform: translateX(22px); }
 .q-switch[aria-checked="true"]:active::after { transform: translateX(16px); }
+.q-switch:disabled, .q-switch[aria-disabled="true"] { opacity: 0.4; pointer-events: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.q-switch[aria-checked="true"]:disabled, .q-switch[aria-checked="true"][aria-disabled="true"] { box-shadow: none; }
+.q-switch:disabled::after, .q-switch[aria-disabled="true"]::after { box-shadow: none; }
 
 /* ---------- Tab bar (fluid) ----------
    The same fluid move as the segmented control: the pill sets off slowly, speeds up and lands
@@ -531,8 +688,8 @@ html.q-theming * { transition: none !important; }
 /* ---------- Reduced motion: keep fades only ---------- */
 @media (prefers-reduced-motion: reduce) {
   .q-breath, .q-breath-list > *, .q-toast { animation-name: q-fade; animation-duration: var(--dur-quick); }
-  .q-press:active, .q-btn:active, .q-card--tap:active, .q-chip:active { transform: none; }
-  .q-chip::before, .q-switch::after { transition-duration: 1ms; }
+  .q-press:active, .q-btn:active, .q-card--tap:active, .q-chip:active, .q-topbar__back:active, .q-iconbtn:active, .q-check:active, .q-checkrow__main:active { transform: none; }
+  .q-chip::before, .q-switch::after, .q-check svg, .q-strike, .q-checkrow__title, .q-checkrow__value { transition-duration: 1ms; }
   .q-skeleton, .q-milestone__wave, .q-milestone > * { animation: none; }
   .q-milestone__check path { animation-duration: 1ms; }
   .q-field__chr { transition-delay: 0s; }

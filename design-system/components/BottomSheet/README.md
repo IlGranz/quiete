@@ -10,6 +10,16 @@ The bottom sheet brings a short task up from the bottom edge without leaving the
 
 **What you provide**: one to three short pages, a clear last action ("Done").
 
+**States**
+- normal: open: the panel covers the lower part of the screen over a scrim.
+- on: none: it is either open or not in the page.
+- pressed: none: the panel follows the finger while dragged, there is no squash.
+- disabled: none: close and action buttons are normal buttons, see Button.
+- focus: focus stays inside the sheet while it is open; the global focus ring (3px `focus`, 2px offset), shown for keyboard focus only.
+- error: none: it has no error state.
+- loading: none: it never waits for anything.
+- empty: none: it has nothing to be empty of.
+
 **Do**
 - Use it for quick choices and short flows that belong to the current screen.
 

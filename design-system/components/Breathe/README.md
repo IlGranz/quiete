@@ -4,6 +4,16 @@ Breathe is the Quiete loader, everywhere something is loading: screens, sections
 
 **Motion**: points sit on a Fibonacci sphere; each frame they are pushed along their normal by the breath (+9% at full inhale) and two travelling ripples, the sphere turns slowly on a tilted axis, and the points are drawn in depth layers (far ones faint and small). It pauses when off screen or in a hidden tab. With reduced motion it draws one still frame that only fades gently.
 
+**States**
+- normal: none: it only exists while something is loading.
+- on: none: it has no on/off state.
+- pressed: none: it is not interactive.
+- disabled: none: it is not interactive.
+- focus: none: it is not interactive.
+- error: none: it has no error state.
+- loading: a particle cloud that breathes (the whole component).
+- empty: none: it has nothing to be empty of.
+
 **Do**
 - Use it when the wait is longer than about half a second: a list loading, a sync, an import.
 - Pair it with a short line of text that says what is loading.

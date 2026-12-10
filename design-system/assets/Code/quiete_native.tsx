@@ -68,6 +68,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withDelay,
+  withRepeat,
   withSequence,
   withTiming,
   type SharedValue,
@@ -117,12 +118,14 @@ export const qTokens = quiete as unknown as {
   themes: Record<QThemeName, QColors>;
   space: Record<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, number>;
   radius: { sm: number; md: number; lg: number; xl: number; full: number };
+  border: { control: number };
   duration: { instant: number; quick: number; letter: number; base: number; slow: number; gentle: number; stagger: number };
   easing: Record<'soft' | 'glide' | 'settle' | 'exit' | 'sheet' | 'fluid', [number, number, number, number]>;
 };
 const S = qTokens.space;
 const R = qTokens.radius;
 const D = qTokens.duration;
+const B = qTokens.border;
 const ease = (k: keyof typeof qTokens.easing) => {
   const [a, b, c, d] = qTokens.easing[k];
   return Easing.bezier(a, b, c, d);
@@ -287,16 +290,27 @@ export function QGround({ color, children }: { color: string; children: React.Re
  *  A completed tap plays `haptic` (light by default; null for none). A touch that turns into a
  *  scroll never completes, so scrolling stays silent. */
 export function QPressable({
-  onPress, children, style, disabled, squash = [1.02, 0.94], onPressedChange, accessibilityLabel, accessibilityRole = 'button', haptic: kind = 'light',
+  onPress, children, style, disabled, squash = [1.02, 0.94], onPressedChange, accessibilityLabel, accessibilityRole = 'button', checked, selected, hitSlop, frame, onTouchAt, haptic: kind = 'light',
 }: {
   onPress?: () => void;
   children: React.ReactNode;
-  style?: StyleProp<ViewStyle>;
+  style?: React.ComponentProps<typeof Animated.View>['style'];
   disabled?: boolean;
   squash?: [number, number];
   onPressedChange?: (down: boolean) => void;
   accessibilityLabel?: string;
-  accessibilityRole?: 'button' | 'tab' | 'switch' | 'none';
+  accessibilityRole?: 'button' | 'tab' | 'switch' | 'checkbox' | 'none';
+  /** For a switch or a checkbox: whether it is on. */
+  checked?: boolean;
+  /** For a choice (a chip): whether it is picked. */
+  selected?: boolean;
+  /** Style of the outer touch area (its size and place in the layout); `style` is the drawn,
+   *  squashing part inside it. */
+  frame?: StyleProp<ViewStyle>;
+  /** Where the finger went down, in the control's own coordinates. */
+  onTouchAt?: (at: { x: number; y: number }) => void;
+  /** Extra touch area around a control drawn smaller than 44px (Quiete: minimum touch target 44 × 44). */
+  hitSlop?: number;
   haptic?: QHaptic | null;
 }) {
   const { reduce, haptic } = useQ();
@@ -311,12 +325,14 @@ export function QPressable({
   return (
     <Pressable
       onPress={onPress ? () => { haptic(kind); onPress(); } : undefined}
-      onPressIn={() => set(true)}
+      onPressIn={(e) => { set(true); onTouchAt?.({ x: e.nativeEvent.locationX, y: e.nativeEvent.locationY }); }}
       onPressOut={() => set(false)}
       disabled={disabled}
+      hitSlop={hitSlop}
+      style={frame}
       accessibilityRole={accessibilityRole === 'none' ? undefined : accessibilityRole}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityState={{ disabled: !!disabled, ...(checked !== undefined ? { checked } : null), ...(selected !== undefined ? { selected } : null) }}
     >
       <Animated.View style={[style, anim]}>{children}</Animated.View>
     </Pressable>
@@ -360,6 +376,7 @@ export function QButton({
       onPressedChange={setDown}
       haptic={haptic !== undefined ? haptic : variant === 'primary' || variant === 'danger' ? 'medium' : 'light'}
       squash={variant === 'ghost' ? [0.97, 0.97] : [1.02, 0.94]}
+      hitSlop={small ? 2 : undefined}
       accessibilityLabel={label}
       style={[
         {
@@ -471,52 +488,313 @@ export function QHalo({ on, radius = R.lg, strength = 1, children, style }: {
   );
 }
 
+/* ---------------------------------------------------------------- Choice style */
+
+/** The one look of a choice control: the chip, the check box and any done tick read it from here, so
+ *  changing it changes all of them. Off it is raised (`shadow-clay-sm`) on `surface` with a
+ *  `line-strong` border (Quiete: "other controls with a border use line-strong"); on it sinks
+ *  (`shadow-clay-pressed`) on `accent-soft`, the border takes the fill's color and the ink turns
+ *  `accent-ink`: several signals, not color alone. The border keeps its width (`border-control`) in
+ *  both states, so nothing moves. */
+export function qChoice(c: QColors, on: boolean) {
+  return {
+    box: { backgroundColor: on ? c.accentSoft : c.surface, borderWidth: B.control, borderColor: on ? c.accentSoft : c.lineStrong } as ViewStyle,
+    clay: qClay(on ? c.shadowClayPressed : c.shadowClaySm),
+    ink: on ? c.accentInk : c.ink,
+  };
+}
+/** Disabled, the same for every control (Quiete, States): opacity 0.4 and no shadow. */
+const DISABLED: ViewStyle = { opacity: 0.4 };
+
 /* ---------------------------------------------------------------- Chip */
 
-/** Filter chip: raised when off; on, it sinks and accent-soft spreads like a drop from the finger. */
-export function QChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  const { c, reduce, haptic } = useQ();
+/** A filter or a choice. Its look comes from qChoice; on, accent-soft spreads like a drop from
+ *  where the finger touched while the border turns with it. Drawn 40px tall, touchable on 44px.
+ *  A long label wraps inside the chip instead of being cut. */
+export function QChip({ label, on, onPress, disabled }: { label: string; on: boolean; onPress: () => void; disabled?: boolean }) {
+  const { c, reduce } = useQ();
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const v = useSharedValue(on ? 1 : 0);
   useEffect(() => {
     v.value = reduce ? (on ? 1 : 0) : withTiming(on ? 1 : 0, { duration: D.slow, easing: qEase.soft });
   }, [on, reduce, v]);
+  const off = qChoice(c, false), sel = qChoice(c, true), look = on ? sel : off;
   const x = at?.x ?? size.w / 2, y = at?.y ?? size.h / 2;
   const reach = Math.hypot(Math.max(x, size.w - x), Math.max(y, size.h - y)) * 1.1;
   const drop = useAnimatedStyle(() => ({ transform: [{ scale: v.value }] }));
+  const edge = useAnimatedStyle(() => ({ borderColor: interpolateColor(v.value, [0, 1], [off.box.borderColor as string, sel.box.borderColor as string]) }));
   const check = useAnimatedStyle(() => ({ width: 16 * v.value, marginRight: 6 * v.value }));
-  const clay = qClay(on ? c.shadowClayPressed : c.shadowClaySm);
   return (
-    <Pressable
-      onPress={() => { haptic('light'); onPress(); }}
-      onPressIn={(e) => setAt({ x: e.nativeEvent.locationX, y: e.nativeEvent.locationY })}
-      accessibilityRole="button"
-      accessibilityState={{ selected: on }}
+    <QPressable
+      onPress={onPress}
+      onTouchAt={setAt}
+      disabled={disabled}
+      selected={on}
+      hitSlop={2}
       accessibilityLabel={label}
-      onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+      frame={{ alignSelf: 'flex-start', maxWidth: '100%' }}
       style={[
-        { alignSelf: 'flex-start', minHeight: 40, paddingHorizontal: S[4], borderRadius: R.full, backgroundColor: c.surface, overflow: 'hidden', flexDirection: 'row', alignItems: 'center' },
-        clay.outer,
+        { minHeight: 40, paddingHorizontal: S[4], borderRadius: R.full, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', backgroundColor: off.box.backgroundColor, borderWidth: B.control },
+        disabled ? DISABLED : look.clay.outer,
+        edge,
       ]}
     >
-      <QClayInset shadow={clay.inset} radius={R.full} />
+      <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} />
+      <QClayInset shadow={disabled ? null : look.clay.inset} radius={R.full} />
       <Animated.View
         pointerEvents="none"
-        style={[{ position: 'absolute', left: x - reach, top: y - reach, width: reach * 2, height: reach * 2, borderRadius: reach, backgroundColor: c.accentSoft }, drop]}
+        style={[{ position: 'absolute', left: x - reach, top: y - reach, width: reach * 2, height: reach * 2, borderRadius: reach, backgroundColor: sel.box.backgroundColor }, drop]}
       />
       <Animated.View style={[{ height: 16, overflow: 'hidden' }, check]}>
-        <DrawnCheck color={c.accentInk} size={16} progress={1} />
+        <DrawnCheck color={sel.ink} size={16} progress={1} />
       </Animated.View>
-      <Text style={[qText.callout, qFont('600'), { fontSize: 14, lineHeight: 20, color: on ? c.accentInk : c.ink }]}>{label}</Text>
-    </Pressable>
+      <Text style={[qText.callout, qFont('600'), { flexShrink: 1, fontSize: 14, lineHeight: 20, paddingVertical: S[2] - B.control, color: look.ink }]}>{label}</Text>
+    </QPressable>
   );
 }
+
+/* ---------------------------------------------------------------- Check */
+
+/** The check box: 28px, radius-sm, the qChoice look; on, an accent-ink check settles in (dur-base,
+ *  ease-settle). On its own it is only the drawing: put it in a QCheckRow, or in your own QPressable
+ *  with accessibilityRole "checkbox". */
+export function QCheck({ on, disabled }: { on: boolean; disabled?: boolean }) {
+  const { c, reduce } = useQ();
+  const v = useSharedValue(on ? 1 : 0);
+  useEffect(() => {
+    v.value = reduce ? (on ? 1 : 0) : withTiming(on ? 1 : 0, { duration: D.base, easing: qEase.settle });
+  }, [on, reduce, v]);
+  const mark = useAnimatedStyle(() => ({ opacity: Math.min(1, v.value * 2), transform: [{ scale: 0.4 + 0.6 * v.value }] }));
+  const look = qChoice(c, on);
+  return (
+    <View style={[{ width: 28, height: 28, borderRadius: R.sm, alignItems: 'center', justifyContent: 'center' }, look.box, disabled ? DISABLED : look.clay.outer]}>
+      <QClayInset shadow={disabled ? null : look.clay.inset} radius={R.sm} />
+      <Animated.View style={mark}>
+        <DrawnCheck color={qChoice(c, true).ink} size={18} progress={1} />
+      </Animated.View>
+    </View>
+  );
+}
+
+/** Text that a 2px line crosses out, drawn from left to right while the text fades to ink-muted
+ *  (dur-slow, ease-soft), as in the first Pasti e spesa. `strike` draws the line, `muted` only
+ *  fades the text. The line sits at 55% of the text's own height. */
+export function QStrike({ text, style, strike, muted, frame }: { text: string; style?: StyleProp<TextStyle>; strike: boolean; muted: boolean; frame?: StyleProp<ViewStyle> }) {
+  const { c, reduce } = useQ();
+  const [line, setLine] = useState<{ y: number; h: number } | null>(null);
+  const draw = useSharedValue(strike ? 1 : 0);
+  const fade = useSharedValue(muted ? 1 : 0);
+  useEffect(() => {
+    const t = { duration: D.slow, easing: qEase.soft };
+    draw.value = reduce ? (strike ? 1 : 0) : withTiming(strike ? 1 : 0, t);
+    fade.value = reduce ? (muted ? 1 : 0) : withTiming(muted ? 1 : 0, t);
+  }, [strike, muted, reduce, draw, fade]);
+  const ink = useAnimatedStyle(() => ({ color: interpolateColor(fade.value, [0, 1], [c.ink, c.inkMuted]) }));
+  const bar = useAnimatedStyle(() => ({
+    transform: [{ scaleX: draw.value }],
+    backgroundColor: interpolateColor(fade.value, [0, 1], [c.ink, c.inkMuted]),
+  }));
+  return (
+    <View style={frame}>
+      <Animated.Text style={[style, ink]} onLayout={(e) => setLine({ y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height })}>{text}</Animated.Text>
+      {line ? (
+        <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, top: line.y + line.h * 0.55 - 1, height: 2, transformOrigin: 'left' }, bar]} />
+      ) : null}
+    </View>
+  );
+}
+
+/** A list row you tick: the whole row is the target (at least 56px), a light haptic, a 1px `line`
+ *  under it except on the last row. `strike`: on crosses the title and value out (bought).
+ *  `muted` fades the text without a line (default: muted when struck). `trailing` sits after the
+ *  row, outside its target (an icon button). */
+export function QCheckRow({
+  title, meta, value, on, onPress, strike, muted, trailing, last, disabled,
+}: {
+  title: string;
+  meta?: string;
+  value?: string;
+  on: boolean;
+  onPress: () => void;
+  strike?: boolean;
+  muted?: boolean;
+  trailing?: React.ReactNode;
+  last?: boolean;
+  disabled?: boolean;
+}) {
+  const { c } = useQ();
+  const struck = !!strike && on;
+  const faded = muted ?? struck;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }}>
+      <QPressable
+        onPress={onPress}
+        disabled={disabled}
+        squash={[0.99, 0.97]}
+        accessibilityRole="checkbox"
+        checked={on}
+        accessibilityLabel={`${title}${value ? ', ' + value : ''}`}
+        frame={{ flex: 1 }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: S[3], minHeight: 56, paddingVertical: S[2] }}
+      >
+        <QCheck on={on} disabled={disabled} />
+        <View style={{ flex: 1 }}>
+          <QStrike text={title} style={[qText.body, qFont('600')]} strike={struck} muted={faded} frame={{ alignSelf: 'flex-start' }} />
+          {meta ? <Text numberOfLines={1} style={[qText.caption, { color: c.inkMuted }]}>{meta}</Text> : null}
+        </View>
+        {value ? <QStrike text={value} style={[qText.callout, qFont('700'), { fontVariant: ['tabular-nums'] }]} strike={struck} muted={faded} /> : null}
+      </QPressable>
+      {trailing}
+    </View>
+  );
+}
+
+/* ---------------------------------------------------------------- Icon button and stepper */
+
+export type QIconName = 'plus' | 'minus' | 'close' | 'check';
+function DrawnIcon({ name, color, size }: { name: QIconName; color: string; size: number }) {
+  if (name === 'plus') return <Plus color={color} size={size} />;
+  if (name === 'minus') return <Minus color={color} size={size} />;
+  if (name === 'close') return <CloseX color={color} size={size} />;
+  return <DrawnCheck color={color} size={size} progress={1} />;
+}
+
+/** A 44px round button with one 20px icon: raised like a small button (shadow-clay-sm), or `flat`
+ *  (no fill, no shadow) inside a row. Always has a label for screen readers. */
+export function QIconButton({ icon, label, onPress, color, flat, disabled, haptic }: {
+  icon: QIconName | ((color: string, size: number) => React.ReactNode);
+  label: string;
+  onPress: () => void;
+  color?: string;
+  flat?: boolean;
+  disabled?: boolean;
+  haptic?: QHaptic | null;
+}) {
+  const { c } = useQ();
+  const ink = color ?? c.ink;
+  const clay = qClay(flat || disabled ? null : c.shadowClaySm);
+  return (
+    <QPressable
+      onPress={onPress}
+      disabled={disabled}
+      haptic={haptic}
+      squash={[0.94, 0.94]}
+      accessibilityLabel={label}
+      style={[{ width: 44, height: 44, borderRadius: R.full, alignItems: 'center', justifyContent: 'center', backgroundColor: flat ? 'transparent' : c.surface }, clay.outer, disabled ? DISABLED : null]}
+    >
+      <QClayInset shadow={clay.inset} radius={R.full} />
+      {typeof icon === 'function' ? icon(ink, 20) : <DrawnIcon name={icon} color={ink} size={20} />}
+    </QPressable>
+  );
+}
+
+/** How many: − value +. The value is clamped between `min` (default 0) and `max` (none by
+ *  default); at a limit its button is disabled. `collapse`: at `min` only + shows (the item is not
+ *  there yet, and the screen stays calm). The value is number-md with tabular figures, so it never
+ *  jumps; − is ink-muted, + accent-ink. */
+export function QStepper({
+  value, onChange, min = 0, max, step = 1, collapse, label, minusLabel, plusLabel, valueLabel, format,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  collapse?: boolean;
+  /** What is counted, for the default screen-reader labels. */
+  label: string;
+  minusLabel?: string;
+  plusLabel?: string;
+  valueLabel?: string;
+  format?: (value: number) => string;
+}) {
+  const { c } = useQ();
+  const atMin = value <= min;
+  const atMax = max !== undefined && value >= max;
+  const set = (v: number) => onChange(Math.min(max ?? Infinity, Math.max(min, v)));
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S[1] }}>
+      {collapse && atMin ? null : (
+        <>
+          <QIconButton icon="minus" label={minusLabel ?? `Diminuisci ${label}`} color={c.inkMuted} disabled={atMin} onPress={() => set(value - step)} />
+          <Text accessibilityLabel={valueLabel ?? `${label}: ${value}`} style={[qText.numberMd, { color: c.ink, minWidth: 32, textAlign: 'center', fontVariant: ['tabular-nums'] }]}>
+            {format ? format(value) : value}
+          </Text>
+        </>
+      )}
+      <QIconButton icon="plus" label={plusLabel ?? `Aumenta ${label}`} color={c.accentInk} disabled={atMax} onPress={() => set(value + step)} />
+    </View>
+  );
+}
+
+/* ---------------------------------------------------------------- Badge, label, empty state, skeleton */
+
+/** A count: a pill in accent-ink with on-accent tabular figures, hidden at 0, "99+" above 99.
+ *  With children (a 24px icon) it sits on the icon's top right. */
+export function QBadge({ n, children }: { n: number; children?: React.ReactNode }) {
+  const { c } = useQ();
+  const pill = n > 0 ? (
+    <View style={[{ minWidth: 20, height: 18, paddingHorizontal: 5, borderRadius: R.full, backgroundColor: c.accentInk, alignItems: 'center', justifyContent: 'center' }, children ? { position: 'absolute', top: -6, left: 14 } : null]}>
+      <Text style={[qText.label, { letterSpacing: 0, color: c.onAccent, fontVariant: ['tabular-nums'] }]}>{n > 99 ? '99+' : n}</Text>
+    </View>
+  ) : null;
+  return children ? <View>{children}{pill}</View> : pill;
+}
+
+/** A group label ("OGGI", "COLAZIONE"): `label` type, uppercase, ink-muted. Only to label groups. */
+export function QLabel({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
+  const { c } = useQ();
+  return <Text accessibilityRole="header" style={[qText.label, { textTransform: 'uppercase', color: c.inkMuted }, style]}>{children}</Text>;
+}
+
+/** An empty screen or list: a title in title-2, a kind sentence in ink-muted, and at most one action. */
+export function QEmpty({ title, text, action }: { title: string; text?: string; action?: { label: string; onPress: () => void } }) {
+  const { c } = useQ();
+  return (
+    <View style={{ alignItems: 'center', padding: S[6], gap: S[2] }}>
+      <Text accessibilityRole="header" style={[qText.title2, { color: c.ink, textAlign: 'center' }]}>{title}</Text>
+      {text ? <Text style={[qText.body, { color: c.inkMuted, textAlign: 'center' }]}>{text}</Text> : null}
+      {action ? <QButton variant="soft" label={action.label} onPress={action.onPress} style={{ marginTop: S[1], alignSelf: 'center' }} /> : null}
+    </View>
+  );
+}
+
+/** Loading rows whose shape is known: blocks on surface-sunken that breathe (opacity 0.55 to 1 in
+ *  dur-gentle, ease-soft), each row a little later than the one above, so a slow wave runs down the
+ *  list. `box`: a 28px square at the start of each row, like a QCheckRow. Still with reduced motion. */
+export function QSkeleton({ rows = 6, box, label = 'Caricamento' }: { rows?: number; box?: boolean; label?: string }) {
+  return (
+    <View accessibilityRole="progressbar" accessibilityLabel={label} style={{ gap: S[3] }}>
+      {Array.from({ length: rows }, (_, i) => <SkeletonRow key={i} i={i} box={box} />)}
+    </View>
+  );
+}
+function SkeletonRow({ i, box }: { i: number; box?: boolean }) {
+  const { c, reduce } = useQ();
+  const v = useSharedValue(0.55);
+  useEffect(() => {
+    if (reduce) return;
+    v.value = withRepeat(withSequence(
+      withTiming(0.55, { duration: i * 120 }),
+      withTiming(1, { duration: D.gentle, easing: qEase.soft }),
+      withTiming(0.55, { duration: D.gentle, easing: qEase.soft }),
+    ), -1, false);
+  }, [i, reduce, v]);
+  const a = useAnimatedStyle(() => ({ opacity: v.value }));
+  return (
+    <Animated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: S[3], height: 56 }, a]}>
+      {box ? <View style={{ width: 28, height: 28, borderRadius: R.sm, backgroundColor: c.surfaceSunken }} /> : null}
+      <View style={{ flex: 1, height: 16, borderRadius: R.full, backgroundColor: c.surfaceSunken, marginRight: i % 2 ? S[8] : S[4] }} />
+    </Animated.View>
+  );
+}
+
 
 /* ---------------------------------------------------------------- Switch */
 
 /** Turns a setting on and off at once. The thumb stretches while pressed and settles on release. */
-export function QSwitch({ value, onValueChange, label }: { value: boolean; onValueChange: (v: boolean) => void; label: string }) {
+export function QSwitch({ value, onValueChange, label, disabled }: { value: boolean; onValueChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   const { c, reduce, haptic } = useQ();
   const on = useSharedValue(value ? 1 : 0);
   const press = useSharedValue(0);
@@ -533,24 +811,26 @@ export function QSwitch({ value, onValueChange, label }: { value: boolean; onVal
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: value }}
+      accessibilityState={{ checked: value, disabled: !!disabled }}
+      disabled={disabled}
+      hitSlop={5}
       onPress={() => { haptic('light'); onValueChange(!value); }}
       onPressIn={() => { press.value = withTiming(1, { duration: D.quick, easing: qEase.soft }); }}
       onPressOut={() => { press.value = withTiming(0, { duration: D.base, easing: qEase.settle }); }}
       style={[
         { width: 56, height: 34, borderRadius: R.full, backgroundColor: value ? c.accent : c.surfaceSunken },
-        trackClay.outer,
+        disabled ? DISABLED : trackClay.outer,
       ]}
     >
-      <QClayInset shadow={trackClay.inset} radius={R.full} />
+      <QClayInset shadow={disabled ? null : trackClay.inset} radius={R.full} />
       <Animated.View
         style={[
           { position: 'absolute', top: 4, left: 4, height: 26, borderRadius: R.full, backgroundColor: c.surfaceRaised },
-          thumbClay.outer,
+          disabled ? null : thumbClay.outer,
           thumb,
         ]}
       >
-        <QClayInset shadow={thumbClay.inset} radius={R.full} />
+        <QClayInset shadow={disabled ? null : thumbClay.inset} radius={R.full} />
       </Animated.View>
     </Pressable>
   );
@@ -707,7 +987,7 @@ export function QField({
               minHeight: multiline ? 140 : 44,
               paddingHorizontal: 12,
               paddingVertical: 11,
-              borderWidth: 1.5,
+              borderWidth: B.control,
               borderColor: border,
               borderRadius: R.md,
               textAlignVertical: multiline ? 'top' : 'center',
@@ -1058,8 +1338,11 @@ function breatheBase(n: number): BreatheBase {
 /** The Quiete loader: a cloud of points on a slowly turning sphere that breathes in and out
  *  (one breath every 4.2 s) while two ripples travel over it. Pair it with a line of text. */
 export function QBreathe({
-  size = 160, color, spin = 1, count, running = true, style,
+  size = 160, color, spin = 1, count, running = true, style, label,
 }: {
+  /** When it stands for loading on its own, what is loading (read as a progress bar). Leave it out
+   *  inside a control that already says so (the loading button). */
+  label?: string;
   size?: number;
   /** accent-ink by default. */
   color?: string;
@@ -1131,7 +1414,7 @@ export function QBreathe({
     return rec.finishRecordingAsPicture();
   });
   return (
-    <Canvas style={StyleSheet.flatten([{ width: size, height: size }, style])} pointerEvents="none" accessibilityElementsHidden>
+    <Canvas style={StyleSheet.flatten([{ width: size, height: size }, style])} pointerEvents="none" accessibilityElementsHidden={!label} accessible={!!label} accessibilityRole={label ? 'progressbar' : undefined} accessibilityLabel={label}>
       <Picture picture={picture} />
     </Canvas>
   );
@@ -1278,7 +1561,7 @@ function metaball(x1: number, y1: number, r1: number, x2: number, y2: number, r2
  *  it dark and makes it read confirmLabel while a round close button melts out of its right end
  *  and comes clean away. The second tap confirms; the close button disarms it. */
 export function QDeleteButton({
-  onConfirm, label = 'Delete', confirmLabel = 'Confirm', cancelLabel = 'Cancel',
+  onConfirm, label = 'Elimina', confirmLabel = 'Conferma', cancelLabel = 'Annulla',
 }: { onConfirm: () => void; label?: string; confirmLabel?: string; cancelLabel?: string }) {
   const { c, reduce, haptic } = useQ();
   const [armed, setArmed] = useState(false);
@@ -1508,7 +1791,7 @@ export function QSheet({
   return (
     <Modal transparent visible={mounted} animationType="none" onRequestClose={close} statusBarTranslucent>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }, scrim]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => { haptic('light'); close(); }} accessibilityLabel="Close" accessibilityRole="button" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => { haptic('light'); close(); }} accessibilityLabel="Chiudi" accessibilityRole="button" />
       </Animated.View>
       <Animated.View
         {...pan.panHandlers}
@@ -1567,7 +1850,7 @@ export type QStackItem = { key: string; title: string; meta?: string };
 /** The last few things added. The new card flies out of the add button into the bottom slot,
  *  the others slide up one slot, the oldest leaves upwards. */
 export function QBlurStack({
-  items, onAdd, rows = 3, row = 76, addLabel = 'Add', addIcon,
+  items, onAdd, rows = 3, row = 76, addLabel = 'Aggiungi', addIcon,
 }: {
   /** All the items, oldest first; the last `rows` are shown. */
   items: QStackItem[];
@@ -1648,6 +1931,18 @@ function StackCard({ item, slot, row, width, height, fresh }: { item: QStackItem
         {item.meta ? <Text numberOfLines={1} style={[qText.caption, { color: c.inkMuted }]}>{item.meta}</Text> : null}
       </Animated.View>
     </Animated.View>
+  );
+}
+function Minus({ color, size }: { color: string; size: number }) {
+  const path = useMemo(() => {
+    const s = size / 24, p = Skia.PathBuilder.Make();
+    p.moveTo(5 * s, 12 * s); p.lineTo(19 * s, 12 * s);
+    return p.detach();
+  }, [size]);
+  return (
+    <Canvas style={{ width: size, height: size }} pointerEvents="none">
+      <Path path={path} color={color} style="stroke" strokeWidth={2.25 * size / 24} strokeCap="round" />
+    </Canvas>
   );
 }
 function Plus({ color, size }: { color: string; size: number }) {

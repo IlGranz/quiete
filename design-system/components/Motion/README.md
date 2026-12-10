@@ -4,6 +4,16 @@ The rules and exact values are in the **Motion** section; Press, Drop and the Fl
 
 **What you provide**: the element to animate and its starting point (the finger, the tapped card). The ready-made classes are `q-breath`, `q-breath-list`, `q-press`, `q-exit` and `q-milestone` in `bundle.css`.
 
+**States**
+- normal: the moves themselves (Breath, Press, Drop, …); the page shows each one.
+- on: none: it has no on/off state.
+- pressed: the Press move, see the page.
+- disabled: none: motion is not a control.
+- focus: none: motion is not a control.
+- error: none: it has no error state.
+- loading: none: it never waits for anything.
+- empty: none: it has nothing to be empty of.
+
 **Do**
 - Keep the Milestone for real moments (workout finished, record, first recipe saved): if it happens on every tap it stops being special.
 - Respect "reduce motion": only fades remain.

@@ -10,10 +10,10 @@ const js = fs.readFileSync(path.join(proj, 'components/bundle.js'), 'utf8');
 if (/<\/script|<!--/i.test(js)) throw new Error('bundle.js must not contain a closing script tag or an HTML comment opener');
 const comps = [
   ['Buttons', 'Button'], ['Loading button', 'LoadingButton'], ['Delete button', 'DeleteButton'],
-  ['Cards', 'Card'], ['Bottom sheet', 'BottomSheet'], ['Text fields', 'Field'], ['Chips', 'Chip'],
+  ['Cards', 'Card'], ['Bottom sheet', 'BottomSheet'], ['Text fields', 'Field'], ['Chips', 'Chip'], ['Check', 'Check'], ['Icon button', 'IconButton'], ['Stepper', 'Stepper'], ['Badge', 'Badge'], ['Section label', 'Label'],
   ['Switch', 'Switch'], ['Segment', 'Segment'], ['Tab bar', 'TabBar'], ['Top bar', 'TopBar'], ['Theme switch', 'ThemeSwitch'],
   ['Toast', 'Toast'], ['Breathe loader', 'Breathe'], ['Motion', 'Motion'], ['Blur stack', 'BlurStack'],
-  ['Finish wave', 'FinishWave'],
+  ['Finish wave', 'FinishWave'], ['Halo', 'Halo'], ['Empty state', 'Empty'], ['Skeleton', 'Skeleton'],
 ];
 const sections = comps.map(([title, c]) => {
   const html = fs.readFileSync(path.join(proj, 'components', c, 'preview.html'), 'utf8').split('\n').slice(1).join('\n');

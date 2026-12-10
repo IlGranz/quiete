@@ -120,6 +120,9 @@ export const quiete = {
     "xl": 32,
     "full": 999
   },
+  "border": {
+    "control": 1.5
+  },
   "duration": {
     "instant": 100,
     "quick": 180,

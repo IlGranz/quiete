@@ -24,6 +24,7 @@
   --radius-lg: 24px;
   --radius-xl: 32px;
   --radius-full: 999px;
+  --border-control: 1.5px;
   --dur-instant: 100ms;
   --dur-quick: 180ms;
   --dur-letter: 260ms;

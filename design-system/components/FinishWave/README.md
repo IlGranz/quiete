@@ -12,6 +12,16 @@ With reduced motion the haze and the summary simply fade in.
 
 **What you provide**: the trigger, the summary content, what Done does.
 
+**States**
+- normal: the quiet screen before the wave.
+- on: none: the wave runs once and ends; `is-finishing` is its running state.
+- pressed: none: it is not a control.
+- disabled: none: it is not a control.
+- focus: none: it is not a control.
+- error: none: it has no error state.
+- loading: none: it never waits for anything.
+- empty: none: it has nothing to be empty of.
+
 **Do**
 - Start it from the button that ends the task, so the wave comes out of the finger.
 - Keep the summary short: one big number and two to four lines.

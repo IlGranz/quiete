@@ -11,6 +11,16 @@ With reduced motion the halo just switches on and off, with no breath.
 
 **What you provide**: the card, and when its task is complete.
 
+**States**
+- normal: the card as it is, no glow.
+- on: the task is complete: a glow breathes in, then settles into a faint steady halo (`is-on`).
+- pressed: none: it is not a control; the card has its own states.
+- disabled: none: it is not a control.
+- focus: none: it is not a control.
+- error: none: it has no error state.
+- loading: none: it never waits for anything.
+- empty: none: it has nothing to be empty of.
+
 **Do**
 - Use it on the card that owns the task, the moment its last step is done.
 - Keep the card's own completed state (a check in the header, the done rows) next to it: the halo adds to it, it does not replace it.

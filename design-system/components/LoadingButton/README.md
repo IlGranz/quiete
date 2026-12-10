@@ -8,6 +8,16 @@ The loading button shows the whole life of an action in one place: its label shr
 
 **What you provide**: a verb label, the task, short done and error texts.
 
+**States**
+- normal: a button that shows its label.
+- on: none: after a success the button shows "done", which is the loading cycle (see loading).
+- pressed: the Press squash, then the Morph starts.
+- disabled: none: while it works it ignores touches (`pointer-events: none`), there is no separate disabled look.
+- focus: the global focus ring (3px `focus`, 2px offset), shown for keyboard focus only.
+- error: an alert icon in `danger` with a status line under it, then the button grows back after 1.5 seconds.
+- loading: the label shrinks into a clay circle with the Breathe particle cloud, then a check on success.
+- empty: none: it has nothing to be empty of.
+
 **Do**
 - Use it for actions that take between half a second and a few seconds (saving, syncing, sending).
 - Keep the status line to a few words; it disappears with the button's return.

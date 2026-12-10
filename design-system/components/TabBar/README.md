@@ -6,6 +6,16 @@ The bottom navigation bar is a clay pill on `surface` (`shadow-clay`), with an `
 
 **What you provide**: the items (icon + label), the active item, the navigation.
 
+**States**
+- normal: a clay pill with the tabs and the moving pill on the active one.
+- on: the active tab is the state itself (`aria-selected`), see Structure.
+- pressed: the touched tab sinks to 0.96.
+- disabled: none: a section that is not available is not shown.
+- focus: the global focus ring (3px `focus`, 2px offset), shown for keyboard focus only. Arrow keys move the selection.
+- error: none: it has no error state.
+- loading: none: it never waits for anything.
+- empty: none: it has nothing to be empty of.
+
 **Do**
 - Detach it from the edges: `space-4` margin on the sides and above the bottom safe area.
 - One-word labels.

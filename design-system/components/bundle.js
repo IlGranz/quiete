@@ -31,12 +31,20 @@
   }
   // A click, not a pointerdown: a touch that turns into a scroll never clicks, so scrolling stays silent.
   doc.addEventListener('click', function (e) {
-    var n = e.target.closest && e.target.closest('[data-q-haptic], .q-btn, .q-chip, .q-switch, .q-card--tap, .q-press');
+    var n = e.target.closest && e.target.closest('[data-q-haptic], .q-btn, .q-chip, .q-switch, .q-check, .q-checkrow__main, .q-iconbtn, .q-topbar__back, .q-card--tap, .q-press');
     if (!n || n.disabled || n.getAttribute('aria-disabled') === 'true') return;
     if (n.hasAttribute('data-q-haptic')) return haptic(n.getAttribute('data-q-haptic'));
     // these play their own haptics, which depend on their state
     if (n.closest('.q-morph, .q-melt, .q-segment, .q-tabbar, .q-themeswitch, [data-q-finish], [data-q-next], [data-q-prev]')) return;
     haptic(n.matches('.q-btn--primary, .q-btn--danger') ? 'medium' : 'light');
+  });
+  // The Drop: a chip's accent-soft opens from where the finger touched. Without coordinates it starts from the center.
+  doc.addEventListener('pointerdown', function (e) {
+    var c = e.target.closest && e.target.closest('.q-chip');
+    if (!c) return;
+    var r = c.getBoundingClientRect();
+    c.style.setProperty('--x', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--y', (e.clientY - r.top) + 'px');
   });
   // One hidden SVG holds the shared filters (gooey join, vertical motion blur levels).
   var BLUR_LEVELS = 10;
@@ -701,7 +709,65 @@
     return { fit: fit };
   }
 
+  /* ---------- Stepper: [-] value [+] ----------
+     The state lives in the element: data-q-value, data-q-min (default 0), data-q-max (none = no
+     limit), data-q-increment (default 1), data-q-collapse. Buttons carry data-q-step="-1|1".
+     A click on a button (any .q-stepper, also ones added later) moves the value, clamps it, updates
+     the disabled buttons and dispatches q-change with detail.value. The haptic comes from the
+     click listener above; a button at its limit is disabled, so it stays silent. */
+  function stepper(el) {
+    var out = el.querySelector('.q-stepper__value');
+    function num(a, d) { var v = parseFloat(el.getAttribute(a)); return isNaN(v) ? d : v; }
+    function limits() {
+      return { min: num('data-q-min', 0), max: el.hasAttribute('data-q-max') ? num('data-q-max', Infinity) : Infinity, inc: num('data-q-increment', 1) || 1 };
+    }
+    function clamp(v, l) { return Math.round(Math.min(l.max, Math.max(l.min, v)) * 1e6) / 1e6; }
+    function sync() {
+      var l = limits(), v = clamp(num('data-q-value', l.min), l);
+      el.setAttribute('data-q-value', String(v));
+      if (out) out.textContent = String(v);
+      each(el, 'button[data-q-step]', function (b) {
+        b.disabled = parseFloat(b.getAttribute('data-q-step')) < 0 ? v <= l.min : v >= l.max;
+      });
+      var collapsed = el.hasAttribute('data-q-collapse') && v <= l.min;
+      // keep the focus on the + button when the - button disappears under it
+      if (collapsed && !el.classList.contains('is-collapsed') && doc.activeElement && el.contains(doc.activeElement)) {
+        var plus = el.querySelector('[data-q-step="1"]');
+        if (plus) plus.focus();
+      }
+      el.classList.toggle('is-collapsed', collapsed);
+      return v;
+    }
+    function set(v) {
+      var l = limits(), prev = num('data-q-value', l.min), next = clamp(v, l);
+      el.setAttribute('data-q-value', String(next));
+      sync();
+      if (next !== prev) el.dispatchEvent(new CustomEvent('q-change', { bubbles: true, detail: { value: next } }));
+      return next;
+    }
+    sync();
+    return { value: function () { return num('data-q-value', limits().min); }, set: set, step: function (dir) { return set(num('data-q-value', limits().min) + dir * limits().inc); } };
+  }
+  doc.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.q-stepper button[data-q-step]');
+    if (!b || b.disabled) return;
+    stepper(b.closest('.q-stepper')).step(parseFloat(b.getAttribute('data-q-step')) < 0 ? -1 : 1);
+  });
+
+  /* ---------- Badge: a count on an icon ----------
+     Quiete.badge(el, n) writes the count: hidden at 0, "99+" above 99. Badges that start with
+     data-q-count="n" are filled by mount(). */
+  function badge(el, n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    el.textContent = n > 99 ? '99+' : n ? String(n) : '';
+    el.hidden = n === 0;
+    el.setAttribute('data-q-count', String(n));
+    return n;
+  }
+
   function mount(root) {
+    each(root, '.q-stepper', function (n) { if (once(n, 'p')) stepper(n); });
+    each(root, '.q-badge[data-q-count]', function (n) { badge(n, n.getAttribute('data-q-count')); });
     each(root, '.q-topbar', function (n) { if (once(n, 'o')) topbar(n); });
     each(root, '.q-field', function (n) { if (once(n, 'f')) field(n); });
     each(root, '.q-melt', function (n) { if (once(n, 'm')) melt(n); });
@@ -722,6 +788,8 @@
     segment: segment,
     tabbar: tabbar,
     topbar: topbar,
+    stepper: stepper,
+    badge: badge,
     sheet: sheet,
     blurStack: blurStack,
     finish: finish,

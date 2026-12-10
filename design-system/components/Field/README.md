@@ -14,8 +14,14 @@ The field is transparent with a soft 1.5px `line-field` border, `radius-md` corn
 **Ground.** The letters carry the color of the surface behind the field, so they cut the border cleanly. It comes from `--q-ground`: `bg` by default, already set by `q-card` and its tints and by the bottom sheet. Set it yourself on any other surface: `style="--q-ground: var(--surface-raised)"`.
 
 **States**
-- Focus: the border and the raised label take the theme colors (`focus` for the border, `accent-ink` for the label), as in the app; there is no outer ring.
-- Error: `is-error` on the container. Border, label and the `q-field__help` message turn `danger`.
+- normal: a flat field (no clay) with the label inside.
+- on: none: it has no on/off state.
+- pressed: none: a field does not squash.
+- disabled: none: fields stay editable; show a value you cannot change as plain text.
+- focus: the border and the raised label take the theme colors (`focus` for the border, `accent-ink` for the label), as in the app; there is no outer ring.
+- error: `is-error` on the container. Border, label and the `q-field__help` message turn `danger`.
+- loading: none: it never waits for anything.
+- empty: the label sits inside the field while it has no text.
 
 **What you provide**: a short label (it is also the input's accessible name), a placeholder with an example, a help or error text, the right `inputmode` (`decimal` for weights, `numeric` for reps).
 

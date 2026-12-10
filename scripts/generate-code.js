@@ -26,7 +26,7 @@ let css = `/* Quiete — design tokens (generated from tokens.json; do not edit 
 `;
 for (const t of palette) css += `  --${t.name}: ${val(t, themes[0])};\n`;
 css += `  --font-sans: ${T.type.families.sans};\n`;
-for (const k of ['spacing', 'radius', 'duration', 'easing']) for (const t of fam(k)) css += `  --${t.name}: ${t.value};\n`;
+for (const k of ['spacing', 'radius', 'border', 'duration', 'easing']) for (const t of fam(k)) css += `  --${t.name}: ${t.value};\n`;
 css += `}\n`;
 for (const th of themes) {
   css += `\n${th === themes[0] ? ':root, ' : ''}[data-theme="${th}"] {\n`;
@@ -49,6 +49,7 @@ const js = {
   palette: Object.fromEntries(palette.map(t => [camel(t.name.replace('palette-', '')), val(t, themes[0])])),
   space: Object.fromEntries(fam('spacing').map(t => [t.name.replace('space-', ''), px(t.value)])),
   radius: Object.fromEntries(fam('radius').map(t => [t.name.replace('radius-', ''), px(t.value)])),
+  border: Object.fromEntries(fam('border').map(t => [camel(t.name.replace('border-', '')), px(t.value)])),
   duration: Object.fromEntries(fam('duration').map(t => [camel(t.name.replace('dur-', '')), ms(t.value)])),
   easing: Object.fromEntries(fam('easing').map(t => [camel(t.name.replace('ease-', '')), bez(t.value)])),
   type: Object.fromEntries(T.type.groups.flatMap(g => g.styles.map(s => [camel(s.name), {

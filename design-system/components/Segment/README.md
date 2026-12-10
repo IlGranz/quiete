@@ -10,6 +10,16 @@ The segment switches between two to four views of the same content, with a pill 
 
 **What you provide**: two to four short labels (one word each), the selected index, what to show for each.
 
+**States**
+- normal: a recessed or raised track with the pill on the selected option.
+- on: the selected option is the state itself (`aria-selected`), see Structure.
+- pressed: the touched cell sinks to 0.96.
+- disabled: none: a view that is not available is not shown.
+- focus: the global focus ring (3px `focus`, 2px offset), shown for keyboard focus only. Arrow keys move the selection.
+- error: none: it has no error state.
+- loading: none: it never waits for anything.
+- empty: none: it has nothing to be empty of.
+
 **Do**
 - Use it for filters and periods on the same screen: Week / Month / Year, Breakfast / Lunch / Dinner.
 

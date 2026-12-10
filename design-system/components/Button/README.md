@@ -10,7 +10,19 @@ The Quiete button is a 52px clay pill: puffy at rest, it squashes and its shadow
 
 **Press**: while the finger is down the button squashes (scale 1.02 × 0.94) and takes `shadow-clay-pressed` in `dur-instant`. On release it puffs back up with `ease-settle`.
 
+**Small**: `q-btn--sm` is 40px tall; an invisible `::after` makes the hit area 44px.
+
 **What you provide**: the label, starting with a verb ("Save", "Start workout"); an optional 20px Lucide icon before the label; `disabled` when the button is not available.
+
+**States**
+- normal: raised clay (`shadow-clay`; small: `shadow-clay-sm`), 52px tall (small: 40px).
+- on: none: it has no on/off state.
+- pressed: squashes to 1.02×0.94 and the shadow turns inward (the Press).
+- disabled: opacity 0.4, no shadow, no touches (`:disabled` or `aria-disabled="true"`).
+- focus: the global focus ring (3px `focus`, 2px offset), shown for keyboard focus only.
+- error: none: errors show in the Loading button or a Toast, not in the plain button.
+- loading: none: see Loading button.
+- empty: none: it has nothing to be empty of.
 
 **Do**
 - Put the primary button at the bottom, within thumb reach, often with `q-btn--block`.

@@ -6,7 +6,19 @@ The top bar has no strip: each control is its own clay block floating over the p
 
 **The page scrolls under it**: the content starts below the blocks (leave the bar's height as top padding, as the tab bar's space at the bottom), then passes under them while scrolling.
 
+**Back circle**: it squashes when pressed (the Press) and gives the light haptic, like a button.
+
 **What you provide**: the title, the back handler (if the screen has a back), the action (if any).
+
+**States**
+- normal: the back circle, the title oval and the optional action, each a 44px clay block.
+- on: none: it has no on/off state.
+- pressed: the back circle squashes (the Press) like a button.
+- disabled: none: a bar control that cannot be used is not shown.
+- focus: the global focus ring (3px `focus`, 2px offset), shown for keyboard focus only.
+- error: none: it has no error state.
+- loading: none: it never waits for anything.
+- empty: none: it has nothing to be empty of.
 
 **Do**
 - One bar for every screen of the app.

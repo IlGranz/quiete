@@ -1,0 +1,33 @@
+<!-- @dsCard group="Input" height=330 subtitle="Clamped between min and max; the button at a limit is disabled" -->
+<div id="st" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start">
+    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Burrito" data-q-min="0" data-q-max="10" data-q-value="2">
+      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="q-stepper__value" aria-live="polite"></span>
+      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">normal (2)</span></div>
+    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Serie" data-q-min="1" data-q-max="10" data-q-value="1">
+      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="q-stepper__value" aria-live="polite"></span>
+      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">at min (1): - disabled</span></div>
+    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Porzioni" data-q-min="0" data-q-max="3" data-q-value="3">
+      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="q-stepper__value" aria-live="polite"></span>
+      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">at max (3): + disabled</span></div>
+    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Pasti" data-q-min="0" data-q-max="10" data-q-collapse data-q-value="0">
+      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="q-stepper__value" aria-live="polite"></span>
+      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">collapsed at 0: only +</span></div>
+  <p id="st-out" class="q-muted" style="margin:0;font:500 13px/18px var(--font-sans)">q-change: -</p>
+</div>
+<script>
+  (function () {
+    var root = document.getElementById("st");
+    window.Quiete && Quiete.mount(root);
+    root.addEventListener("q-change", function (e) {
+      document.getElementById("st-out").textContent = "q-change: " + e.target.getAttribute("aria-label") + " = " + e.detail.value;
+    });
+  })();
+</script>

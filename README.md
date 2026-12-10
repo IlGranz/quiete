@@ -32,7 +32,9 @@ Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); onl
 | `design-system/README.md`, `motion.md`, `app-themes.md`, `code.md` | The brand book |
 | `design-system/components/` | Per-component guidelines and live previews, plus `bundle.css` (all component styles) and `bundle.js` (their behaviors, no dependencies) |
 | `design-system/assets/Code/` | The code files: `quiete.css` (web), `quiete.tokens.js` and `quiete_native.tsx` (React Native, the native stack of the apps, shipped as the `quiete` package), `quiete_theme.dart` and `quiete_widgets.dart` (Flutter, frozen) |
-| `scripts/` | Generators for the code files and the preview page |
+| `design-system/components.json` | The list of components, their web classes, native exports and required states |
+| `design-system/inventory.md` | Where each component came from (the first Pasti e spesa, Pasti e spesa, the gym app), the behaviour at the limits, and what has no reference yet |
+| `scripts/` | Generators for the code files and the preview page, and the checks (`npm run check`: calm colors and component coverage) |
 
 The brand book refers to files as `project/…`: in this repository that folder is `design-system/`.
 
@@ -58,7 +60,7 @@ The design system is also kept as a Claude design-system artifact; this reposito
 Install the package from this repository, pinned to a release tag, instead of copying the files:
 
 ```sh
-npm i github:IlGranz/quiete#v0.2.2
+npm i github:IlGranz/quiete#v0.4.0
 ```
 
 ```tsx

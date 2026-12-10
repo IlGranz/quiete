@@ -10,6 +10,16 @@ The card is a clay cushion: `surface` background (or a pastel tint), radius `rad
 
 **Motion**: in a list, cards enter with the staggered Breath (`q-breath-list` on the container). When tapped, a card opens into its detail with the **Expand** (see Motion).
 
+**States**
+- normal: raised clay on `surface` (or a tint).
+- on: none: use the Halo to mark a completed card.
+- pressed: only the tappable card (`q-card--tap`): squashes to 0.98 and the shadow turns inward.
+- disabled: none: a card that cannot be opened is a plain, non-tappable card.
+- focus: the global focus ring (3px `focus`, 2px offset), shown for keyboard focus only. (tappable cards only).
+- error: none: it has no error state.
+- loading: none: use the Skeleton in its place.
+- empty: none: use the Empty state in its place.
+
 **Do**
 - One card = one thing (a recipe, an exercise, a list).
 - Leave at least `space-4` between cards, otherwise the shadows touch.

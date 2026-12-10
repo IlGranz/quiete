@@ -6,6 +6,16 @@ The toast confirms an action that was just done, offers a way to undo it, and di
 
 **What you provide**: a short sentence in the past tense, the undo action if there is one.
 
+**States**
+- normal: a clay pill with the message and an optional action.
+- on: none: it has no on/off state.
+- pressed: the optional action is a ghost button: it squashes to 0.97.
+- disabled: none: a toast is shown or hidden.
+- focus: the global focus ring (3px `focus`, 2px offset), shown for keyboard focus only. (the action).
+- error: none: an error uses the same toast, with the wording kind and clear.
+- loading: none: it never waits for anything.
+- empty: none: it has nothing to be empty of.
+
 **Do**
 - Place it at the bottom, above the navigation bar, with a `space-4` margin.
 - One at a time: a new one replaces the old one.
