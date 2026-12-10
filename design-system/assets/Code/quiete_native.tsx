@@ -1352,12 +1352,15 @@ export function QSheet({
   );
   const panel = useAnimatedStyle(() => ({ transform: [{ translateY: Math.max(-40, ty.value) }] }));
   const scrim = useAnimatedStyle(() => ({ opacity: interpolate(ty.value, [0, screenH * 0.6], [1, 0], 'clamp') }));
+  // Only the count goes into the worklet: capturing `pages` would make Reanimated copy the
+  // pages' React elements to the UI thread on every render (slow, and a warning per element).
+  const count = pages.length;
   const track = useAnimatedStyle(() => {
     const hs = heights.value;
-    if (hs.length < pages.length || pages.length < 2) return {};
+    if (hs.length < count || count < 2) return {};
     const f = width ? scrollX.value / width : 0;
-    const i = Math.max(0, Math.min(pages.length - 1, Math.floor(f)));
-    const j = Math.min(pages.length - 1, i + 1);
+    const i = Math.max(0, Math.min(count - 1, Math.floor(f)));
+    const j = Math.min(count - 1, i + 1);
     return { height: hs[i] + (hs[j] - hs[i]) * (f - i) };
   });
   const measure = (i: number) => (e: LayoutChangeEvent) => {

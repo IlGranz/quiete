@@ -74,7 +74,7 @@ QMorphButton(label: 'Save workout', doneText: 'Saved', onPressed: save);
 The native stack of the Quiete apps (Expo; the same code runs on Android, iOS and the web). Install the `quiete` package from the repository, pinned to a release tag (it ships `quiete_native.tsx` and `quiete.tokens.js` as source), and the native modules they use:
 
 ```sh
-npm i github:IlGranz/quiete#v0.2.1
+npm i github:IlGranz/quiete#v0.2.2
 npx expo install react-native-reanimated react-native-worklets @shopify/react-native-skia expo-blur expo-haptics expo-font @expo-google-fonts/manrope
 ```
 
