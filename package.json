@@ -1,6 +1,6 @@
 {
   "name": "quiete",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Quiete design system: React Native (Expo) components and design tokens",
   "license": "UNLICENSED",
   "private": true,

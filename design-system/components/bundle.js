@@ -684,7 +684,25 @@
     node['_q' + key] = true;
     return true;
   }
+  /* ---------- Top bar ----------
+     Quiete.topbar(el): gives both side columns the width of the wider side block (back circle or
+     action), so the title oval stays at the center and never runs under a wide action. */
+  function topbar(el) {
+    function fit() {
+      var w = 44;
+      each(el, '.q-topbar__back, .q-topbar__action', function (n) { w = Math.max(w, n.offsetWidth); });
+      el.style.setProperty('--side', w + 'px');
+    }
+    fit();
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(fit);
+      each(el, '.q-topbar__back, .q-topbar__action', function (n) { ro.observe(n); });
+    }
+    return { fit: fit };
+  }
+
   function mount(root) {
+    each(root, '.q-topbar', function (n) { if (once(n, 'o')) topbar(n); });
     each(root, '.q-field', function (n) { if (once(n, 'f')) field(n); });
     each(root, '.q-melt', function (n) { if (once(n, 'm')) melt(n); });
     each(root, '.q-segment', function (n) { if (once(n, 's')) segment(n); });
@@ -703,6 +721,7 @@
     melt: melt,
     segment: segment,
     tabbar: tabbar,
+    topbar: topbar,
     sheet: sheet,
     blurStack: blurStack,
     finish: finish,

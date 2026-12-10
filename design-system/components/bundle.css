@@ -276,6 +276,20 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-tabbar__ink > span { transition: scale var(--dur-base) var(--ease-settle); }
 .q-tabbar .is-held, .q-segment .is-held { scale: 0.96; }
 
+/* ---------- Top bar ----------
+   No strip: each control is its own clay block on the page color. The back circle, the title oval
+   and the optional action are 44px high. The title is centered on the bar and never runs under the
+   side blocks: --side is the width of the wider side block (44px for the back circle; set it to
+   the action's width when the action is wider), used on both sides so the oval stays centered, and
+   a long title ends in an ellipsis. The bar takes its own room: content starts below it. */
+.q-topbar { --side: 44px; display: grid; grid-template-columns: var(--side) minmax(0, 1fr) var(--side); column-gap: var(--space-2); align-items: center; justify-items: center; padding: var(--space-2) var(--space-4); position: sticky; top: 0; z-index: 2; pointer-events: none; }
+.q-topbar > * { pointer-events: auto; }
+.q-topbar__back { grid-column: 1; justify-self: start; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-full); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-clay-sm); cursor: pointer; }
+.q-topbar__back svg { width: 22px; height: 22px; }
+.q-topbar__title { grid-column: 2; display: block; box-sizing: border-box; height: 44px; max-width: 100%; margin: 0; padding: 0 var(--space-5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: var(--radius-full); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-clay-sm); font: 700 17px/44px var(--font-sans); }
+.q-topbar__action { grid-column: 3; justify-self: end; }
+.q-topbar__action.q-btn { min-height: 44px; }
+
 /* ---------- Toast ---------- */
 @keyframes q-toast-in {
   from { opacity: 0; transform: translateY(24px) scale(0.92); filter: blur(4px); }

@@ -109,4 +109,4 @@ Nearly every interaction gives a short vibration, chosen by what the touch means
 
 ## Components
 
-The base components (Button, Card, Field, Chip, Switch, TabBar, Toast) and the motion components (LoadingButton, DeleteButton, Segment, BottomSheet, BlurStack, FinishWave, Halo, Breathe, ThemeSwitch) each have a live preview and usage guidelines. The CSS classes live in `project/components/bundle.css` and the behaviors in `project/components/bundle.js`, ready to copy; the React Native versions are in `quiete_native.tsx` (the Flutter ones in `quiete_theme.dart` and `quiete_widgets.dart` are frozen), see **Code**.
+The base components (Button, Card, Field, Chip, Switch, TabBar, TopBar, Toast) and the motion components (LoadingButton, DeleteButton, Segment, BottomSheet, BlurStack, FinishWave, Halo, Breathe, ThemeSwitch) each have a live preview and usage guidelines. The CSS classes live in `project/components/bundle.css` and the behaviors in `project/components/bundle.js`, ready to copy; the React Native versions are in `quiete_native.tsx` (the Flutter ones in `quiete_theme.dart` and `quiete_widgets.dart` are frozen), see **Code**.
