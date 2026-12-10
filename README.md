@@ -58,7 +58,7 @@ The design system is also kept as a Claude design-system artifact; this reposito
 Install the package from this repository, pinned to a release tag, instead of copying the files:
 
 ```sh
-npm i github:IlGranz/quiete#v0.2.0
+npm i github:IlGranz/quiete#v0.2.1
 ```
 
 ```tsx

@@ -19,4 +19,4 @@ With reduced motion the halo just switches on and off, with no breath.
 - Light up many cards at once, or use it for a single tap: a chip or a set row gets the Drop.
 - Use it for the end of a whole flow: that is the Finish wave.
 
-**React Native**: `<QHalo on={allDone}><QCard>…</QCard></QHalo>` in `quiete_native.tsx`. `radius` matches the card's corners (`radius-lg` by default). The glow is a `boxShadow` on a layer behind the card, and its opacity follows the same timings.
+**React Native**: `<QHalo on={allDone}><QCard>…</QCard></QHalo>` in `quiete_native.tsx`. `radius` matches the card's corners (`radius-lg` by default). `strength` (default 1) multiplies the glow's alpha; keep it between 0.5 and 1.5, a touch, not a new effect. The glow is a `boxShadow` on a layer behind the card, and its opacity follows the same timings.
