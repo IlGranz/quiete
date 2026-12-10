@@ -1,4 +1,4 @@
-<!-- @dsCard group="Motion" height=440 page subtitle="Breath, Expand and Milestone, live" -->
+<!-- @dsCard group="Motion" height=440 page subtitle="Breath, Expand, Milestone and Page, live" -->
 <div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <style>
     .mv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
@@ -8,6 +8,10 @@
     .mv-detail { position: absolute; background: var(--surface); box-shadow: var(--shadow-float); overflow: hidden; }
     .mv-detail-body { padding: 20px; }
     .mv-done { display: grid; justify-items: center; align-content: center; gap: 12px; height: 100%; text-align: center; }
+    .mv-page { position: absolute; inset: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .mv-page__title { margin: 0 0 4px; font: 800 22px/28px var(--font-sans); letter-spacing: -0.02em; color: var(--ink); }
+    .mv-link { border: 0; text-align: left; cursor: pointer; color: var(--ink); justify-content: space-between; }
+    .mv-link::after { content: '›'; color: var(--ink-muted); font-size: 20px; }
     .mv-badge { width: 72px; height: 72px; border-radius: var(--radius-full); background: var(--accent); color: var(--on-accent); display: grid; place-items: center; position: relative; box-shadow: var(--shadow-clay-accent); }
   </style>
   <div class="mv-grid">
@@ -28,6 +32,10 @@
           <p class="q-card__meta">30 min · tap to open</p>
         </article>
       </div>
+    </div>
+    <div>
+      <p class="mv-cap">PAGE</p>
+      <div class="mv-stage" id="pstage"></div>
     </div>
     <div>
       <p class="mv-cap">MILESTONE</p>
@@ -83,6 +91,44 @@
         if (a) a.onfinish = done; else done();
       });
     });
+
+    // Page: the new page rises 12px and fades in (dur-slow, ease-soft) while the old one sinks
+    // 6px and fades out faster (60%, ease-exit). The same keyframes Quiete.page() plays on a real
+    // page change; here they run inside the stage so the rest of the preview stays still.
+    var pstage = document.getElementById('pstage');
+    var pages = {
+      list: '<p class="mv-page__title">Workouts</p>' +
+        ['Push day', 'Pull day', 'Legs'].map(function (n) { return '<button class="mv-row mv-link q-press" data-to="detail" data-name="' + n + '">' + n + '</button>'; }).join(''),
+      detail: function (n) {
+        return '<p class="mv-page__title">' + n + '</p>' +
+          '<p class="q-card__meta" style="margin:0">5 exercises · about 50 min</p>' +
+          '<div class="mv-row">Bench press · 4 × 8</div><div class="mv-row">Overhead press · 3 × 10</div>' +
+          '<button class="q-btn q-btn--soft q-btn--sm" data-to="list" style="align-self:flex-start;margin-top:auto">Back</button>';
+      }
+    };
+    var current = null;
+    function show(html) {
+      var reduceNow = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var next = document.createElement('div');
+      next.className = 'mv-page';
+      next.innerHTML = html;
+      pstage.appendChild(next);
+      var old = current;
+      current = next;
+      if (!old) return;
+      old.style.pointerEvents = 'none';
+      var out = old.animate(reduceNow ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(6px)' }],
+        { duration: reduceNow ? t('--dur-quick', 180) : t('--dur-slow', 520) * 0.6, easing: reduceNow ? 'linear' : e('--ease-exit', 'ease-in'), fill: 'forwards' });
+      out.onfinish = function () { old.remove(); };
+      next.animate(reduceNow ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+        { duration: reduceNow ? t('--dur-quick', 180) : t('--dur-slow', 520), easing: reduceNow ? 'linear' : e('--ease-soft', 'ease-out'), fill: 'backwards' });
+    }
+    pstage.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-to]');
+      if (!b || !current || !current.contains(b)) return;
+      show(b.getAttribute('data-to') === 'detail' ? pages.detail(b.getAttribute('data-name')) : pages.list);
+    });
+    show(pages.list);
 
     // Milestone
     var tdone = document.getElementById('tdone');

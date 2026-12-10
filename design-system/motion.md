@@ -8,8 +8,10 @@ Motion is Quiete's signature: it is what makes two apps with opposite colors fee
 2. **It settles gently.** The default curve is `ease-soft` (starts decisively, arrives very slowly). No `linear`, no showy bounces: the most allowed is the hint of overshoot of `ease-settle`.
 3. **Exits are faster than entrances.** Exit = about 60% of the entrance duration, with `ease-exit`. What leaves should not keep you waiting.
 4. **Bigger means slower.** Icons `dur-quick`, chips and switches `dur-base`, sheets and pages `dur-slow`, celebrations `dur-gentle`.
-5. **One thing at a time.** At most one "hero" animation at a time; everything else waits or follows in a stagger.
-6. **Reduce motion.** With `prefers-reduced-motion` (or `MediaQuery.disableAnimations` in Flutter) drop movement, scaling and blur: only `dur-quick` fades remain.
+5. **Every change of page moves.** Going to another page or screen, or to another tab, always plays the **Page** move: never a hard cut. Pages are the one place where the platform runs both pages on its own clock, so on Android the native stack uses the system's timing.
+6. **One thing at a time.** At most one "hero" animation at a time; everything else waits or follows in a stagger.
+7. **Moves come with a haptic.** A touch that starts a move also gives the haptic of its kind (see **Haptics** in the brand book); motion that runs on its own stays silent.
+8. **Reduce motion.** With `prefers-reduced-motion` (or `MediaQuery.disableAnimations` in Flutter) drop movement, scaling and blur: only `dur-quick` fades remain.
 
 ## The moves
 
@@ -22,7 +24,6 @@ Motion is Quiete's signature: it is what makes two apps with opposite colors fee
 | **Expand** | A card's detail opens | The card grows into the page (same shape, radius going from `radius-lg` to 0); the new content then enters with the Breath | `dur-slow` · `ease-glide` |
 | **Milestone** | Something important is completed (workout finished, recipe saved, record) | The check mark draws itself, a soft wave spreads and fades, the badge puffs up, numbers count up to the final value | `dur-gentle` · `ease-soft` (check with `ease-settle`) |
 | **Halo** | A card's task is complete (every set of an exercise, every item of a list) | An accent glow breathes in behind the card once, then settles into a faint steady halo that stays while it is complete; it fades out if the task is reopened. Calm on purpose: the loud moment stays the Finish wave | in `dur-slow` · `ease-soft`, settle `dur-gentle` · `ease-fluid`, out `dur-base` |
-
 | **Rise** | A text field gets focus or text | Its label rises letter by letter onto the border, shrinking from 16px to 13px; each letter starts a moment after the one before (35ms apart at most) | `dur-letter` per letter · `ease-soft` |
 | **Morph** | A button starts an action that takes a moment | The pill narrows to a circle holding a small Breathe particle cloud, then draws a check or an alert, then grows back to its label | `dur-slow` · `ease-glide`; check `ease-settle` |
 | **Melt** | A destructive action asks for confirmation | The danger pill slides left and turns dark; a round close button melts out of its right end on a gooey bridge whose neck thins to nothing, and comes clean away. A press shrinks only the touched shape to 0.95 | `dur-slow` · `ease-settle`; color 300ms |
@@ -30,6 +31,7 @@ Motion is Quiete's signature: it is what makes two apps with opposite colors fee
 | **Blur** | Items are added to a short list | The new item flies out of the add button; everything that moves is blurred vertically in proportion to its speed | `dur-gentle` × 0.8 · `ease-soft` |
 | **Finish wave** | Something big is finished (a workout, a week, a plan) | A soft iridescent aura lights up on the pressed button, then a wave rolls out of it over the whole screen, setting off at once and gathering speed, with a pastel spectral edge on its front and a dark frosted haze behind; the summary breathes in line by line | aura `dur-base`, wave after `dur-instant`, `dur-gentle` × 1.9 |
 | **Breathe** | Something loads for more than half a second | A cloud of particles on a slowly turning sphere breathes in and out (one breath every 4.2 s) while ripples travel over it | continuous |
+| **Page** | The page or screen changes | Stack: the new page rises 12px and fades in over the old one, which sinks 6px and fades out faster; going back plays it in reverse. Tabs: the new tab slides 24px in from the side of its tab and fades in while the old one leaves the other way, travelling with the fluid pill. Reduced motion: a `dur-quick` fade | in `dur-slow` · `ease-soft`; out `dur-slow` × 0.6 · `ease-exit` |
 | **Reveal** | The theme changes | The new theme opens as a circle out of the pressed button; its icon turns into the other one | `dur-gentle` × 0.8 · `ease-fluid` |
 
 Exits for every move: down 6px and fade out, no blur, in `dur-base` · `ease-exit`.
@@ -62,12 +64,14 @@ In React Native (Reanimated) the same curves are `Easing.bezier(0.22, 1, 0.36, 1
 - `q-press` gives the Press to any tappable element (buttons, cards and chips already have it).
 - The Drop works by setting `--x` and `--y` (the touched point) and the `is-on` class: see the Chip.
 - `q-exit` plays the exit; `q-milestone` wraps the completion badge.
+- The Page needs nothing for links between pages of a site: `bundle.css` opts them into cross-document view transitions (`@view-transition`). In a single-page app wrap the change in `Quiete.page(function () { /* render the new page */ })`.
 - The Expand uses the View Transitions API (`document.startViewTransition`) with the same `view-transition-name` on the card and on the page header.
 - Fluid, Rise, Morph, Melt, Sheet, Blur, Finish wave, Breathe and Reveal need `project/components/bundle.js` (no dependencies): `Quiete.mount()` wires the fields, delete buttons, segments, tab bars, finish waves, loaders and theme buttons it finds; `Quiete.morph()`, `Quiete.sheet()`, `Quiete.blurStack()` and `Quiete.finish()` return small controllers and `Quiete.theme(name, button)` switches the theme. See each component's page.
 
 ## In React Native
 
 - Everything is in `quiete_native.tsx`, on Reanimated with the same durations (`qTokens.duration`) and curves (`qEase`): the Press is `QPressable` (also inside `QButton`, `QCard`), Fluid is `QTabBar` / `QSegment`, Rise is `QField`, Morph is `QLoadingButton`, Melt is `QDeleteButton`, Sheet is `QSheet`, Blur is `QBlurStack`, Finish wave is `QFinishWave`, Breathe is `QBreathe`. Skia draws the Breathe cloud, the Melt and the Finish wave.
+- Page: spread `useQTransitions()` into the navigators' `screenOptions` (`<Stack screenOptions={{ ...stack }}>`, `<Tabs screenOptions={{ ...tabs }}>`, from Expo Router or React Navigation). The stack uses the native `fade_from_bottom` (`dur-slow` on iOS, the system's timing on Android); the tabs use a `shift` with Quiete's own timing and curve.
 - Breath on a list: Reanimated's `FadeInDown.duration(qTokens.duration.slow).easing(qEase.soft)` with `.delay(i * qTokens.duration.stagger)`.
 - Fluid blurs with the `filter` style (web and Android 12+ only; elsewhere it just squashes). Blur moves without motion blur: React Native has no cheap motion blur for views.
 - Reduced motion comes from `useReducedMotion()` (`useQ().reduce`): the components drop movement and keep short fades.

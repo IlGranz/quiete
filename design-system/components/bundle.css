@@ -468,6 +468,17 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-breathe--ink { color: var(--ink); }
 @keyframes q-breathe-pulse { from { opacity: 0.55; } to { opacity: 1; } }
 
+/* ---------- Page: changing page ----------
+   The new page rises 12px and fades in (dur-slow, ease-soft: the Breath at page size); the old one
+   sinks 6px and fades out faster (60%, ease-exit). Links between pages of the same site animate by
+   themselves where cross-document view transitions exist; in a single-page app wrap the change in
+   Quiete.page(update). The theme switch below replaces it with its circle. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: q-page-out calc(var(--dur-slow) * 0.6) var(--ease-exit) both; }
+::view-transition-new(root) { animation: q-page-in var(--dur-slow) var(--ease-soft) both; }
+@keyframes q-page-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes q-page-out { to { opacity: 0; transform: translateY(6px); } }
+
 /* ---------- Theme switch: circular reveal ----------
    The new theme opens as a circle out of the button that was pressed, setting off slowly and
    speeding up (ease-fluid); the button's icon turns into the other one. Quiete.theme() runs it
@@ -518,5 +529,8 @@ html.q-theming * { transition: none !important; }
   .q-halo.is-on::before { animation: none; }
   .q-halo::before { transition-duration: 1ms; }
   .q-breathe canvas { animation: q-breathe-pulse 4s ease-in-out infinite alternate; }
+  ::view-transition-old(root) { animation: q-fade-out var(--dur-quick) linear both; }
+  ::view-transition-new(root) { animation: q-fade var(--dur-quick) linear both; }
 }
 @keyframes q-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes q-fade-out { to { opacity: 0; } }

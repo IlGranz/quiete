@@ -18,6 +18,26 @@
   function each(root, sel, fn) {
     Array.prototype.forEach.call((root || doc).querySelectorAll(sel), fn);
   }
+
+  /* ---------- Haptics ----------
+     Quiete.haptic(kind): selection, light, medium, heavy, success, warning, error. The web only has
+     navigator.vibrate: Android browsers vibrate, iOS Safari and desktops stay still. Set
+     Quiete.haptics = false to turn them all off (for an in-app setting). Plain controls get theirs
+     from one click listener below; a data-q-haptic attribute picks another kind, or "none". */
+  var VIBRATE = { selection: 6, light: 10, medium: 18, heavy: 30, success: [12, 60, 20], warning: [20, 80, 20], error: [24, 50, 24, 50, 24] };
+  function haptic(kind) {
+    if (!kind || !VIBRATE[kind] || (window.Quiete && window.Quiete.haptics === false)) return;
+    try { if (navigator.vibrate) navigator.vibrate(VIBRATE[kind]); } catch (e) { /* not allowed here */ }
+  }
+  // A click, not a pointerdown: a touch that turns into a scroll never clicks, so scrolling stays silent.
+  doc.addEventListener('click', function (e) {
+    var n = e.target.closest && e.target.closest('[data-q-haptic], .q-btn, .q-chip, .q-switch, .q-card--tap, .q-press');
+    if (!n || n.disabled || n.getAttribute('aria-disabled') === 'true') return;
+    if (n.hasAttribute('data-q-haptic')) return haptic(n.getAttribute('data-q-haptic'));
+    // these play their own haptics, which depend on their state
+    if (n.closest('.q-morph, .q-melt, .q-segment, .q-tabbar, .q-themeswitch, [data-q-finish], [data-q-next], [data-q-prev]')) return;
+    haptic(n.matches('.q-btn--primary, .q-btn--danger') ? 'medium' : 'light');
+  });
   // One hidden SVG holds the shared filters (gooey join, vertical motion blur levels).
   var BLUR_LEVELS = 10;
   function filters() {
@@ -117,11 +137,14 @@
     }
     function run(task) {
       if (btn.dataset.state !== 'idle') return Promise.resolve();
+      haptic(btn.classList.contains('q-btn--soft') ? 'light' : 'medium');
       set('loading', opts.loading || '');
       var hold = opts.hold || 1500;
       return Promise.resolve().then(task).then(function () {
+        haptic('success');
         set('done', opts.done || '');
       }, function (e) {
+        haptic('error');
         set('error', (e && e.message) || opts.error || '', true);
       }).then(function () {
         return new Promise(function (r) { setTimeout(r, hold); });
@@ -147,11 +170,12 @@
       if (on) close.focus({ preventScroll: true });
     }
     main.addEventListener('click', function () {
-      if (!el.classList.contains('is-armed')) return arm(true);
+      if (!el.classList.contains('is-armed')) { haptic('medium'); return arm(true); }
+      haptic('warning');
       if (typeof onConfirm === 'function') onConfirm(el);
       el.dispatchEvent(new CustomEvent('q-confirm', { bubbles: true }));
     });
-    close.addEventListener('click', function () { arm(false); main.focus({ preventScroll: true }); });
+    close.addEventListener('click', function () { haptic('light'); arm(false); main.focus({ preventScroll: true }); });
     el.addEventListener('keydown', function (e) { if (e.key === 'Escape') arm(false); });
     return { arm: arm };
   }
@@ -195,6 +219,7 @@
       var prev = current();
       items.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
       if (i === prev) return;
+      haptic('selection');
       place(items[i]);
       if (!reduced()) {
         var dur = ms('--dur-gentle', 900);
@@ -246,12 +271,16 @@
     }
     function mark(i) {
       if (i === page && dots && dots.querySelector('.is-on')) return;
+      // a swipe plays the selection haptic; go() (a button, or the end of a mouse drag) stays quiet here
+      if (i !== page && el.classList.contains('is-open') && performance.now() > quietUntil) haptic('selection');
       page = i;
       if (dots) Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle('is-on', j === i); });
       el.dispatchEvent(new CustomEvent('q-page', { bubbles: true, detail: { index: i } }));
     }
     function fit() { if (pages.length) panel.style.height = heightAt(page) + 'px'; }
+    var quietUntil = 0;
     function go(i, instant) {
+      quietUntil = performance.now() + ms('--dur-slow', 520) + 300;
       if (!pages.length) return;
       i = Math.max(0, Math.min(pages.length - 1, i));
       track.scrollTo({ left: i * track.clientWidth, behavior: instant || reduced() ? 'auto' : 'smooth' });
@@ -280,11 +309,11 @@
       // back to the first page once the sheet is out of sight
       homeTimer = setTimeout(function () { if (!el.classList.contains('is-open')) go(0, true); }, ms('--dur-slow', 520) + 80);
     }
-    scrim.addEventListener('click', close);
+    scrim.addEventListener('click', function () { haptic('light'); close(); });
     el.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     each(el, '[data-q-close]', function (b) { b.addEventListener('click', close); });
-    each(el, '[data-q-next]', function (b) { b.addEventListener('click', function () { go(page + 1); }); });
-    each(el, '[data-q-prev]', function (b) { b.addEventListener('click', function () { go(page - 1); }); });
+    each(el, '[data-q-next]', function (b) { b.addEventListener('click', function () { haptic('light'); go(page + 1); }); });
+    each(el, '[data-q-prev]', function (b) { b.addEventListener('click', function () { haptic('light'); go(page - 1); }); });
 
     // Drag. The first 10px decide: down/up moves the sheet 1:1, sideways turns the pages.
     // Touch scrolls the pages natively (touch-action: pan-x on the track); a mouse drags them here.
@@ -326,10 +355,12 @@
       if (axis === 'y') {
         scrim.style.opacity = '';
         panel.style.transform = '';
-        if (dy > CLOSE_AT || velocity(1) > 0.8) close();
+        if (dy > CLOSE_AT || velocity(1) > 0.8) { haptic('light'); close(); }
       } else if (axis === 'x') {
         var v = velocity(2), pos = track.scrollLeft / Math.max(1, track.clientWidth);
-        go(v < -0.4 ? Math.ceil(pos) : v > 0.4 ? Math.floor(pos) : Math.round(pos));
+        var to = v < -0.4 ? Math.ceil(pos) : v > 0.4 ? Math.floor(pos) : Math.round(pos);
+        if (to !== page) haptic('selection');
+        go(to);
         // snapping comes back once the smooth scroll has landed, so it cannot cut it short
         setTimeout(function () { track.classList.remove('is-grabbed'); }, ms('--dur-slow', 520) + 250);
       }
@@ -442,6 +473,8 @@
       el.classList.remove('is-leaving');
       set(0, 20, 0);
       el.classList.add('is-finishing');
+      // the one loud moment: the strongest outcome haptic, as the wave sets off
+      setTimeout(function () { haptic('success'); }, reduced() ? 0 : ms('--dur-instant', 100));
       if (reduced()) { set(far + 400, 40, 0); return showSummary(); }
       var lead = ms('--dur-instant', 100);           // the aura lights up a beat before
       var dur = opts.duration || ms('--dur-gentle', 900) * 1.9;
@@ -615,10 +648,22 @@
   }
   function themeSwitch(btn) {
     btn.addEventListener('click', function () {
+      haptic('medium');
       var list = (btn.getAttribute('data-q-themes') || 'recipes gym-yellow').split(/\s+/);
       var cur = list.indexOf(doc.documentElement.getAttribute('data-theme'));
       theme(list[(cur + 1) % list.length], btn);
     });
+  }
+
+  /* ---------- Page: changing page ----------
+     Quiete.page(update): runs update() (render the new page) as a view transition, so the old
+     page sinks and fades and the new one rises in (the keyframes are in bundle.css; with reduced
+     motion only a short fade). Without the View Transitions API the page just changes. Links
+     between pages of a multi-page site need nothing: bundle.css opts them in. */
+  function page(update) {
+    if (!doc.startViewTransition) { update(); return Promise.resolve(); }
+    // resolves once the new page is in place; rejects if update() throws
+    return doc.startViewTransition(update).updateCallbackDone;
   }
 
   /* ---------- halo ---------- */
@@ -664,6 +709,9 @@
     breathe: breathe,
     halo: function (el) { return el._qHalo || (el._qHalo = halo(el)); },
     theme: theme,
+    page: page,
+    haptic: haptic,
+    haptics: true,
     reducedMotion: reduced
   };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { mount(doc); });

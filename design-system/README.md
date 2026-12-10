@@ -7,8 +7,10 @@ That way two different apps feel like siblings even when one is oat and sage and
 1. **Calm first.** Plenty of space, few elements per screen, one strong color. If a screen feels full, remove something.
 2. **Everything is made of clay.** Buttons, cards, chips and bars are soft and puffy (claymorphism): an outer shadow, an inner light at the top, an inner shade at the bottom. They squash when you touch them. Text fields are the exception: they stay flat and clean.
 3. **Color belongs to the app, shape belongs to the brand.** Type, radii, spacing, shadows and animations are identical everywhere. Only the color token values change.
-4. **Soft motion with character.** Every animation settles gently (`ease-soft`) and starts from the user's gesture: the finger, the button, the tapped card. No decorative motion that runs on its own.
-5. **Numbers are the heroes.** Weight, minutes, servings: large, in `number-xl`, with tabular figures.
+4. **Calm color.** One strong color, never a loud one: no color is too saturated or aggressive (see **Color**).
+5. **Soft motion with character.** Every animation settles gently (`ease-soft`) and starts from the user's gesture: the finger, the button, the tapped card. No decorative motion that runs on its own.
+6. **You feel it in your hand.** Nearly every touch answers with a short vibration, softer or stronger by what it means (see **Haptics**).
+7. **Numbers are the heroes.** Weight, minutes, servings: large, in `number-xl`, with tabular figures.
 
 ## Voice and copy
 
@@ -32,6 +34,7 @@ Every app uses **the same token names** with its own theme values. In code you s
 - Pastel card tints: `tint-warm`, `tint-cool` and `accent-soft`, at most three per screen. Put `ink`, `ink-muted` or `accent-ink` on them.
 - `success`, `warning` and `danger` only for states, always with an icon or a word: color alone is not enough.
 - Dividers in `line`. Text fields have a 1.5px `line-field` border, as in the Pasti e spesa app. Other controls with a border (the switch when off) use `line-strong`.
+- **Calm, never aggressive.** No color is fully saturated: every color token, accents and status colors included, has OKLCH chroma **at most 0.15** and **at most 85%** of the highest chroma sRGB can show at the same lightness and hue (near-neutrals under 0.03 always pass). Bright is fine (the Gym yellow is bright); neon is not. `node scripts/check-colors.js` checks every theme against this and against the contrast rules below.
 - The `palette-*` tokens are for graphics, app icons and brand material. On screens always use the semantic tokens.
 - Every text/background pair named in the token notes reaches at least 4.5:1 in all three themes; control borders and the focus ring reach at least 3:1. The one deliberate exception is `line-field` (see the Field guidelines).
 
@@ -69,7 +72,27 @@ Animations are Quiete's strongest signature: a whole section, **Motion**, descri
 - Durations `dur-instant` → `dur-gentle`, curves `ease-soft` (default), `ease-glide`, `ease-settle`, `ease-exit`.
 - Elements enter with the **Breath** (they rise 12px, come into focus and fade in), staggered by `stagger`.
 - Everything you can touch reacts with the **Press**: it squashes like clay and puffs back up with `ease-settle`.
+- Changing page or screen always animates, with the **Page** move: the new page rises a little and fades in, the old one leaves faster.
 - With "reduce motion" on, only fades remain.
+
+## Haptics
+
+Nearly every interaction gives a short vibration, chosen by what the touch means, not by the size of the control. The components play them by themselves; in app code use `useQ().haptic(kind)` in React Native or `Quiete.haptic(kind)` on the web.
+
+| Kind | When | Examples |
+| --- | --- | --- |
+| `selection` | The selection moves | Segment, tab bar, a sheet page swiped into view |
+| `light` | A small control | Chip, switch, tappable card, soft and ghost buttons, Cancel, closing a sheet |
+| `medium` | A primary or weighty action | Primary and danger buttons, the add button, the loading button's tap, arming a delete, the theme switch |
+| `heavy` | Rare, physical moments | A drag that snaps into place |
+| `success` | An action went well | Loading button done, the Finish wave |
+| `warning` | Something is gone for good | Delete confirmed |
+| `error` | An action failed | Loading button failed |
+
+- A haptic follows a completed tap (the finger lifted on the control), never a touch that turns into a scroll. **Scrolling, typing and animations that run on their own never vibrate**, and neither do disabled controls.
+- One haptic per gesture. An outcome (`success`, `error`) may follow its tap once the work is done.
+- Haptics follow the system setting, and every app offers a switch to turn them off (`<QuieteProvider haptics={false}>`, `Quiete.haptics = false`). Reduced motion does not turn them off: it is a separate need.
+- On the web only Android browsers vibrate (`navigator.vibrate`); iOS Safari and desktops stay still, which is fine.
 
 ## States and focus
 

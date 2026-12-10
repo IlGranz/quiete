@@ -1,4 +1,4 @@
-The brand moves, live: Breath (staggered entrance), Expand (a card that becomes a page) and Milestone (drawn check, wave, puffing badge and counting number).
+The brand moves, live: Breath (staggered entrance), Expand (a card that becomes a page) Milestone (drawn check, wave, puffing badge and counting number) and Page (tap a workout to open it, Back to return: the new page rises and fades in, the old one sinks and fades out faster).
 
 The rules and exact values are in the **Motion** section; Press, Drop and the Fluid move can be seen in Button, Chip and TabBar.
 

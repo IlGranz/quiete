@@ -18,8 +18,10 @@ Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); onl
 
 - **Type:** Manrope (Google Fonts), tabular figures for numbers.
 - **Shape:** 4px spacing grid, generous radii, pill-shaped buttons.
+- **Calm color:** no color is too saturated or aggressive: every token stays within OKLCH chroma 0.15 and 85% of what sRGB allows (`node scripts/check-colors.js` checks it, with contrast).
+- **Haptics:** nearly every touch vibrates, softer or stronger by what it means; scrolling never does.
 - **Material:** claymorphism. Surfaces look puffy (outer shadow, inner light on top, inner shade at the bottom) and squash when pressed. Text fields stay flat on purpose.
-- **Motion:** signature moves (Breath, Press, Drop, Fluid, Expand, Milestone, Rise, Morph, Melt, Sheet, Blur, Finish wave, Breathe, Reveal) with shared durations and easing curves; reduced-motion falls back to fades only.
+- **Motion:** signature moves (Breath, Press, Drop, Fluid, Expand, Milestone, Halo, Rise, Morph, Melt, Sheet, Blur, Finish wave, Breathe, Reveal, Page) with shared durations and easing curves; reduced-motion falls back to fades only.
 
 ## Repository layout
 
@@ -56,7 +58,7 @@ The design system is also kept as a Claude design-system artifact; this reposito
 Install the package from this repository, pinned to a release tag, instead of copying the files:
 
 ```sh
-npm i github:IlGranz/quiete#v0.1.0
+npm i github:IlGranz/quiete#v0.2.0
 ```
 
 ```tsx
@@ -82,7 +84,10 @@ MaterialApp(theme: QTheme.build(QAppTheme.gymYellow), home: const Home());
    ```sh
    node scripts/generate-code.js
    node scripts/build-preview.js
+   node scripts/check-colors.js
    ```
+
+   The last one checks that every color is calm and that the text and control colors keep their contrast; fix whatever it lists before releasing.
 
 3. Web apps: copy the updated `design-system/assets/Code/quiete.css` and `design-system/components/bundle.css` and `bundle.js` into every app.
 4. React Native apps: release a new package version (below).
@@ -94,3 +99,7 @@ The package (`package.json` at the root) ships `quiete_native.tsx` and `quiete.t
 1. Bump `version` in `package.json` and commit.
 2. Tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.
 3. In each app: `npm i github:IlGranz/quiete#v0.2.0`.
+
+## To revisit
+
+- **Page and Expand moves.** The owner is not happy yet with the Page transition (and its demo in the Motion preview) or with the Expand (the card that opens into a page). They stay as they are for now; rework the two together, since both are about going to another page.

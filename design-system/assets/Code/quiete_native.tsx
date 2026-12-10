@@ -1,7 +1,9 @@
 // Quiete — React Native components (Expo). Written by hand next to quiete.tokens.js.
 //
 // The native stack for the Quiete apps. One file, like quiete_widgets.dart was for Flutter:
-//   QuieteProvider  picks the app's one theme; useQ() reads colors, tokens and reduced motion
+//   QuieteProvider  picks the app's one theme; useQ() reads colors, tokens, reduced motion, haptic()
+//   qHaptic         the haptics, by kind: selection, light, medium, heavy, success, warning, error
+//   useQTransitions screen options for the Page move (Expo Router / React Navigation stacks and tabs)
 //   qText / qFont   the type scale with Manrope (load quieteFonts with expo-font's useFonts)
 //   QButton QCard QChip QSwitch QToast    the base components
 //   QHalo           the Halo: an accent glow breathes in behind a card whose task is complete
@@ -16,7 +18,8 @@
 //   QBreathe        the particle loader
 //
 // Dependencies (install with `npx expo install`): react-native-reanimated (with
-// react-native-worklets), @shopify/react-native-skia, expo-blur, @expo-google-fonts/manrope.
+// react-native-worklets), @shopify/react-native-skia, expo-blur, expo-haptics,
+// @expo-google-fonts/manrope.
 // They are native modules: use a development build, not Expo Go. On the web, load Skia's
 // CanvasKit first (LoadSkiaWeb from @shopify/react-native-skia/lib/module/web).
 //
@@ -36,6 +39,7 @@ import React, {
   useState,
 } from 'react';
 import {
+  Easing as RNEasing,
   Modal,
   PanResponder,
   Pressable,
@@ -82,7 +86,9 @@ import {
   useClock,
   vec,
 } from '@shopify/react-native-skia';
+import type { Animated as RNAnimated } from 'react-native';
 import { BlurTargetView, BlurView } from 'expo-blur';
+import * as Haptics from 'expo-haptics';
 import {
   Manrope_400Regular,
   Manrope_500Medium,
@@ -148,22 +154,99 @@ export const qText = Object.fromEntries(
   } as TextStyle]),
 ) as Record<TypeKey, TextStyle> & Record<string, TextStyle>;
 
-type QContext = { c: QColors; theme: QThemeName };
-const ThemeContext = createContext<QContext>({ c: qTokens.themes.recipes, theme: 'recipes' });
+/* ---------------------------------------------------------------- haptics */
+
+/** The Quiete haptics, from softest to loudest. Pick by what the touch means, not by size:
+ *  selection  the selection moves (segment, tab bar, a sheet page)
+ *  light      a small control: chip, switch, card, soft or ghost button, cancel, closing a sheet
+ *  medium     a primary or danger button, the add button, arming a delete
+ *  heavy      reserved for rare, physical moments (a drag that snaps into place)
+ *  success / warning / error   the outcome of an action: done, deleted for good, failed */
+export type QHaptic = 'selection' | 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error';
+const IMPACT = {
+  light: Haptics.ImpactFeedbackStyle.Light,
+  medium: Haptics.ImpactFeedbackStyle.Medium,
+  heavy: Haptics.ImpactFeedbackStyle.Heavy,
+} as const;
+const NOTIFY = {
+  success: Haptics.NotificationFeedbackType.Success,
+  warning: Haptics.NotificationFeedbackType.Warning,
+  error: Haptics.NotificationFeedbackType.Error,
+} as const;
+/** Plays one haptic now, ignoring QuieteProvider's `haptics` switch (use useQ().haptic in
+ *  components). Never throws: devices without a vibration motor just stay still. */
+export function qHaptic(kind: QHaptic) {
+  try {
+    const run = kind === 'selection' ? Haptics.selectionAsync()
+      : kind === 'success' || kind === 'warning' || kind === 'error' ? Haptics.notificationAsync(NOTIFY[kind])
+      : Haptics.impactAsync(IMPACT[kind]);
+    run.catch(() => {});
+  } catch {
+    // no haptics on this device
+  }
+}
+
+/* ---------------------------------------------------------------- provider */
+
+type QContext = { c: QColors; theme: QThemeName; haptics: boolean };
+const ThemeContext = createContext<QContext>({ c: qTokens.themes.recipes, theme: 'recipes', haptics: true });
 /** The color behind the current content: QField uses it to cut its border cleanly. */
 const GroundContext = createContext<string | null>(null);
 
-/** Each app has one fixed theme: wrap the app once. */
-export function QuieteProvider({ theme, children }: { theme: QThemeName; children: React.ReactNode }) {
-  const value = useMemo(() => ({ c: qTokens.themes[theme], theme }), [theme]);
+/** Each app has one fixed theme: wrap the app once. haptics: false turns every Quiete haptic
+ *  off (for an in-app setting); the system haptics setting is respected either way. */
+export function QuieteProvider({ theme, haptics = true, children }: { theme: QThemeName; haptics?: boolean; children: React.ReactNode }) {
+  const value = useMemo(() => ({ c: qTokens.themes[theme], theme, haptics }), [theme, haptics]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
-/** Colors of the app's theme, the tokens, and whether the user asked for reduced motion. */
+/** Colors of the app's theme, the tokens, whether the user asked for reduced motion, and
+ *  haptic(kind), which plays a haptic unless the provider turned them off. */
 export function useQ() {
-  const { c, theme } = useContext(ThemeContext);
+  const { c, theme, haptics } = useContext(ThemeContext);
   const reduce = useReducedMotion();
-  return { c, theme, reduce, t: qTokens };
+  const haptic = useCallback((kind: QHaptic | null | undefined) => { if (haptics && kind) qHaptic(kind); }, [haptics]);
+  return { c, theme, reduce, haptic, t: qTokens };
 }
+
+/* ---------------------------------------------------------------- page transitions */
+
+/** The Page move as screen options for Expo Router / React Navigation, so every change of page
+ *  animates the same way in every app. Spread them into the navigator's screenOptions:
+ *    const { stack, tabs } = useQTransitions();
+ *    <Stack screenOptions={{ ...stack, headerStyle: … }}>   <Tabs screenOptions={{ ...tabs, … }}>
+ *  stack  a new page rises a little and fades in over the old one (the Breath at page size),
+ *         and going back plays it in reverse. dur-slow on iOS; Android runs it on the system's
+ *         clock.
+ *  tabs   the new tab slides 24px in from the side of its tab while it fades in, and the old one
+ *         leaves the other way, in dur-slow with ease-soft: it travels with the fluid pill.
+ *  With reduced motion both become a dur-quick fade. */
+export function useQTransitions() {
+  const reduce = useReducedMotion();
+  return useMemo(() => qTransitions(reduce), [reduce]);
+}
+type QTabSceneProps = { current: { progress: RNAnimated.AnimatedInterpolation<number> } };
+export function qTransitions(reduce: boolean) {
+  const soft = RNEasing.bezier(0.22, 1, 0.36, 1);
+  const stack = reduce
+    ? { animation: 'fade' as const, animationDuration: D.quick }
+    : { animation: 'fade_from_bottom' as const, animationDuration: D.slow };
+  const tabs = {
+    animation: reduce ? ('fade' as const) : ('shift' as const),
+    transitionSpec: {
+      animation: 'timing' as const,
+      config: reduce ? { duration: D.quick, easing: RNEasing.linear } : { duration: D.slow, easing: soft },
+    },
+    sceneStyleInterpolator: ({ current }: QTabSceneProps) => ({
+      sceneStyle: {
+        // progress: -1 for a tab left of the active one, 0 active, 1 right of it
+        opacity: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 1, 0] }),
+        transform: reduce ? [] : [{ translateX: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-24, 0, 24] }) }],
+      },
+    }),
+  };
+  return { stack, tabs };
+}
+
 /** Sets the ground color for the fields inside (cards and the sheet already do it). */
 export function QGround({ color, children }: { color: string; children: React.ReactNode }) {
   return <GroundContext.Provider value={color}>{children}</GroundContext.Provider>;
@@ -171,9 +254,11 @@ export function QGround({ color, children }: { color: string; children: React.Re
 
 /* ---------------------------------------------------------------- Press */
 
-/** The Press: squashes (1.02 × 0.94) in dur-instant while the finger is down, puffs back with settle. */
+/** The Press: squashes (1.02 × 0.94) in dur-instant while the finger is down, puffs back with settle.
+ *  A completed tap plays `haptic` (light by default; null for none). A touch that turns into a
+ *  scroll never completes, so scrolling stays silent. */
 export function QPressable({
-  onPress, children, style, disabled, squash = [1.02, 0.94], onPressedChange, accessibilityLabel, accessibilityRole = 'button',
+  onPress, children, style, disabled, squash = [1.02, 0.94], onPressedChange, accessibilityLabel, accessibilityRole = 'button', haptic: kind = 'light',
 }: {
   onPress?: () => void;
   children: React.ReactNode;
@@ -183,8 +268,9 @@ export function QPressable({
   onPressedChange?: (down: boolean) => void;
   accessibilityLabel?: string;
   accessibilityRole?: 'button' | 'tab' | 'switch' | 'none';
+  haptic?: QHaptic | null;
 }) {
-  const { reduce } = useQ();
+  const { reduce, haptic } = useQ();
   const p = useSharedValue(0);
   const set = (down: boolean) => {
     p.value = reduce ? (down ? 1 : 0) : withTiming(down ? 1 : 0, down ? { duration: D.instant, easing: qEase.soft } : { duration: D.base, easing: qEase.settle });
@@ -195,7 +281,7 @@ export function QPressable({
   }));
   return (
     <Pressable
-      onPress={onPress}
+      onPress={onPress ? () => { haptic(kind); onPress(); } : undefined}
       onPressIn={() => set(true)}
       onPressOut={() => set(false)}
       disabled={disabled}
@@ -213,7 +299,7 @@ export function QPressable({
 export type QButtonVariant = 'primary' | 'soft' | 'ghost' | 'danger';
 /** The 52px clay pill. One primary per screen; label starts with a verb. */
 export function QButton({
-  label, onPress, variant = 'primary', small, block, icon, disabled, style,
+  label, onPress, variant = 'primary', small, block, icon, disabled, style, haptic,
 }: {
   label: string;
   onPress?: () => void;
@@ -224,6 +310,8 @@ export function QButton({
   icon?: (color: string) => React.ReactNode;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Default: medium for primary and danger, light for soft and ghost. */
+  haptic?: QHaptic | null;
 }) {
   const { c } = useQ();
   const [down, setDown] = useState(false);
@@ -238,6 +326,7 @@ export function QButton({
       onPress={onPress}
       disabled={disabled}
       onPressedChange={setDown}
+      haptic={haptic !== undefined ? haptic : variant === 'primary' || variant === 'danger' ? 'medium' : 'light'}
       squash={variant === 'ghost' ? [0.97, 0.97] : [1.02, 0.94]}
       accessibilityLabel={label}
       style={[
@@ -349,7 +438,7 @@ export function QHalo({ on, radius = R.lg, children, style }: {
 
 /** Filter chip: raised when off; on, it sinks and accent-soft spreads like a drop from the finger. */
 export function QChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  const { c, reduce } = useQ();
+  const { c, reduce, haptic } = useQ();
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const v = useSharedValue(on ? 1 : 0);
@@ -362,7 +451,7 @@ export function QChip({ label, on, onPress }: { label: string; on: boolean; onPr
   const check = useAnimatedStyle(() => ({ width: 16 * v.value, marginRight: 6 * v.value }));
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => { haptic('light'); onPress(); }}
       onPressIn={(e) => setAt({ x: e.nativeEvent.locationX, y: e.nativeEvent.locationY })}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
@@ -389,7 +478,7 @@ export function QChip({ label, on, onPress }: { label: string; on: boolean; onPr
 
 /** Turns a setting on and off at once. The thumb stretches while pressed and settles on release. */
 export function QSwitch({ value, onValueChange, label }: { value: boolean; onValueChange: (v: boolean) => void; label: string }) {
-  const { c, reduce } = useQ();
+  const { c, reduce, haptic } = useQ();
   const on = useSharedValue(value ? 1 : 0);
   const press = useSharedValue(0);
   useEffect(() => {
@@ -404,7 +493,7 @@ export function QSwitch({ value, onValueChange, label }: { value: boolean; onVal
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityState={{ checked: value }}
-      onPress={() => onValueChange(!value)}
+      onPress={() => { haptic('light'); onValueChange(!value); }}
       onPressIn={() => { press.value = withTiming(1, { duration: D.quick, easing: qEase.soft }); }}
       onPressOut={() => { press.value = withTiming(0, { duration: D.base, easing: qEase.settle }); }}
       style={[
@@ -647,7 +736,7 @@ function Fluid({
   labels: string[];
   role: 'tab' | 'button';
 }) {
-  const { reduce } = useQ();
+  const { reduce, haptic } = useQ();
   const [sel, setSel] = useState(index);
   const [held, setHeld] = useState<number | null>(null);
   const [width, setWidth] = useState(0);
@@ -717,7 +806,7 @@ function Fluid({
             accessibilityState={{ selected: i === sel }}
             onPressIn={() => setHeld(i)}
             onPressOut={() => setHeld(null)}
-            onPress={() => { if (i !== sel) go(i, true); }}
+            onPress={() => { if (i !== sel) { haptic('selection'); go(i, true); } }}
           />
         ))}
       </View>
@@ -928,7 +1017,7 @@ export function QLoadingButton({
   soft?: boolean;
   hold?: number;
 }) {
-  const { c, reduce } = useQ();
+  const { c, reduce, haptic } = useQ();
   const [s, setS] = useState<MorphState>('idle');
   const [status, setStatus] = useState<string | null>(null);
   const [idleW, setIdleW] = useState(0);
@@ -942,13 +1031,16 @@ export function QLoadingButton({
   }, [s, idleW, reduce, w]);
   const run = async () => {
     if (s !== 'idle') return;
+    haptic(soft ? 'light' : 'medium');
     setS('loading'); setStatus(null);
     try {
       await onPress();
       if (!alive.current) return;
+      haptic('success');
       setS('done'); setStatus(doneText ?? null);
     } catch (e) {
       if (!alive.current) return;
+      haptic('error');
       setS('error'); setStatus((e instanceof Error && e.message) || errorText || null);
     }
     setTimeout(() => { if (alive.current) { setS('idle'); setStatus(null); } }, hold);
@@ -967,7 +1059,7 @@ export function QLoadingButton({
         accessibilityElementsHidden
         importantForAccessibility="no"
       >{label}</Text>
-      <QPressable onPress={run} accessibilityLabel={status ? `${label}, ${status}` : label}>
+      <QPressable onPress={run} haptic={null} accessibilityLabel={status ? `${label}, ${status}` : label}>
         <Animated.View
           style={[
             { height: 52, minWidth: 52, borderRadius: R.full, backgroundColor: fill, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
@@ -1051,7 +1143,7 @@ function metaball(x1: number, y1: number, r1: number, x2: number, y2: number, r2
 export function QDeleteButton({
   onConfirm, label = 'Delete', confirmLabel = 'Confirm', cancelLabel = 'Cancel',
 }: { onConfirm: () => void; label?: string; confirmLabel?: string; cancelLabel?: string }) {
-  const { c, reduce } = useQ();
+  const { c, reduce, haptic } = useQ();
   const [armed, setArmed] = useState(false);
   const [labelW, setLabelW] = useState(0);
   const h = 52, gap = 16, rest = (gap + h) / 2, M = 20;
@@ -1133,7 +1225,7 @@ export function QDeleteButton({
           accessibilityLabel={cancelLabel}
           onPressIn={() => press(pressDot, true)}
           onPressOut={() => press(pressDot, false)}
-          onPress={() => arm(false)}
+          onPress={() => { haptic('light'); arm(false); }}
         >
           <CloseX color={c.bg} size={20} />
         </Pressable>
@@ -1145,7 +1237,9 @@ export function QDeleteButton({
           accessibilityLabel={armed ? confirmLabel : label}
           onPressIn={() => press(pressPill, true)}
           onPressOut={() => press(pressPill, false)}
-          onPress={() => (armed ? onConfirm() : arm(true))}
+          onPress={() => {
+            if (armed) { haptic('warning'); onConfirm(); } else { haptic('medium'); arm(true); }
+          }}
         >
           <Animated.Text style={[textStyle, { position: 'absolute' }, out]}>{label}</Animated.Text>
           <Animated.Text style={[textStyle, { position: 'absolute' }, inn]}>{confirmLabel}</Animated.Text>
@@ -1191,7 +1285,7 @@ export function QSheet({
   label: string;
   onPageChange?: (i: number) => void;
 }) {
-  const { c, reduce } = useQ();
+  const { c, reduce, haptic } = useQ();
   const { width, height: screenH } = useWindowDimensions();
   const [mounted, setMounted] = useState(visible);
   const [page, setPage] = useState(0);
@@ -1199,6 +1293,9 @@ export function QSheet({
   const scrollX = useSharedValue(0);
   const heights = useSharedValue<number[]>([]);
   const scroller = useRef<Animated.ScrollView>(null);
+  // true while a finger swipes the pages: only a swipe plays the selection haptic, since
+  // next()/prev() come from a button that already played its own
+  const swiping = useRef(false);
   const closing = useRef(false);
 
   const finish = useCallback(() => {
@@ -1235,14 +1332,17 @@ export function QSheet({
     onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dy) > 10 && Math.abs(g.dy) > Math.abs(g.dx),
     onPanResponderMove: (_, g) => { ty.value = g.dy > 0 ? g.dy : -Math.pow(-g.dy, 0.7); },
     onPanResponderRelease: (_, g) => {
-      if (g.dy > 100 || g.vy > 0.8) close();
+      if (g.dy > 100 || g.vy > 0.8) { haptic('light'); close(); }
       else ty.value = withTiming(0, { duration: D.base, easing: qEase.settle });
     },
     onPanResponderTerminate: () => { ty.value = withTiming(0, { duration: D.base, easing: qEase.settle }); },
-  }), [close, ty]);
+  }), [close, ty, haptic]);
 
   const onScroll = useAnimatedScrollHandler((e) => { scrollX.value = e.contentOffset.x; });
-  const settlePage = useCallback((i: number) => { setPage(i); onPageChange?.(i); }, [onPageChange]);
+  const settlePage = useCallback((i: number) => {
+    if (swiping.current) haptic('selection');
+    setPage(i); onPageChange?.(i);
+  }, [onPageChange, haptic]);
   // the page in view: follows the scroll (finger, mouse or go()), once per change
   useAnimatedReaction(
     () => (width ? Math.round(scrollX.value / width) : 0),
@@ -1268,7 +1368,7 @@ export function QSheet({
   return (
     <Modal transparent visible={mounted} animationType="none" onRequestClose={close} statusBarTranslucent>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }, scrim]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Close" accessibilityRole="button" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => { haptic('light'); close(); }} accessibilityLabel="Close" accessibilityRole="button" />
       </Animated.View>
       <Animated.View
         {...pan.panHandlers}
@@ -1291,6 +1391,8 @@ export function QSheet({
                 showsHorizontalScrollIndicator={false}
                 scrollEnabled={pages.length > 1}
                 onScroll={onScroll}
+                onScrollBeginDrag={() => { swiping.current = true; }}
+                onMomentumScrollEnd={() => { swiping.current = false; }}
                 scrollEventThrottle={16}
                 contentContainerStyle={{ alignItems: 'flex-start' }}
               >
@@ -1356,7 +1458,7 @@ export function QBlurStack({
         <StackCard key={it.key} item={it} slot={i + (rows - shown.length)} row={row} width={width} rows={rows} height={height} fresh={items.length > 0 && it.key === items[items.length - 1].key} />
       ))}
       <View style={{ position: 'absolute', right: S[4], bottom: 0, zIndex: 2 }}>
-        <QPressable onPress={onAdd} accessibilityLabel={addLabel} style={[{ width: 56, height: 56, borderRadius: R.full, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }, { boxShadow: c.shadowClayAccent } as ViewStyle]}>
+        <QPressable onPress={onAdd} haptic="medium" accessibilityLabel={addLabel} style={[{ width: 56, height: 56, borderRadius: R.full, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }, { boxShadow: c.shadowClayAccent } as ViewStyle]}>
           {addIcon ? addIcon(c.onAccent) : <Plus color={c.onAccent} size={24} />}
         </QPressable>
       </View>
@@ -1439,7 +1541,7 @@ export const QFinishWave = forwardRef<QFinishWaveHandle, {
   onFinish?: () => void;
   style?: StyleProp<ViewStyle>;
 }>(function QFinishWave({ children, summary, onFinish, style }, ref) {
-  const { reduce } = useQ();
+  const { reduce, haptic } = useQ();
   const box = useRef<QViewRef>(null);
   // On Android the blur reads what is inside this target (expo-blur's BlurTargetView); without
   // one it falls back to a plain translucent layer, so the haze would not blur at all.
@@ -1450,6 +1552,8 @@ export const QFinishWave = forwardRef<QFinishWaveHandle, {
   const ox = useSharedValue(0), oy = useSharedValue(0), far = useSharedValue(0);
   const p = useSharedValue(0), auraIn = useSharedValue(0), dim = useSharedValue(0), leave = useSharedValue(0);
   const clock = useClock();
+  const buzz = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(buzz.current), []);
 
   const start = useCallback((x: number, y: number) => {
     const { w, h } = size;
@@ -1458,10 +1562,14 @@ export const QFinishWave = forwardRef<QFinishWaveHandle, {
     leave.value = 0; dim.value = 0; p.value = 0; auraIn.value = 0;
     setLines(false);
     setActive(true);
+    // The one loud moment also has the strongest outcome haptic, as the wave sets off. Give the
+    // button that plays it haptic={null}, so the tap does not buzz first.
+    clearTimeout(buzz.current);
+    buzz.current = setTimeout(() => haptic('success'), reduce ? 0 : D.instant);
     if (reduce) { p.value = 1; auraIn.value = 0; setLines(true); onFinish?.(); return; }
     auraIn.value = withTiming(1, { duration: D.base, easing: qEase.soft });
     p.value = withDelay(D.instant, withTiming(1, { duration: D.gentle * 1.9, easing: Easing.linear }));
-  }, [size, reduce, onFinish, ox, oy, far, leave, dim, p, auraIn]);
+  }, [size, reduce, haptic, onFinish, ox, oy, far, leave, dim, p, auraIn]);
 
   useImperativeHandle(ref, () => ({
     play: (from) => {

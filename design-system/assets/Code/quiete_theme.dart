@@ -102,7 +102,7 @@ class QColors extends ThemeExtension<QColors> {
     tintCool: Color(0xFFD9E6EA),
     focus: Color(0xFF46603D),
     success: Color(0xFF36703F),
-    warning: Color(0xFF8A5F00),
+    warning: Color(0xFF805D20),
     danger: Color(0xFFA8402A),
     scrim: Color.fromRGBO(38, 35, 30, 0.32),
   );
@@ -118,16 +118,16 @@ class QColors extends ThemeExtension<QColors> {
     ink: Color(0xFFF3F2EE),
     inkMuted: Color(0xFFA3A29C),
     inkFaint: Color(0xFF6A6A66),
-    accent: Color(0xFFF2CF3C),
+    accent: Color(0xFFF0CF4C),
     onAccent: Color(0xFF141210),
-    accentInk: Color(0xFFF2CF3C),
+    accentInk: Color(0xFFF0CF4C),
     accentSoft: Color(0xFF2B2611),
     tintWarm: Color(0xFF2C2019),
     tintCool: Color(0xFF18232A),
-    focus: Color(0xFFF2CF3C),
+    focus: Color(0xFFF0CF4C),
     success: Color(0xFF5FD08A),
-    warning: Color(0xFFF2A93C),
-    danger: Color(0xFFFF7A6B),
+    warning: Color(0xFFF1AA42),
+    danger: Color(0xFFF48375),
     scrim: Color.fromRGBO(0, 0, 0, 0.6),
   );
 
@@ -142,16 +142,16 @@ class QColors extends ThemeExtension<QColors> {
     ink: Color(0xFFEEF2F5),
     inkMuted: Color(0xFF9AA3AB),
     inkFaint: Color(0xFF636B73),
-    accent: Color(0xFF69C3FF),
+    accent: Color(0xFF78C2F5),
     onAccent: Color(0xFF071521),
-    accentInk: Color(0xFF7CCBFF),
+    accentInk: Color(0xFF88CAF6),
     accentSoft: Color(0xFF10243A),
     tintWarm: Color(0xFF2A2019),
     tintCool: Color(0xFF122433),
-    focus: Color(0xFF69C3FF),
+    focus: Color(0xFF78C2F5),
     success: Color(0xFF5FD08A),
     warning: Color(0xFFF2B54A),
-    danger: Color(0xFFFF7A6B),
+    danger: Color(0xFFF48375),
     scrim: Color.fromRGBO(0, 0, 0, 0.6),
   );
 
@@ -215,8 +215,8 @@ abstract final class QPalette {
   static const sage = Color(0xFF4F6B45);
   static const clay = Color(0xFFC4703F);
   static const night = Color(0xFF0C0C0D);
-  static const sun = Color(0xFFF2CF3C);
-  static const sky = Color(0xFF69C3FF);
+  static const sun = Color(0xFFF0CF4C);
+  static const sky = Color(0xFF78C2F5);
 }
 
 abstract final class QSpace {
@@ -295,7 +295,7 @@ class QShadows extends ThemeExtension<QShadows> {
   static const gymYellow = QShadows(
     clay: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.55), offset: Offset(0, 12), blurRadius: 28)],
     claySm: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.5), offset: Offset(0, 6), blurRadius: 14)],
-    clayAccent: [BoxShadow(color: Color.fromRGBO(242, 207, 60, 0.2), offset: Offset(0, 10), blurRadius: 24)],
+    clayAccent: [BoxShadow(color: Color.fromRGBO(240, 207, 76, 0.2), offset: Offset(0, 10), blurRadius: 24)],
     float: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.6), offset: Offset(0, 12), blurRadius: 40)],
     highlight: Color.fromRGBO(255, 255, 255, 0.05),
     shade: Color.fromRGBO(0, 0, 0, 0.45),
@@ -305,7 +305,7 @@ class QShadows extends ThemeExtension<QShadows> {
   static const gymBlue = QShadows(
     clay: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.55), offset: Offset(0, 12), blurRadius: 28)],
     claySm: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.5), offset: Offset(0, 6), blurRadius: 14)],
-    clayAccent: [BoxShadow(color: Color.fromRGBO(105, 195, 255, 0.2), offset: Offset(0, 10), blurRadius: 24)],
+    clayAccent: [BoxShadow(color: Color.fromRGBO(120, 194, 245, 0.2), offset: Offset(0, 10), blurRadius: 24)],
     float: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.6), offset: Offset(0, 12), blurRadius: 40)],
     highlight: Color.fromRGBO(220, 240, 255, 0.05),
     shade: Color.fromRGBO(0, 0, 0, 0.45),

@@ -16,8 +16,8 @@
   --palette-sage: #4f6b45;
   --palette-clay: #c4703f;
   --palette-night: #0c0c0d;
-  --palette-sun: #f2cf3c;
-  --palette-sky: #69c3ff;
+  --palette-sun: #f0cf4c;
+  --palette-sky: #78c2f5;
   --font-sans: Manrope, "Segoe UI", system-ui, sans-serif;
   --space-1: 4px;
   --space-2: 8px;
@@ -66,7 +66,7 @@
   --tint-cool: #d9e6ea;
   --focus: #46603d;
   --success: #36703f;
-  --warning: #8a5f00;
+  --warning: #805d20;
   --danger: #a8402a;
   --scrim: rgba(38, 35, 30, 0.32);
   --shadow-clay: 0 10px 24px rgba(92, 72, 40, 0.14), 0 2px 4px rgba(92, 72, 40, 0.06), inset 0 2px 3px rgba(255, 255, 255, 0.9), inset 0 -6px 12px rgba(120, 95, 60, 0.12);
@@ -87,20 +87,20 @@
   --ink: #f3f2ee;
   --ink-muted: #a3a29c;
   --ink-faint: #6a6a66;
-  --accent: #f2cf3c;
+  --accent: #f0cf4c;
   --on-accent: #141210;
-  --accent-ink: #f2cf3c;
+  --accent-ink: #f0cf4c;
   --accent-soft: #2b2611;
   --tint-warm: #2c2019;
   --tint-cool: #18232a;
-  --focus: #f2cf3c;
+  --focus: #f0cf4c;
   --success: #5fd08a;
-  --warning: #f2a93c;
-  --danger: #ff7a6b;
+  --warning: #f1aa42;
+  --danger: #f48375;
   --scrim: rgba(0, 0, 0, 0.6);
   --shadow-clay: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.1), inset 0 -6px 12px rgba(0, 0, 0, 0.45);
   --shadow-clay-sm: 0 6px 14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1), inset 0 -3px 6px rgba(0, 0, 0, 0.4);
-  --shadow-clay-accent: 0 10px 24px rgba(242, 207, 60, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.55), inset 0 -5px 8px rgba(140, 100, 0, 0.35);
+  --shadow-clay-accent: 0 10px 24px rgba(240, 207, 76, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.55), inset 0 -5px 8px rgba(140, 100, 0, 0.35);
   --shadow-clay-pressed: inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.06);
   --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
@@ -116,20 +116,20 @@
   --ink: #eef2f5;
   --ink-muted: #9aa3ab;
   --ink-faint: #636b73;
-  --accent: #69c3ff;
+  --accent: #78c2f5;
   --on-accent: #071521;
-  --accent-ink: #7ccbff;
+  --accent-ink: #88caf6;
   --accent-soft: #10243a;
   --tint-warm: #2a2019;
   --tint-cool: #122433;
-  --focus: #69c3ff;
+  --focus: #78c2f5;
   --success: #5fd08a;
   --warning: #f2b54a;
-  --danger: #ff7a6b;
+  --danger: #f48375;
   --scrim: rgba(0, 0, 0, 0.6);
   --shadow-clay: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(220, 240, 255, 0.1), inset 0 -6px 12px rgba(0, 0, 0, 0.45);
   --shadow-clay-sm: 0 6px 14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(220, 240, 255, 0.1), inset 0 -3px 6px rgba(0, 0, 0, 0.4);
-  --shadow-clay-accent: 0 10px 24px rgba(105, 195, 255, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.5), inset 0 -5px 8px rgba(20, 80, 140, 0.35);
+  --shadow-clay-accent: 0 10px 24px rgba(120, 194, 245, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.5), inset 0 -5px 8px rgba(20, 80, 140, 0.35);
   --shadow-clay-pressed: inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(220, 240, 255, 0.06);
   --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
@@ -616,6 +616,17 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-breathe--ink { color: var(--ink); }
 @keyframes q-breathe-pulse { from { opacity: 0.55; } to { opacity: 1; } }
 
+/* ---------- Page: changing page ----------
+   The new page rises 12px and fades in (dur-slow, ease-soft: the Breath at page size); the old one
+   sinks 6px and fades out faster (60%, ease-exit). Links between pages of the same site animate by
+   themselves where cross-document view transitions exist; in a single-page app wrap the change in
+   Quiete.page(update). The theme switch below replaces it with its circle. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: q-page-out calc(var(--dur-slow) * 0.6) var(--ease-exit) both; }
+::view-transition-new(root) { animation: q-page-in var(--dur-slow) var(--ease-soft) both; }
+@keyframes q-page-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes q-page-out { to { opacity: 0; transform: translateY(6px); } }
+
 /* ---------- Theme switch: circular reveal ----------
    The new theme opens as a circle out of the button that was pressed, setting off slowly and
    speeding up (ease-fluid); the button's icon turns into the other one. Quiete.theme() runs it
@@ -627,6 +638,26 @@ html.q-theming * { transition: none !important; }
 .q-themeswitch svg { grid-area: 1 / 1; width: 22px; height: 22px; transition: rotate var(--dur-slow) var(--ease-settle), scale var(--dur-slow) var(--ease-settle), opacity var(--dur-quick) var(--ease-soft); }
 .q-themeswitch__gym, :root[data-theme^="gym"] .q-themeswitch__recipes { opacity: 0; scale: 0.4; rotate: -90deg; }
 :root[data-theme^="gym"] .q-themeswitch__gym { opacity: 1; scale: 1; rotate: 0deg; }
+
+/* ---------- Halo: a card whose task is complete ----------
+   Add is-on to a q-halo card (or call Quiete.halo(el).set(true)): an accent glow breathes in
+   around it (dur-slow, ease-soft), then settles into a faint steady halo (dur-gentle,
+   ease-fluid). Removing is-on fades it out. Cards that start on get q-halo--settled from
+   Quiete.mount, so they show the settled halo without the breath. The glow is an outer
+   shadow only, so it never covers the card. */
+.q-halo { position: relative; }
+.q-halo::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 32px 6px color-mix(in srgb, var(--accent) 55%, transparent);
+  opacity: 0; transition: opacity var(--dur-base) var(--ease-fluid);
+}
+.q-halo.is-on::before { opacity: 0.3; animation: q-halo-breath calc(var(--dur-slow) + var(--dur-gentle)) both; }
+.q-halo.is-on.q-halo--settled::before { animation: none; }
+@keyframes q-halo-breath {
+  0% { opacity: 0; animation-timing-function: var(--ease-soft); }
+  37% { opacity: 1; animation-timing-function: var(--ease-fluid); }
+  100% { opacity: 0.3; }
+}
 
 /* Set for one frame by bundle.js to place things without animating. */
 .q-no-anim, .q-no-anim * { transition: none !important; }
@@ -643,9 +674,14 @@ html.q-theming * { transition: none !important; }
   .q-finish.is-finishing .q-finish__aura { animation: q-aura-in var(--dur-quick) linear forwards; }
   .q-finish__ring { display: none; }
   .q-themeswitch svg { transition-duration: 1ms; }
+  .q-halo.is-on::before { animation: none; }
+  .q-halo::before { transition-duration: 1ms; }
   .q-breathe canvas { animation: q-breathe-pulse 4s ease-in-out infinite alternate; }
+  ::view-transition-old(root) { animation: q-fade-out var(--dur-quick) linear both; }
+  ::view-transition-new(root) { animation: q-fade var(--dur-quick) linear both; }
 }
 @keyframes q-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes q-fade-out { to { opacity: 0; } }
 
 /* Preview page chrome */
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
@@ -678,6 +714,26 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   function each(root, sel, fn) {
     Array.prototype.forEach.call((root || doc).querySelectorAll(sel), fn);
   }
+
+  /* ---------- Haptics ----------
+     Quiete.haptic(kind): selection, light, medium, heavy, success, warning, error. The web only has
+     navigator.vibrate: Android browsers vibrate, iOS Safari and desktops stay still. Set
+     Quiete.haptics = false to turn them all off (for an in-app setting). Plain controls get theirs
+     from one click listener below; a data-q-haptic attribute picks another kind, or "none". */
+  var VIBRATE = { selection: 6, light: 10, medium: 18, heavy: 30, success: [12, 60, 20], warning: [20, 80, 20], error: [24, 50, 24, 50, 24] };
+  function haptic(kind) {
+    if (!kind || !VIBRATE[kind] || (window.Quiete && window.Quiete.haptics === false)) return;
+    try { if (navigator.vibrate) navigator.vibrate(VIBRATE[kind]); } catch (e) { /* not allowed here */ }
+  }
+  // A click, not a pointerdown: a touch that turns into a scroll never clicks, so scrolling stays silent.
+  doc.addEventListener('click', function (e) {
+    var n = e.target.closest && e.target.closest('[data-q-haptic], .q-btn, .q-chip, .q-switch, .q-card--tap, .q-press');
+    if (!n || n.disabled || n.getAttribute('aria-disabled') === 'true') return;
+    if (n.hasAttribute('data-q-haptic')) return haptic(n.getAttribute('data-q-haptic'));
+    // these play their own haptics, which depend on their state
+    if (n.closest('.q-morph, .q-melt, .q-segment, .q-tabbar, .q-themeswitch, [data-q-finish], [data-q-next], [data-q-prev]')) return;
+    haptic(n.matches('.q-btn--primary, .q-btn--danger') ? 'medium' : 'light');
+  });
   // One hidden SVG holds the shared filters (gooey join, vertical motion blur levels).
   var BLUR_LEVELS = 10;
   function filters() {
@@ -777,11 +833,14 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     }
     function run(task) {
       if (btn.dataset.state !== 'idle') return Promise.resolve();
+      haptic(btn.classList.contains('q-btn--soft') ? 'light' : 'medium');
       set('loading', opts.loading || '');
       var hold = opts.hold || 1500;
       return Promise.resolve().then(task).then(function () {
+        haptic('success');
         set('done', opts.done || '');
       }, function (e) {
+        haptic('error');
         set('error', (e && e.message) || opts.error || '', true);
       }).then(function () {
         return new Promise(function (r) { setTimeout(r, hold); });
@@ -807,11 +866,12 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
       if (on) close.focus({ preventScroll: true });
     }
     main.addEventListener('click', function () {
-      if (!el.classList.contains('is-armed')) return arm(true);
+      if (!el.classList.contains('is-armed')) { haptic('medium'); return arm(true); }
+      haptic('warning');
       if (typeof onConfirm === 'function') onConfirm(el);
       el.dispatchEvent(new CustomEvent('q-confirm', { bubbles: true }));
     });
-    close.addEventListener('click', function () { arm(false); main.focus({ preventScroll: true }); });
+    close.addEventListener('click', function () { haptic('light'); arm(false); main.focus({ preventScroll: true }); });
     el.addEventListener('keydown', function (e) { if (e.key === 'Escape') arm(false); });
     return { arm: arm };
   }
@@ -855,6 +915,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
       var prev = current();
       items.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
       if (i === prev) return;
+      haptic('selection');
       place(items[i]);
       if (!reduced()) {
         var dur = ms('--dur-gentle', 900);
@@ -906,12 +967,16 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     }
     function mark(i) {
       if (i === page && dots && dots.querySelector('.is-on')) return;
+      // a swipe plays the selection haptic; go() (a button, or the end of a mouse drag) stays quiet here
+      if (i !== page && el.classList.contains('is-open') && performance.now() > quietUntil) haptic('selection');
       page = i;
       if (dots) Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle('is-on', j === i); });
       el.dispatchEvent(new CustomEvent('q-page', { bubbles: true, detail: { index: i } }));
     }
     function fit() { if (pages.length) panel.style.height = heightAt(page) + 'px'; }
+    var quietUntil = 0;
     function go(i, instant) {
+      quietUntil = performance.now() + ms('--dur-slow', 520) + 300;
       if (!pages.length) return;
       i = Math.max(0, Math.min(pages.length - 1, i));
       track.scrollTo({ left: i * track.clientWidth, behavior: instant || reduced() ? 'auto' : 'smooth' });
@@ -940,11 +1005,11 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
       // back to the first page once the sheet is out of sight
       homeTimer = setTimeout(function () { if (!el.classList.contains('is-open')) go(0, true); }, ms('--dur-slow', 520) + 80);
     }
-    scrim.addEventListener('click', close);
+    scrim.addEventListener('click', function () { haptic('light'); close(); });
     el.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     each(el, '[data-q-close]', function (b) { b.addEventListener('click', close); });
-    each(el, '[data-q-next]', function (b) { b.addEventListener('click', function () { go(page + 1); }); });
-    each(el, '[data-q-prev]', function (b) { b.addEventListener('click', function () { go(page - 1); }); });
+    each(el, '[data-q-next]', function (b) { b.addEventListener('click', function () { haptic('light'); go(page + 1); }); });
+    each(el, '[data-q-prev]', function (b) { b.addEventListener('click', function () { haptic('light'); go(page - 1); }); });
 
     // Drag. The first 10px decide: down/up moves the sheet 1:1, sideways turns the pages.
     // Touch scrolls the pages natively (touch-action: pan-x on the track); a mouse drags them here.
@@ -986,10 +1051,12 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
       if (axis === 'y') {
         scrim.style.opacity = '';
         panel.style.transform = '';
-        if (dy > CLOSE_AT || velocity(1) > 0.8) close();
+        if (dy > CLOSE_AT || velocity(1) > 0.8) { haptic('light'); close(); }
       } else if (axis === 'x') {
         var v = velocity(2), pos = track.scrollLeft / Math.max(1, track.clientWidth);
-        go(v < -0.4 ? Math.ceil(pos) : v > 0.4 ? Math.floor(pos) : Math.round(pos));
+        var to = v < -0.4 ? Math.ceil(pos) : v > 0.4 ? Math.floor(pos) : Math.round(pos);
+        if (to !== page) haptic('selection');
+        go(to);
         // snapping comes back once the smooth scroll has landed, so it cannot cut it short
         setTimeout(function () { track.classList.remove('is-grabbed'); }, ms('--dur-slow', 520) + 250);
       }
@@ -1102,6 +1169,8 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
       el.classList.remove('is-leaving');
       set(0, 20, 0);
       el.classList.add('is-finishing');
+      // the one loud moment: the strongest outcome haptic, as the wave sets off
+      setTimeout(function () { haptic('success'); }, reduced() ? 0 : ms('--dur-instant', 100));
       if (reduced()) { set(far + 400, 40, 0); return showSummary(); }
       var lead = ms('--dur-instant', 100);           // the aura lights up a beat before
       var dur = opts.duration || ms('--dur-gentle', 900) * 1.9;
@@ -1275,10 +1344,34 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   }
   function themeSwitch(btn) {
     btn.addEventListener('click', function () {
+      haptic('medium');
       var list = (btn.getAttribute('data-q-themes') || 'recipes gym-yellow').split(/\s+/);
       var cur = list.indexOf(doc.documentElement.getAttribute('data-theme'));
       theme(list[(cur + 1) % list.length], btn);
     });
+  }
+
+  /* ---------- Page: changing page ----------
+     Quiete.page(update): runs update() (render the new page) as a view transition, so the old
+     page sinks and fades and the new one rises in (the keyframes are in bundle.css; with reduced
+     motion only a short fade). Without the View Transitions API the page just changes. Links
+     between pages of a multi-page site need nothing: bundle.css opts them in. */
+  function page(update) {
+    if (!doc.startViewTransition) { update(); return Promise.resolve(); }
+    // resolves once the new page is in place; rejects if update() throws
+    return doc.startViewTransition(update).updateCallbackDone;
+  }
+
+  /* ---------- halo ---------- */
+  // A card already complete when mounted shows the settled halo, without the breath.
+  function halo(el) {
+    if (el.classList.contains('is-on')) el.classList.add('q-halo--settled');
+    return {
+      set: function (on) {
+        el.classList.remove('q-halo--settled');
+        el.classList.toggle('is-on', !!on);
+      }
+    };
   }
 
   /* ---------- mount ---------- */
@@ -1294,6 +1387,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     each(root, '.q-tabbar', function (n) { if (once(n, 't')) tabbar(n); });
     each(root, '.q-finish', function (n) { if (once(n, 'w')) finish(n); });
     each(root, '.q-breathe', function (n) { if (once(n, 'b')) breathe(n); });
+    each(root, '.q-halo', function (n) { if (once(n, 'h')) n._qHalo = halo(n); });
     each(root, '.q-themeswitch', function (n) { if (once(n, 'x')) themeSwitch(n); });
     each(root, '[data-q-theme]', function (n) { if (once(n, 'y')) n.addEventListener('click', function () { theme(n.getAttribute('data-q-theme'), n); }); });
   }
@@ -1309,7 +1403,11 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     blurStack: blurStack,
     finish: finish,
     breathe: breathe,
+    halo: function (el) { return el._qHalo || (el._qHalo = halo(el)); },
     theme: theme,
+    page: page,
+    haptic: haptic,
+    haptics: true,
     reducedMotion: reduced
   };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { mount(doc); });
@@ -1641,6 +1739,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     .mv-detail { position: absolute; background: var(--surface); box-shadow: var(--shadow-float); overflow: hidden; }
     .mv-detail-body { padding: 20px; }
     .mv-done { display: grid; justify-items: center; align-content: center; gap: 12px; height: 100%; text-align: center; }
+    .mv-page { position: absolute; inset: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .mv-page__title { margin: 0 0 4px; font: 800 22px/28px var(--font-sans); letter-spacing: -0.02em; color: var(--ink); }
+    .mv-link { border: 0; text-align: left; cursor: pointer; color: var(--ink); justify-content: space-between; }
+    .mv-link::after { content: '›'; color: var(--ink-muted); font-size: 20px; }
     .mv-badge { width: 72px; height: 72px; border-radius: var(--radius-full); background: var(--accent); color: var(--on-accent); display: grid; place-items: center; position: relative; box-shadow: var(--shadow-clay-accent); }
   </style>
   <div class="mv-grid">
@@ -1661,6 +1763,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
           <p class="q-card__meta">30 min · tap to open</p>
         </article>
       </div>
+    </div>
+    <div>
+      <p class="mv-cap">PAGE</p>
+      <div class="mv-stage" id="pstage"></div>
     </div>
     <div>
       <p class="mv-cap">MILESTONE</p>
@@ -1716,6 +1822,44 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
         if (a) a.onfinish = done; else done();
       });
     });
+
+    // Page: the new page rises 12px and fades in (dur-slow, ease-soft) while the old one sinks
+    // 6px and fades out faster (60%, ease-exit). The same keyframes Quiete.page() plays on a real
+    // page change; here they run inside the stage so the rest of the preview stays still.
+    var pstage = document.getElementById('pstage');
+    var pages = {
+      list: '<p class="mv-page__title">Workouts</p>' +
+        ['Push day', 'Pull day', 'Legs'].map(function (n) { return '<button class="mv-row mv-link q-press" data-to="detail" data-name="' + n + '">' + n + '</button>'; }).join(''),
+      detail: function (n) {
+        return '<p class="mv-page__title">' + n + '</p>' +
+          '<p class="q-card__meta" style="margin:0">5 exercises · about 50 min</p>' +
+          '<div class="mv-row">Bench press · 4 × 8</div><div class="mv-row">Overhead press · 3 × 10</div>' +
+          '<button class="q-btn q-btn--soft q-btn--sm" data-to="list" style="align-self:flex-start;margin-top:auto">Back</button>';
+      }
+    };
+    var current = null;
+    function show(html) {
+      var reduceNow = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var next = document.createElement('div');
+      next.className = 'mv-page';
+      next.innerHTML = html;
+      pstage.appendChild(next);
+      var old = current;
+      current = next;
+      if (!old) return;
+      old.style.pointerEvents = 'none';
+      var out = old.animate(reduceNow ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(6px)' }],
+        { duration: reduceNow ? t('--dur-quick', 180) : t('--dur-slow', 520) * 0.6, easing: reduceNow ? 'linear' : e('--ease-exit', 'ease-in'), fill: 'forwards' });
+      out.onfinish = function () { old.remove(); };
+      next.animate(reduceNow ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+        { duration: reduceNow ? t('--dur-quick', 180) : t('--dur-slow', 520), easing: reduceNow ? 'linear' : e('--ease-soft', 'ease-out'), fill: 'backwards' });
+    }
+    pstage.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-to]');
+      if (!b || !current || !current.contains(b)) return;
+      show(b.getAttribute('data-to') === 'detail' ? pages.detail(b.getAttribute('data-name')) : pages.list);
+    });
+    show(pages.list);
 
     // Milestone
     var tdone = document.getElementById('tdone');

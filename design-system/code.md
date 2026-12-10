@@ -6,8 +6,8 @@ The code files for the apps are in the **Code** asset group. They are generated 
 | --- | --- | --- |
 | `project/assets/Code/quiete.css` | Web | CSS variables for every theme (`data-theme`), spacing, radii, shadows, durations, curves, type classes `q-display`, `q-body`… |
 | `project/components/bundle.css` | Web | The components (`q-btn`, `q-card`, `q-field`, `q-chip`, `q-switch`, `q-tabbar`, `q-toast`, `q-morph`, `q-melt`, `q-segment`, `q-sheet`, `q-blurstack`, `q-finish`, `q-breathe`, `q-themeswitch`) and the animations (`q-breath`, `q-press`, `q-exit`, `q-milestone`) |
-| `project/components/bundle.js` | Web | `window.Quiete`: the behaviors of the field, loading button, delete button, segment, tab bar, bottom sheet, blur stack, finish wave, breathe loader and theme switch. No dependencies; written by hand |
-| `project/assets/Code/quiete_native.tsx` | React Native (Expo) | Written by hand: `QuieteProvider` / `useQ()`, `qText`, `QButton`, `QCard`, `QHalo`, `QChip`, `QSwitch`, `QToast`, `QField`, `QSegment`, `QTabBar`, `QLoadingButton`, `QDeleteButton`, `QSheet`, `QBlurStack`, `QFinishWave`, `QBreathe` |
+| `project/components/bundle.js` | Web | `window.Quiete`: the behaviors of the field, loading button, delete button, segment, tab bar, bottom sheet, blur stack, finish wave, breathe loader and theme switch, plus the haptics (`Quiete.haptic`) and the Page move (`Quiete.page`). No dependencies; written by hand |
+| `project/assets/Code/quiete_native.tsx` | React Native (Expo) | Written by hand: `QuieteProvider` / `useQ()`, `qHaptic`, `useQTransitions`, `qText`, `QButton`, `QCard`, `QHalo`, `QChip`, `QSwitch`, `QToast`, `QField`, `QSegment`, `QTabBar`, `QFloatingTabBar` / `qTabBarSpace`, `QLoadingButton`, `QDeleteButton`, `QSheet`, `QBlurStack`, `QFinishWave`, `QBreathe` |
 | `project/assets/Code/quiete_theme.dart` | Flutter (frozen) | `QTheme.build(...)`, colors `QColors`, `QSpace`, `QRadius`, `QDur`, `QCurves`, `QText`, the `QShadows` and the widgets `QClay` (clay surface), `QPressable` (Press) and `QBreath` (Breath) |
 | `project/assets/Code/quiete_widgets.dart` | Flutter (frozen) | Written by hand, next to the theme: `QField`, `QGround`, `QMorphButton`, `QMeltDelete`, `QSegment`, `QTabBar`, `showQSheet`, `QBlurStack`, `QFinishWave`, `QBreathe`, `QThemeReveal` |
 | `project/assets/Code/quiete.tokens.js` | React Native / JS | The same as a JavaScript object, with curves ready for `Easing.bezier` and the clay shadows as strings for `boxShadow` (React Native 0.76+) |
@@ -74,8 +74,8 @@ QMorphButton(label: 'Save workout', doneText: 'Saved', onPressed: save);
 The native stack of the Quiete apps (Expo; the same code runs on Android, iOS and the web). Install the `quiete` package from the repository, pinned to a release tag (it ships `quiete_native.tsx` and `quiete.tokens.js` as source), and the native modules they use:
 
 ```sh
-npm i github:IlGranz/quiete#v0.1.0
-npx expo install react-native-reanimated react-native-worklets @shopify/react-native-skia expo-blur expo-font @expo-google-fonts/manrope
+npm i github:IlGranz/quiete#v0.2.0
+npx expo install react-native-reanimated react-native-worklets @shopify/react-native-skia expo-blur expo-haptics expo-font @expo-google-fonts/manrope
 ```
 
 They are native modules: run the app with a development build (`npx expo run:android`, or EAS Build), not Expo Go. On the web, load Skia's CanvasKit before the app (`LoadSkiaWeb` from `@shopify/react-native-skia/lib/module/web`, with `canvaskit.wasm` served from the site root).
@@ -111,6 +111,8 @@ function Home() {
 - Pick the theme **once**, with `QuieteProvider`; read colors with `useQ().c` and the other tokens from `qTokens` (or `quiete` in `quiete.tokens.js`).
 - Text: `qText.body`, `qText.headline`… already carry Manrope; for another weight use `qFont('700')` (custom fonts pick the weight by family name, not by `fontWeight`).
 - Curves: `qEase.soft`, `qEase.settle`… for Reanimated's `withTiming`. Reduced motion is read for you (`useQ().reduce`).
+- Haptics: the components play their own. For your own controls call `useQ().haptic('light')` (or `'selection'`, `'medium'`, `'success'`…), or pass `haptic` to `QPressable` and `QButton`. The button that plays `QFinishWave` gets `haptic={null}`: the wave plays `success` itself. `<QuieteProvider haptics={false}>` turns them all off, for an in-app setting.
+- Page transitions: `const { stack, tabs } = useQTransitions();` then `<Stack screenOptions={{ ...stack, … }}>` and `<Tabs screenOptions={{ ...tabs, … }}>`.
 - Clay shadows are strings for `boxShadow` (inset included), from React Native 0.76 with the New Architecture.
 - Differences from the web: the fluid pill blurs with the `filter` style, which works on the web and on Android 12+ only (elsewhere it just squashes), and the blur stack moves without motion blur. The theme reveal is not included (one theme per app).
 
