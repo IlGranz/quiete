@@ -249,6 +249,34 @@ export function qTransitions(reduce: boolean) {
 }
 
 /** Sets the ground color for the fields inside (cards and the sheet already do it). */
+/* ---------------------------------------------------------------- Clay on Android */
+
+/** A clay shadow split in two: `outer`, the drop shadow, for the view's own boxShadow, and
+ *  `inset`, the inner light and shade, for a QClayInset inside it. Android blurs inset shadows
+ *  again on every frame the screen is drawn: with a few dozen clay blocks on screen that took
+ *  ~10 ms per frame and made scrolling stutter. On its own layer the inset is painted once. */
+export function qClay(shadow?: string | null): { outer: ViewStyle | null; inset: string | null } {
+  if (!shadow || shadow === 'none') return { outer: null, inset: null };
+  const parts = shadow.split(/,(?![^(]*\))/).map((x) => x.trim()).filter(Boolean);
+  const outer = parts.filter((x) => !x.startsWith('inset')).join(', ');
+  const inset = parts.filter((x) => x.startsWith('inset')).join(', ');
+  return { outer: outer ? ({ boxShadow: outer } as ViewStyle) : null, inset: inset || null };
+}
+
+/** The inset half of a clay shadow (from qClay), as the first child of the clay block. It fills
+ *  the block and is a hardware layer: Android paints it once and then only moves it, so
+ *  scrolling past it costs nothing. Give it the block's corner radius. */
+export function QClayInset({ shadow, radius }: { shadow: string | null; radius: number }) {
+  if (!shadow) return null;
+  return (
+    <View
+      pointerEvents="none"
+      renderToHardwareTextureAndroid
+      style={[StyleSheet.absoluteFill, { borderRadius: radius, boxShadow: shadow } as ViewStyle]}
+    />
+  );
+}
+
 export function QGround({ color, children }: { color: string; children: React.ReactNode }) {
   return <GroundContext.Provider value={color}>{children}</GroundContext.Provider>;
 }
@@ -322,6 +350,9 @@ export function QButton({
     : down ? c.shadowClayPressed
     : variant === 'primary' ? c.shadowClayAccent
     : small ? c.shadowClaySm : c.shadowClay;
+  // A boxShadow passed in `style` replaces the variant's, and is split the same way.
+  const { boxShadow: given, ...rest } = (StyleSheet.flatten(style) ?? {}) as ViewStyle & { boxShadow?: string };
+  const clay = qClay(given !== undefined ? given : shadow);
   return (
     <QPressable
       onPress={onPress}
@@ -343,10 +374,11 @@ export function QButton({
           alignSelf: block ? 'stretch' : 'flex-start',
           opacity: disabled ? 0.4 : 1,
         },
-        shadow ? ({ boxShadow: shadow } as ViewStyle) : null,
-        style,
+        clay.outer,
+        rest,
       ]}
     >
+      <QClayInset shadow={clay.inset} radius={R.full} />
       {icon?.(fg)}
       <Text numberOfLines={1} style={[qText.callout, qFont('700'), { color: fg, fontSize: small ? 13 : 15 }]}>{label}</Text>
     </QPressable>
@@ -369,8 +401,10 @@ export function QCard({
   const { c } = useQ();
   const [down, setDown] = useState(false);
   const fill = tint === 'warm' ? c.tintWarm : tint === 'cool' ? c.tintCool : tint === 'accent' ? c.accentSoft : c.surface;
+  const clay = qClay(down ? c.shadowClayPressed : c.shadowClay);
   const body = (
     <QGround color={fill}>
+      <QClayInset shadow={clay.inset} radius={R.lg} />
       {title ? <Text style={[qText.headline, { color: c.ink }]}>{title}</Text> : null}
       {meta ? <Text style={[qText.caption, { color: c.inkMuted, marginTop: S[1] }]}>{meta}</Text> : null}
       {children}
@@ -378,7 +412,7 @@ export function QCard({
   );
   const box: StyleProp<ViewStyle> = [
     { backgroundColor: fill, borderRadius: R.lg, paddingHorizontal: S[5], paddingVertical: S[4] },
-    { boxShadow: down ? c.shadowClayPressed : c.shadowClay } as ViewStyle,
+    clay.outer,
     style,
   ];
   if (!onPress) return <View style={box}>{body}</View>;
@@ -452,6 +486,7 @@ export function QChip({ label, on, onPress }: { label: string; on: boolean; onPr
   const reach = Math.hypot(Math.max(x, size.w - x), Math.max(y, size.h - y)) * 1.1;
   const drop = useAnimatedStyle(() => ({ transform: [{ scale: v.value }] }));
   const check = useAnimatedStyle(() => ({ width: 16 * v.value, marginRight: 6 * v.value }));
+  const clay = qClay(on ? c.shadowClayPressed : c.shadowClaySm);
   return (
     <Pressable
       onPress={() => { haptic('light'); onPress(); }}
@@ -462,9 +497,10 @@ export function QChip({ label, on, onPress }: { label: string; on: boolean; onPr
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
       style={[
         { alignSelf: 'flex-start', minHeight: 40, paddingHorizontal: S[4], borderRadius: R.full, backgroundColor: c.surface, overflow: 'hidden', flexDirection: 'row', alignItems: 'center' },
-        { boxShadow: on ? c.shadowClayPressed : c.shadowClaySm } as ViewStyle,
+        clay.outer,
       ]}
     >
+      <QClayInset shadow={clay.inset} radius={R.full} />
       <Animated.View
         pointerEvents="none"
         style={[{ position: 'absolute', left: x - reach, top: y - reach, width: reach * 2, height: reach * 2, borderRadius: reach, backgroundColor: c.accentSoft }, drop]}
@@ -487,6 +523,8 @@ export function QSwitch({ value, onValueChange, label }: { value: boolean; onVal
   useEffect(() => {
     on.value = reduce ? (value ? 1 : 0) : withTiming(value ? 1 : 0, { duration: D.base, easing: qEase.settle });
   }, [value, reduce, on]);
+  const trackClay = qClay(value ? c.shadowClayPressed : `${c.shadowClayPressed}, inset 0 0 0 1px ${c.lineStrong}`);
+  const thumbClay = qClay(c.shadowClaySm);
   const thumb = useAnimatedStyle(() => ({
     width: 26 + 6 * press.value,
     transform: [{ translateX: on.value * (22 - 6 * press.value) }],
@@ -501,16 +539,19 @@ export function QSwitch({ value, onValueChange, label }: { value: boolean; onVal
       onPressOut={() => { press.value = withTiming(0, { duration: D.base, easing: qEase.settle }); }}
       style={[
         { width: 56, height: 34, borderRadius: R.full, backgroundColor: value ? c.accent : c.surfaceSunken },
-        { boxShadow: value ? c.shadowClayPressed : `${c.shadowClayPressed}, inset 0 0 0 1px ${c.lineStrong}` } as ViewStyle,
+        trackClay.outer,
       ]}
     >
+      <QClayInset shadow={trackClay.inset} radius={R.full} />
       <Animated.View
         style={[
           { position: 'absolute', top: 4, left: 4, height: 26, borderRadius: R.full, backgroundColor: c.surfaceRaised },
-          { boxShadow: c.shadowClaySm } as ViewStyle,
+          thumbClay.outer,
           thumb,
         ]}
-      />
+      >
+        <QClayInset shadow={thumbClay.inset} radius={R.full} />
+      </Animated.View>
     </Pressable>
   );
 }
@@ -556,16 +597,18 @@ export function QToast({
     };
   });
   if (!shown) return null;
+  const toastClay = qClay(`${c.shadowClay}, ${c.shadowFloat}`);
   return (
     <Animated.View
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
       style={[
         { flexDirection: 'row', alignItems: 'center', gap: S[3], minHeight: 56, paddingLeft: S[4], paddingRight: actionLabel ? S[2] : S[4], borderRadius: R.lg, backgroundColor: c.surfaceRaised },
-        { boxShadow: `${c.shadowClay}, ${c.shadowFloat}` } as ViewStyle,
+        toastClay.outer,
         anim,
       ]}
     >
+      <QClayInset shadow={toastClay.inset} radius={R.lg} />
       {icon ? icon(c.success) : <CircleCheck color={c.success} size={22} />}
       <Text numberOfLines={1} style={[qText.callout, { color: c.ink, flex: 1 }]}>{shown}</Text>
       {actionLabel ? <QButton variant="ghost" small label={actionLabel} onPress={() => { onAction?.(); leave(); }} /> : null}
@@ -786,13 +829,20 @@ function Fluid({
       ))}
     </View>
   );
+  const { boxShadow: trackShadow, ...trackLook } = look.track as ViewStyle & { boxShadow?: string };
+  const { boxShadow: pillShadow, ...pillLook } = look.pill as ViewStyle & { boxShadow?: string };
+  const trackClay = qClay(trackShadow);
+  const pillClay = qClay(pillShadow);
   return (
     <View
       onLayout={onLayout}
       accessibilityRole={role === 'tab' ? 'tablist' : undefined}
-      style={[{ padding: look.pad, borderRadius: R.full, flexDirection: 'row' }, look.track]}
+      style={[{ padding: look.pad, borderRadius: R.full, flexDirection: 'row' }, trackLook, trackClay.outer]}
     >
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: look.pad, bottom: look.pad, borderRadius: R.full }, look.pill, pill]} />
+      <QClayInset shadow={trackClay.inset} radius={R.full} />
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: look.pad, bottom: look.pad, borderRadius: R.full }, pillLook, pillClay.outer, pill]}>
+        <QClayInset shadow={pillClay.inset} radius={R.full} />
+      </Animated.View>
       <View pointerEvents="none" style={{ flex: 1, flexDirection: 'row' }}>{row(look.base)}</View>
       {width > 0 ? (
         <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: look.pad, bottom: look.pad, borderRadius: R.full, overflow: 'hidden' }, window]}>
@@ -929,20 +979,23 @@ export function QTopBar({
     const next = Math.max(TOP_BAR_BLOCK, widths.current[0], widths.current[1]);
     if (next !== side) setSide(next);
   };
-  const block = { height: TOP_BAR_BLOCK, borderRadius: R.full, backgroundColor: c.surface, boxShadow: c.shadowClaySm } as ViewStyle;
+  const clay = qClay(c.shadowClaySm);
+  const block = [{ height: TOP_BAR_BLOCK, borderRadius: R.full, backgroundColor: c.surface } as ViewStyle, clay.outer];
   return (
     <View pointerEvents="box-none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: topInset + S[2], paddingHorizontal: S[4], zIndex: 1 }, style]}>
       <View pointerEvents="box-none" style={{ height: TOP_BAR_BLOCK, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View onLayout={measure(0)}>
           {onBack ? (
-            <QPressable onPress={onBack} accessibilityLabel={backLabel} style={[block, { width: TOP_BAR_BLOCK, alignItems: 'center', justifyContent: 'center' }]}>
+            <QPressable onPress={onBack} accessibilityLabel={backLabel} style={[...block, { width: TOP_BAR_BLOCK, alignItems: 'center', justifyContent: 'center' }]}>
+              <QClayInset shadow={clay.inset} radius={R.full} />
               <BackChevron color={c.ink} />
             </QPressable>
           ) : null}
         </View>
         <View onLayout={measure(1)}>{right}</View>
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: side + S[2], right: side + S[2], alignItems: 'center', justifyContent: 'center' }}>
-          <View accessibilityRole="header" style={[block, { maxWidth: '100%', paddingHorizontal: S[5], justifyContent: 'center' }]}>
+          <View accessibilityRole="header" style={[...block, { maxWidth: '100%', paddingHorizontal: S[5], justifyContent: 'center' }]}>
+            <QClayInset shadow={clay.inset} radius={R.full} />
             <Text numberOfLines={1} style={[qText.headline, qFont('700'), { color: c.ink }]}>{title}</Text>
           </View>
         </View>
@@ -1146,10 +1199,11 @@ export function QLoadingButton({
         <Animated.View
           style={[
             { height: 52, minWidth: 52, borderRadius: R.full, backgroundColor: fill, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-            { boxShadow: err || soft ? c.shadowClay : c.shadowClayAccent } as ViewStyle,
+            qClay(err || soft ? c.shadowClay : c.shadowClayAccent).outer,
             box,
           ]}
         >
+          <QClayInset shadow={qClay(err || soft ? c.shadowClay : c.shadowClayAccent).inset} radius={R.full} />
           <Pop key={s}>
             {s === 'idle' ? <Text numberOfLines={1} style={labelStyle}>{label}</Text>
               : s === 'loading' ? <QBreathe size={40} color={fg} spin={4.5} count={150} />
@@ -1544,7 +1598,8 @@ export function QBlurStack({
         <StackCard key={it.key} item={it} slot={i + (rows - shown.length)} row={row} width={width} rows={rows} height={height} fresh={items.length > 0 && it.key === items[items.length - 1].key} />
       ))}
       <View style={{ position: 'absolute', right: S[4], bottom: 0, zIndex: 2 }}>
-        <QPressable onPress={onAdd} haptic="medium" accessibilityLabel={addLabel} style={[{ width: 56, height: 56, borderRadius: R.full, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }, { boxShadow: c.shadowClayAccent } as ViewStyle]}>
+        <QPressable onPress={onAdd} haptic="medium" accessibilityLabel={addLabel} style={[{ width: 56, height: 56, borderRadius: R.full, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }, qClay(c.shadowClayAccent).outer]}>
+          <QClayInset shadow={qClay(c.shadowClayAccent).inset} radius={R.full} />
           {addIcon ? addIcon(c.onAccent) : <Plus color={c.onAccent} size={24} />}
         </QPressable>
       </View>
@@ -1586,7 +1641,8 @@ function StackCard({ item, slot, row, width, height, fresh }: { item: QStackItem
   });
   const content = useAnimatedStyle(() => ({ opacity: Math.max(0, (grow.value - 0.5) * 2) }));
   return (
-    <Animated.View style={[{ position: 'absolute', backgroundColor: c.surface, overflow: 'hidden', justifyContent: 'center', paddingHorizontal: S[4] }, { boxShadow: c.shadowClay } as ViewStyle, anim]}>
+    <Animated.View style={[{ position: 'absolute', backgroundColor: c.surface, overflow: 'hidden', justifyContent: 'center', paddingHorizontal: S[4] }, qClay(c.shadowClay).outer, anim]}>
+      <QClayInset shadow={qClay(c.shadowClay).inset} radius={R.lg} />
       <Animated.View style={content}>
         <Text numberOfLines={1} style={[qText.headline, { color: c.ink }]}>{item.title}</Text>
         {item.meta ? <Text numberOfLines={1} style={[qText.caption, { color: c.inkMuted }]}>{item.meta}</Text> : null}
