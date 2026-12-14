@@ -11,7 +11,7 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-enum QAppTheme { recipes, gymYellow, gymBlue }
+enum QAppTheme { recipes, gymYellow, gymBlue, health }
 
 /// Semantic colors. Same names in every app; values come from the app's theme.
 @immutable
@@ -153,6 +153,30 @@ class QColors extends ThemeExtension<QColors> {
     warning: Color(0xFFF2B54A),
     danger: Color(0xFFF48375),
     scrim: Color.fromRGBO(0, 0, 0, 0.6),
+  );
+
+  static const health = QColors(
+    bg: Color(0xFFEFF3F2),
+    surface: Color(0xFFFAFCFB),
+    surfaceRaised: Color(0xFFFFFFFF),
+    surfaceSunken: Color(0xFFE4EAE8),
+    line: Color(0xFFD9E1DF),
+    lineField: Color(0xFFCFD6D4),
+    lineStrong: Color(0xFF74817E),
+    ink: Color(0xFF1E2726),
+    inkMuted: Color(0xFF566462),
+    inkFaint: Color(0xFF93A09D),
+    accent: Color(0xFF2E6E69),
+    onAccent: Color(0xFFFAFCFB),
+    accentInk: Color(0xFF28625D),
+    accentSoft: Color(0xFFD9E9E6),
+    tintWarm: Color(0xFFF2E6DC),
+    tintCool: Color(0xFFDCE9ED),
+    focus: Color(0xFF28625D),
+    success: Color(0xFF36703F),
+    warning: Color(0xFF805D20),
+    danger: Color(0xFFA8402A),
+    scrim: Color.fromRGBO(30, 39, 38, 0.32),
   );
 
   @override
@@ -312,6 +336,16 @@ class QShadows extends ThemeExtension<QShadows> {
     pressedShade: Color.fromRGBO(0, 0, 0, 0.6),
   );
 
+  static const health = QShadows(
+    clay: [BoxShadow(color: Color.fromRGBO(40, 70, 66, 0.14), offset: Offset(0, 10), blurRadius: 24), BoxShadow(color: Color.fromRGBO(40, 70, 66, 0.06), offset: Offset(0, 2), blurRadius: 4)],
+    claySm: [BoxShadow(color: Color.fromRGBO(40, 70, 66, 0.12), offset: Offset(0, 4), blurRadius: 10)],
+    clayAccent: [BoxShadow(color: Color.fromRGBO(46, 110, 105, 0.3), offset: Offset(0, 10), blurRadius: 20)],
+    float: [BoxShadow(color: Color.fromRGBO(40, 70, 66, 0.06), offset: Offset(0, 2), blurRadius: 6), BoxShadow(color: Color.fromRGBO(40, 70, 66, 0.16), offset: Offset(0, 18), blurRadius: 48)],
+    highlight: Color.fromRGBO(255, 255, 255, 0.45),
+    shade: Color.fromRGBO(50, 90, 85, 0.12),
+    pressedShade: Color.fromRGBO(40, 70, 66, 0.18),
+  );
+
   @override
   QShadows copyWith() => this;
 
@@ -347,12 +381,14 @@ abstract final class QTheme {
         QAppTheme.recipes => QColors.recipes,
         QAppTheme.gymYellow => QColors.gymYellow,
         QAppTheme.gymBlue => QColors.gymBlue,
+        QAppTheme.health => QColors.health,
       };
 
   static QShadows shadows(QAppTheme t) => switch (t) {
         QAppTheme.recipes => QShadows.recipes,
         QAppTheme.gymYellow => QShadows.gymYellow,
         QAppTheme.gymBlue => QShadows.gymBlue,
+        QAppTheme.health => QShadows.health,
       };
 
   static ThemeData build(QAppTheme t) {

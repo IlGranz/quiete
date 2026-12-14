@@ -53,6 +53,7 @@ ${js}
     <button class="q-chip is-on" data-t="recipes" aria-pressed="true">Recipes</button>
     <button class="q-chip" data-t="gym-yellow" aria-pressed="false">Gym · Yellow</button>
     <button class="q-chip" data-t="gym-blue" aria-pressed="false">Gym · Blue</button>
+    <button class="q-chip" data-t="health" aria-pressed="false">Health</button>
     <button class="q-themeswitch" type="button" id="pv-switch" aria-label="Switch between Recipes and Gym" data-q-themes="recipes gym-yellow">
       <svg class="q-themeswitch__recipes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
       <svg class="q-themeswitch__gym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>

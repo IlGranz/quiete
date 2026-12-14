@@ -522,8 +522,10 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-morph[data-state="error"] .q-morph__err path { animation: q-draw var(--dur-slow) var(--ease-settle) var(--dur-quick) forwards; }
 .q-morph[data-state="error"] { background: var(--surface); color: var(--danger); box-shadow: var(--shadow-clay); }
 .q-morph[data-state="loading"], .q-morph[data-state="done"], .q-morph[data-state="error"] { pointer-events: none; }
-.q-morph-status { min-height: 18px; margin: var(--space-2) 0 0; font: 500 13px/18px var(--font-sans); color: var(--ink-muted); text-align: center; opacity: 0; transform: translateY(-4px); transition: opacity var(--dur-base) var(--ease-soft), transform var(--dur-base) var(--ease-soft); }
-.q-morph-status.is-on { opacity: 1; transform: none; }
+/* The Unfold: the status line takes no room while empty; its room opens while it slides down
+   space-2 and fades in, so the card under the button grows smoothly instead of jumping. */
+.q-morph-status { max-height: 0; overflow: hidden; margin: 0; font: 500 13px/18px var(--font-sans); color: var(--ink-muted); text-align: center; opacity: 0; transform: translateY(calc(-1 * var(--space-2))); transition: max-height var(--dur-base) var(--ease-soft), margin var(--dur-base) var(--ease-soft), opacity var(--dur-base) var(--ease-soft), transform var(--dur-base) var(--ease-soft); }
+.q-morph-status.is-on { max-height: 54px; margin-top: var(--space-2); opacity: 1; transform: none; }
 .q-morph-status.is-error { color: var(--danger); }
 
 /* ---------- Melt: delete with confirmation ----------
@@ -699,6 +701,7 @@ html.q-theming * { transition: none !important; }
   .q-themeswitch svg { transition-duration: 1ms; }
   .q-halo.is-on::before { animation: none; }
   .q-halo::before { transition-duration: 1ms; }
+  .q-morph-status { transform: none; transition: opacity var(--dur-quick) linear; }
   .q-breathe canvas { animation: q-breathe-pulse 4s ease-in-out infinite alternate; }
   ::view-transition-old(root) { animation: q-fade-out var(--dur-quick) linear both; }
   ::view-transition-new(root) { animation: q-fade var(--dur-quick) linear both; }

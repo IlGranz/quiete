@@ -21,6 +21,7 @@ The loading button shows the whole life of an action in one place: its label shr
 **Do**
 - Use it for actions that take between half a second and a few seconds (saving, syncing, sending).
 - Keep the status line to a few words; it disappears with the button's return.
+- Let the status line take no room while it is empty: it opens with the Unfold (its room grows while it slides down `space-2`), so the card around the button grows smoothly and has no empty strip under the button at rest. Do the same for a progress line you show under it: wrap it in `QUnfold`.
 
 **Don't**
 - Don't use it for loading a whole screen whose shape you know: use the skeleton.

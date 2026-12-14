@@ -19,6 +19,7 @@ The bottom navigation bar is a clay pill on `surface` (`shadow-clay`), with an `
 **Do**
 - Detach it from the edges: `space-4` margin on the sides and above the bottom safe area.
 - One-word labels.
+- In an app, show the icons only (`iconOnly` on native): the labels stay as the tabs' accessibility labels. Pick icons that are clear on their own.
 
 **Don't**
 - More than 5 items, or items without a label.

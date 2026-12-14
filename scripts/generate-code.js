@@ -18,7 +18,7 @@ const bez = v => v.slice(v.indexOf('(') + 1, v.indexOf(')')).split(',').map(Numb
 
 // ---------- CSS ----------
 let css = `/* Quiete — design tokens (generated from tokens.json; do not edit by hand).
-   Usage: <html data-theme="recipes"> (or gym-yellow, gym-blue).
+   Usage: <html data-theme="recipes"> (or gym-yellow, gym-blue, health).
    Each app sets ONE theme and never changes it. Pair with bundle.css for components. */
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
@@ -62,7 +62,7 @@ const js = {
 let jsOut = `// Quiete — design tokens (generated from tokens.json; do not edit by hand).
 // Works in React Native and plain JS. Each app picks ONE theme:
 //   import { quiete } from './quiete.tokens';
-//   const c = quiete.themes.recipes;            // or gymYellow / gymBlue
+//   const c = quiete.themes.recipes;            // or gymYellow / gymBlue / health
 //   <View style={{ backgroundColor: c.bg, padding: quiete.space[4], borderRadius: quiete.radius.lg }} />
 // Easing for Reanimated: Easing.bezier(...quiete.easing.soft)
 // Clay shadows: each theme has shadowClay, shadowClaySm, shadowClayAccent, shadowClayPressed, shadowFloat

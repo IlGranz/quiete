@@ -71,6 +71,7 @@ Animations are Quiete's strongest signature: a whole section, **Motion**, descri
 
 - Durations `dur-instant` → `dur-gentle`, curves `ease-soft` (default), `ease-glide`, `ease-settle`, `ease-exit`.
 - Elements enter with the **Breath** (they rise 12px, come into focus and fade in), staggered by `stagger`.
+- A card never jumps when its content changes: every part that can appear, disappear or change height (a status line, a result, a hint, an error, a button) opens and closes with the **Unfold**, and takes no room while hidden.
 - Everything you can touch reacts with the **Press**: it squashes like clay and puffs back up with `ease-settle`.
 - Changing page or screen always animates, with the **Page** move: the new page rises a little and fades in, the old one leaves faster.
 - With "reduce motion" on, only fades remain.

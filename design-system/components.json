@@ -3,7 +3,8 @@
   "nativeInternal": [
     "QClayInset",
     "QGround",
-    "QPressable"
+    "QPressable",
+    "QUnfold"
   ],
   "cssInternal": [
     "q-app",

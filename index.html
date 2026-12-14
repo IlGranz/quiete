@@ -7,7 +7,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 /* Quiete — design tokens (generated from tokens.json; do not edit by hand).
-   Usage: <html data-theme="recipes"> (or gym-yellow, gym-blue).
+   Usage: <html data-theme="recipes"> (or gym-yellow, gym-blue, health).
    Each app sets ONE theme and never changes it. Pair with bundle.css for components. */
 
 
@@ -133,6 +133,35 @@
   --shadow-clay-accent: 0 10px 24px rgba(120, 194, 245, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.5), inset 0 -5px 8px rgba(20, 80, 140, 0.35);
   --shadow-clay-pressed: inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(220, 240, 255, 0.06);
   --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="health"] {
+  --bg: #eff3f2;
+  --surface: #fafcfb;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e4eae8;
+  --line: #d9e1df;
+  --line-field: #cfd6d4;
+  --line-strong: #74817e;
+  --ink: #1e2726;
+  --ink-muted: #566462;
+  --ink-faint: #93a09d;
+  --accent: #2e6e69;
+  --on-accent: #fafcfb;
+  --accent-ink: #28625d;
+  --accent-soft: #d9e9e6;
+  --tint-warm: #f2e6dc;
+  --tint-cool: #dce9ed;
+  --focus: #28625d;
+  --success: #36703f;
+  --warning: #805d20;
+  --danger: #a8402a;
+  --scrim: rgba(30, 39, 38, 0.32);
+  --shadow-clay: 0 10px 24px rgba(40, 70, 66, 0.14), 0 2px 4px rgba(40, 70, 66, 0.06), inset 0 2px 3px rgba(255, 255, 255, 0.9), inset 0 -6px 12px rgba(50, 90, 85, 0.12);
+  --shadow-clay-sm: 0 4px 10px rgba(40, 70, 66, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.9), inset 0 -3px 6px rgba(50, 90, 85, 0.1);
+  --shadow-clay-accent: 0 10px 20px rgba(46, 110, 105, 0.3), inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -5px 8px rgba(15, 45, 42, 0.35);
+  --shadow-clay-pressed: inset 0 3px 8px rgba(40, 70, 66, 0.18), inset 0 -1px 2px rgba(255, 255, 255, 0.7);
+  --shadow-float: 0 2px 6px rgba(40, 70, 66, 0.06), 0 18px 48px rgba(40, 70, 66, 0.16);
 }
 
 /* Type styles */
@@ -671,8 +700,10 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-morph[data-state="error"] .q-morph__err path { animation: q-draw var(--dur-slow) var(--ease-settle) var(--dur-quick) forwards; }
 .q-morph[data-state="error"] { background: var(--surface); color: var(--danger); box-shadow: var(--shadow-clay); }
 .q-morph[data-state="loading"], .q-morph[data-state="done"], .q-morph[data-state="error"] { pointer-events: none; }
-.q-morph-status { min-height: 18px; margin: var(--space-2) 0 0; font: 500 13px/18px var(--font-sans); color: var(--ink-muted); text-align: center; opacity: 0; transform: translateY(-4px); transition: opacity var(--dur-base) var(--ease-soft), transform var(--dur-base) var(--ease-soft); }
-.q-morph-status.is-on { opacity: 1; transform: none; }
+/* The Unfold: the status line takes no room while empty; its room opens while it slides down
+   space-2 and fades in, so the card under the button grows smoothly instead of jumping. */
+.q-morph-status { max-height: 0; overflow: hidden; margin: 0; font: 500 13px/18px var(--font-sans); color: var(--ink-muted); text-align: center; opacity: 0; transform: translateY(calc(-1 * var(--space-2))); transition: max-height var(--dur-base) var(--ease-soft), margin var(--dur-base) var(--ease-soft), opacity var(--dur-base) var(--ease-soft), transform var(--dur-base) var(--ease-soft); }
+.q-morph-status.is-on { max-height: 54px; margin-top: var(--space-2); opacity: 1; transform: none; }
 .q-morph-status.is-error { color: var(--danger); }
 
 /* ---------- Melt: delete with confirmation ----------
@@ -848,6 +879,7 @@ html.q-theming * { transition: none !important; }
   .q-themeswitch svg { transition-duration: 1ms; }
   .q-halo.is-on::before { animation: none; }
   .q-halo::before { transition-duration: 1ms; }
+  .q-morph-status { transform: none; transition: opacity var(--dur-quick) linear; }
   .q-breathe canvas { animation: q-breathe-pulse 4s ease-in-out infinite alternate; }
   ::view-transition-old(root) { animation: q-fade-out var(--dur-quick) linear both; }
   ::view-transition-new(root) { animation: q-fade var(--dur-quick) linear both; }
@@ -1682,6 +1714,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     <button class="q-chip is-on" data-t="recipes" aria-pressed="true">Recipes</button>
     <button class="q-chip" data-t="gym-yellow" aria-pressed="false">Gym · Yellow</button>
     <button class="q-chip" data-t="gym-blue" aria-pressed="false">Gym · Blue</button>
+    <button class="q-chip" data-t="health" aria-pressed="false">Health</button>
     <button class="q-themeswitch" type="button" id="pv-switch" aria-label="Switch between Recipes and Gym" data-q-themes="recipes gym-yellow">
       <svg class="q-themeswitch__recipes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
       <svg class="q-themeswitch__gym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>

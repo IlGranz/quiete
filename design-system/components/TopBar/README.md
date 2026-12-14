@@ -22,6 +22,7 @@ The top bar has no strip: each control is its own clay block floating over the p
 
 **Do**
 - One bar for every screen of the app.
+- The screen's title always sits in the title oval, tab screens included (the first tab shows the app's name). Never a big text title at the top of the page instead.
 - Short titles, and an action with a short verb ("Fine", "Salva").
 
 **Don't**

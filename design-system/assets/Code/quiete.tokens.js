@@ -1,7 +1,7 @@
 // Quiete — design tokens (generated from tokens.json; do not edit by hand).
 // Works in React Native and plain JS. Each app picks ONE theme:
 //   import { quiete } from './quiete.tokens';
-//   const c = quiete.themes.recipes;            // or gymYellow / gymBlue
+//   const c = quiete.themes.recipes;            // or gymYellow / gymBlue / health
 //   <View style={{ backgroundColor: c.bg, padding: quiete.space[4], borderRadius: quiete.radius.lg }} />
 // Easing for Reanimated: Easing.bezier(...quiete.easing.soft)
 // Clay shadows: each theme has shadowClay, shadowClaySm, shadowClayAccent, shadowClayPressed, shadowFloat
@@ -93,6 +93,34 @@ export const quiete = {
       "shadowClayAccent": "0 10px 24px rgba(120, 194, 245, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.5), inset 0 -5px 8px rgba(20, 80, 140, 0.35)",
       "shadowClayPressed": "inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(220, 240, 255, 0.06)",
       "shadowFloat": "0 12px 40px rgba(0, 0, 0, 0.6)"
+    },
+    "health": {
+      "bg": "#eff3f2",
+      "surface": "#fafcfb",
+      "surfaceRaised": "#ffffff",
+      "surfaceSunken": "#e4eae8",
+      "line": "#d9e1df",
+      "lineField": "#cfd6d4",
+      "lineStrong": "#74817e",
+      "ink": "#1e2726",
+      "inkMuted": "#566462",
+      "inkFaint": "#93a09d",
+      "accent": "#2e6e69",
+      "onAccent": "#fafcfb",
+      "accentInk": "#28625d",
+      "accentSoft": "#d9e9e6",
+      "tintWarm": "#f2e6dc",
+      "tintCool": "#dce9ed",
+      "focus": "#28625d",
+      "success": "#36703f",
+      "warning": "#805d20",
+      "danger": "#a8402a",
+      "scrim": "rgba(30, 39, 38, 0.32)",
+      "shadowClay": "0 10px 24px rgba(40, 70, 66, 0.14), 0 2px 4px rgba(40, 70, 66, 0.06), inset 0 2px 3px rgba(255, 255, 255, 0.9), inset 0 -6px 12px rgba(50, 90, 85, 0.12)",
+      "shadowClaySm": "0 4px 10px rgba(40, 70, 66, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.9), inset 0 -3px 6px rgba(50, 90, 85, 0.1)",
+      "shadowClayAccent": "0 10px 20px rgba(46, 110, 105, 0.3), inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -5px 8px rgba(15, 45, 42, 0.35)",
+      "shadowClayPressed": "inset 0 3px 8px rgba(40, 70, 66, 0.18), inset 0 -1px 2px rgba(255, 255, 255, 0.7)",
+      "shadowFloat": "0 2px 6px rgba(40, 70, 66, 0.06), 0 18px 48px rgba(40, 70, 66, 0.16)"
     }
   },
   "palette": {
