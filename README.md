@@ -60,7 +60,7 @@ The design system is also kept as a Claude design-system artifact; this reposito
 Install the package from this repository, pinned to a release tag, instead of copying the files:
 
 ```sh
-npm i github:IlGranz/quiete#v0.4.0
+npm i github:IlGranz/quiete#v0.4.1
 ```
 
 ```tsx
@@ -105,3 +105,7 @@ The package (`package.json` at the root) ships `quiete_native.tsx` and `quiete.t
 ## To revisit
 
 - **Page and Expand moves.** The owner is not happy yet with the Page transition (and its demo in the Motion preview) or with the Expand (the card that opens into a page). They stay as they are for now; rework the two together, since both are about going to another page.
+
+## License
+
+[MIT](LICENSE).
