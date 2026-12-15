@@ -24,6 +24,7 @@
 //   QBlurStack      the last few additions; new cards fly out of the add button
 //   QFinishWave     the one loud moment: an iridescent wave and a dark frosted haze
 //   QBreathe        the particle loader
+//   QMascot         a family mascot or an illustration (QEmpty takes one as `illustration`)
 //
 // Dependencies (install with `npx expo install`): react-native-reanimated (with
 // react-native-worklets), @shopify/react-native-skia, expo-blur, expo-haptics,
@@ -35,8 +36,8 @@
 // which works on the web and on Android 12+ only (elsewhere it just squashes), and the blur
 // stack moves without motion blur. Everything else follows the same timings and curves as the web components.
 
-export { qEase, qFont, QGround, qText, qTokens, quieteFonts, QuieteProvider, useQ } from './native/theme';
-export type { QColors, QThemeName } from './native/theme';
+export { qEase, qFont, qOverlay, qScale, qStringsIt, QGround, qText, qTokens, quieteFonts, QuieteProvider, useQ } from './native/theme';
+export type { QColors, QStrings, QThemeName } from './native/theme';
 export { qHaptic } from './native/haptics';
 export type { QHaptic } from './native/haptics';
 export { qTransitions, useQTransitions } from './native/transitions';
@@ -55,6 +56,7 @@ export { QStepper } from './native/Stepper';
 export { QBadge } from './native/Badge';
 export { QLabel } from './native/Label';
 export { QEmpty } from './native/Empty';
+export { QMascot } from './native/Mascot';
 export { QSkeleton } from './native/Skeleton';
 export { QSwitch } from './native/Switch';
 export { QToast } from './native/Toast';

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
-import { D, qEase, qFont, qText, R, S, useQ } from './theme';
+import { D, qEase, qFont, qScale, qText, R, S, useQ } from './theme';
 import { qClay, QClayInset } from './clay';
 import { QPressable } from './Pressable';
 import { DrawnAlert, DrawnCheck } from './icons';
@@ -65,12 +65,13 @@ export function QLoadingButton({
     <View style={{ alignItems: 'center' }} onLayout={block ? (e) => setBoxW(Math.floor(e.nativeEvent.layout.width)) : undefined}>
       {/* measures the idle width once, off screen */}
       <Text
+        maxFontSizeMultiplier={qScale.control}
         style={[labelStyle, { position: 'absolute', opacity: 0, paddingHorizontal: S[5] }]}
         onLayout={(e) => setLabelW(Math.ceil(e.nativeEvent.layout.width))}
         accessibilityElementsHidden
         importantForAccessibility="no"
       >{label}</Text>
-      <QPressable onPress={run} haptic={null} accessibilityLabel={status ? `${label}, ${status}` : label}>
+      <QPressable onPress={run} haptic={null} busy={s === 'loading'} accessibilityLabel={status ? `${label}, ${status}` : label}>
         <Animated.View
           style={[
             { height: 52, minWidth: 52, borderRadius: R.full, backgroundColor: fill, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
@@ -80,7 +81,7 @@ export function QLoadingButton({
         >
           <QClayInset shadow={qClay(err || soft ? c.shadowClay : c.shadowClayAccent).inset} radius={R.full} />
           <Pop key={s}>
-            {s === 'idle' ? <Text numberOfLines={1} style={labelStyle}>{label}</Text>
+            {s === 'idle' ? <Text numberOfLines={1} maxFontSizeMultiplier={qScale.control} style={labelStyle}>{label}</Text>
               : s === 'loading' ? <QBreathe size={40} color={fg} spin={4.5} count={150} />
               : <DrawnStatus color={fg} check={s === 'done'} />}
           </Pop>

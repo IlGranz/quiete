@@ -36,7 +36,7 @@ export function QCard({
   ];
   if (!onPress) return <View style={box}>{body}</View>;
   return (
-    <QPressable onPress={onPress} onPressedChange={setDown} squash={[0.98, 0.98]} style={box}>
+    <QPressable onPress={onPress} onPressedChange={setDown} squash={[0.98, 0.98]} accessibilityLabel={[title, meta].filter(Boolean).join(', ') || undefined} style={box}>
       {body}
     </QPressable>
   );

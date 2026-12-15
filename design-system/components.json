@@ -4,7 +4,8 @@
     "QClayInset",
     "QGround",
     "QPressable",
-    "QUnfold"
+    "QUnfold",
+    "QMascot"
   ],
   "cssInternal": [
     "q-app",

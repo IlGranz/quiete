@@ -61,7 +61,7 @@ They need a decision before they are built:
 
 ## Known differences left as they are
 
-- Native icons are drawn with Skia at a 2.25 stroke (24px grid); the README says Lucide 1.75.
+- Native marks are drawn with Skia at a 2.25 stroke (24px grid) on purpose; full icons are 1.75 like Lucide (see Iconography in the README).
 - The tab bar and segment pill blur up to 10px on native, 5px on the web.
 - The native toast enters without the web's blur and scale.
 - The loading button's Breathe cloud is 40px on native, 44px on the web.

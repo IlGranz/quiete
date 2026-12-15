@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
-import { qFont, qText, R, S, useQ } from './theme';
+import { qFont, qScale, qText, R, S, useQ } from './theme';
 import type { QHaptic } from './haptics';
 import { qClay, QClayInset } from './clay';
 import { QPressable } from './Pressable';
@@ -63,7 +63,7 @@ export function QButton({
     >
       <QClayInset shadow={clay.inset} radius={R.full} />
       {icon?.(fg)}
-      <Text numberOfLines={1} style={[qText.callout, qFont('700'), { color: fg, fontSize: small ? 13 : 15 }]}>{label}</Text>
+      <Text numberOfLines={1} maxFontSizeMultiplier={qScale.control} style={[qText.callout, qFont('700'), { color: fg, fontSize: small ? 13 : 15 }]}>{label}</Text>
     </QPressable>
   );
 }

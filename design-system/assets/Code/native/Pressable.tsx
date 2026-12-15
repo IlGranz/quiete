@@ -10,7 +10,7 @@ import type { QHaptic } from './haptics';
  *  A completed tap plays `haptic` (light by default; null for none). A touch that turns into a
  *  scroll never completes, so scrolling stays silent. */
 export function QPressable({
-  onPress, children, style, disabled, squash = [1.02, 0.94], onPressedChange, accessibilityLabel, accessibilityRole = 'button', checked, selected, hitSlop, frame, onTouchAt, haptic: kind = 'light',
+  onPress, children, style, disabled, squash = [1.02, 0.94], onPressedChange, accessibilityLabel, accessibilityRole = 'button', checked, selected, busy, hitSlop, frame, onTouchAt, haptic: kind = 'light',
 }: {
   onPress?: () => void;
   children: React.ReactNode;
@@ -24,6 +24,8 @@ export function QPressable({
   checked?: boolean;
   /** For a choice (a chip): whether it is picked. */
   selected?: boolean;
+  /** Whether the control is working (a loading button). */
+  busy?: boolean;
   /** Style of the outer touch area (its size and place in the layout); `style` is the drawn,
    *  squashing part inside it. */
   frame?: StyleProp<ViewStyle>;
@@ -52,7 +54,7 @@ export function QPressable({
       style={frame}
       accessibilityRole={accessibilityRole === 'none' ? undefined : accessibilityRole}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: !!disabled, ...(checked !== undefined ? { checked } : null), ...(selected !== undefined ? { selected } : null) }}
+      accessibilityState={{ disabled: !!disabled, ...(checked !== undefined ? { checked } : null), ...(selected !== undefined ? { selected } : null), ...(busy ? { busy } : null) }}
     >
       <Animated.View style={[style, anim]}>{children}</Animated.View>
     </Pressable>
