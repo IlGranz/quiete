@@ -10,6 +10,12 @@ All notable changes to the React Native package. Each version is a Git tag (`vX.
 - `npm run check` also tests the real color pairs used inside the components.
 - Drawn marks keep their 2.25 stroke, now documented next to Lucide's 1.75.
 
+## 0.6.0 - 2026-12-15
+
+- New `QMascot`: shows one pose or illustration from `design-system/assets/Mascots/`.
+- `QEmpty`: optional `illustration` and `illustrationWidth` props; calls without them are unchanged.
+- The family artwork (poses, empty-state illustrations, icons, motion frames) is in `design-system/assets/Mascots/`. The package ships poses, illustrations and moments; import one image with `quiete/assets/Mascots/<family>/<file>.png`.
+
 ## 0.5.4 - 2026-12-15
 
 - Choice controls (chip, check box, check row): no border, a stronger lifted shadow.
