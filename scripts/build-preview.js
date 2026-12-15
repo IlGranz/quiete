@@ -14,7 +14,7 @@ const comps = [
   ['Switch', 'Switch'], ['Segment', 'Segment'], ['Tab bar', 'TabBar'], ['Top bar', 'TopBar'], ['Theme switch', 'ThemeSwitch'],
   ['Toast', 'Toast'], ['Breathe loader', 'Breathe'], ['Motion', 'Motion'], ['Blur stack', 'BlurStack'],
   ['Finish wave', 'FinishWave'], ['Halo', 'Halo'], ['Empty state', 'Empty'], ['Skeleton', 'Skeleton'],
-  ['Radio', 'Radio'], ['Slider', 'Slider'], ['Select', 'Select'], ['Divider', 'Divider'], ['Progress', 'Progress'], ['Text', 'Text'], ['Stack', 'Stack'], ['Dialog', 'Dialog'],
+  ['Radio', 'Radio'], ['Slider', 'Slider'], ['Select', 'Select'], ['Divider', 'Divider'], ['Progress', 'Progress'], ['Text', 'Text'], ['Stack', 'Stack'], ['Dialog', 'Dialog'], ['Number', 'Number'],
 ];
 // What each component is for and when to use it (shown above its live preview).
 const info = {
@@ -50,6 +50,7 @@ const info = {
   Text: ['A step of the type scale in a theme ink.', 'All the text of a screen, so no font size or color is written by hand.'],
   Stack: ['Children in a column or row with one gap from the space scale.', 'Spacing between siblings, instead of margins on each of them.'],
   Dialog: ['A question that must be answered before going on.', 'One irreversible decision with a clear consequence. For a quick task use the Sheet.'],
+  Number: ['A number whose changed digits roll or fade, the rest stay still.', 'Counters and times that change often: items left, a record, the last update. Not for text that should simply be replaced.'],
   Halo: ['A quiet glow around a card whose task is complete.', 'Every set of an exercise checked, every item done. Not a celebration: that is the Finish wave.'],
 };
 // Categories in the page menu: [id, name, one line, [folders]].
@@ -57,7 +58,7 @@ const cats = [
   ['actions', 'Actions', 'Buttons you press to do something.', ['Button', 'LoadingButton', 'DeleteButton', 'IconButton']],
   ['input', 'Input and choices', 'Typing, ticking and choosing values.', ['Field', 'Select', 'Chip', 'Check', 'Radio', 'Stepper', 'Slider', 'Switch', 'Segment']],
   ['navigation', 'Navigation', 'Moving around the app and changing theme.', ['TabBar', 'TopBar', 'ThemeSwitch']],
-  ['content', 'Content', 'Holding and labelling what the app shows.', ['Card', 'Text', 'Stack', 'Divider', 'Label', 'Badge', 'Progress', 'Empty', 'Skeleton']],
+  ['content', 'Content', 'Holding and labelling what the app shows.', ['Card', 'Text', 'Stack', 'Divider', 'Label', 'Badge', 'Number', 'Progress', 'Empty', 'Skeleton']],
   ['feedback', 'Overlays and feedback', 'Short tasks and confirmations on top of a screen.', ['BottomSheet', 'Dialog', 'Toast']],
   ['motion', 'Motion and loading', 'Loaders and the moments that celebrate.', ['Breathe', 'Motion', 'BlurStack', 'FinishWave', 'Halo']],
 ];

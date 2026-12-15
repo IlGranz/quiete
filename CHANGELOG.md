@@ -2,6 +2,11 @@
 
 All notable changes to the React Native package. Each version is a Git tag (`vX.Y.Z`) that the apps install with `npm i github:IlGranz/quiete#vX.Y.Z`. The newest version comes first, and `npm run check` fails when it differs from `version` in `package.json`.
 
+## Unreleased
+
+- New `QNumber`: a number or short text whose changed characters roll (`mode="slide"`, up when the number grows, down when it shrinks) or cross-fade (`mode="fade"`), the others stay still. Tabular figures, dur-quick, interrupted changes restart from what is on screen, no motion with reduced motion, read once by screen readers.
+- Haptics: `qHaptic` drops a duplicate (a haptic within 120 ms of another plays only if it is stronger) and returns whether it played. New `qHapticKinds` and `QHapticTester` (a button per kind, to try the intensities).
+
 ## 0.7.0 - 2026-12-15
 
 - New components: `QRadioGroup` (and `QRadio`), `QSlider`, `QSelect` (opens a `QSheet`), `QDialog`, `QProgress`, `QDivider`, `QText` and `QStack`. Each has a README, a preview in the gallery and tests.
