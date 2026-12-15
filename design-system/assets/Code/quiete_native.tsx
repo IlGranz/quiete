@@ -5,7 +5,10 @@
 // Apps import everything from 'quiete'; the files in native/ are not a public path.
 //
 //   QuieteProvider  picks the app's one theme; useQ() reads colors, tokens, reduced motion, haptic()
-//   qHaptic         the haptics, by kind: selection, light, medium, heavy, success, warning, error
+//   qHaptic         the haptics, by kind: selection, light, medium, heavy, success, warning, error;
+//                   one place for all apps: duplicates within 120 ms are dropped (the stronger plays)
+//   QHapticTester   buttons to try every haptic (a settings screen)
+//   QNumber         a number or short text whose changed characters roll or fade (counters, dates)
 //   useQTransitions screen options for the Page move (Expo Router / React Navigation stacks and tabs)
 //   qText / qFont   the type scale with Manrope (load quieteFonts with expo-font's useFonts)
 //   QButton QCard QChip QSwitch QToast    the base components
@@ -38,7 +41,9 @@
 
 export { qEase, qFont, qOverlay, qScale, qStringsIt, QGround, qText, qTokens, quieteFonts, QuieteProvider, useQ } from './native/theme';
 export type { QColors, QStrings, QThemeName } from './native/theme';
-export { qHaptic } from './native/haptics';
+export { qHaptic, qHapticKinds } from './native/haptics';
+export { QHapticTester } from './native/HapticTester';
+export { QNumber } from './native/Number';
 export type { QHaptic } from './native/haptics';
 export { qTransitions, useQTransitions } from './native/transitions';
 export { qClay, QClayInset } from './native/clay';

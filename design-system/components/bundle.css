@@ -692,6 +692,19 @@ html.q-theming * { transition: none !important; }
 .q-divider { display: block; height: 1px; width: auto; margin: 0; border: 0; background: var(--line); }
 .q-divider--vertical { width: 1px; height: auto; align-self: stretch; }
 
+/* ---------- Number ----------
+   Tabular figures: the width never changes. Only the changed digit moves (.q-number__digit--in rolls it up,
+   --down rolls it down, --fade cross-fades); reduced motion turns the move off. */
+.q-number { display: inline-flex; font-variant-numeric: tabular-nums; }
+.q-number__digit { display: inline-block; overflow: hidden; }
+.q-number__digit--up { animation: q-number-up var(--dur-quick) var(--ease-soft); }
+.q-number__digit--down { animation: q-number-down var(--dur-quick) var(--ease-soft); }
+.q-number__digit--fade { animation: q-number-fade var(--dur-quick) var(--ease-soft); }
+@keyframes q-number-up { from { opacity: 0; transform: translateY(60%); } to { opacity: 1; transform: none; } }
+@keyframes q-number-down { from { opacity: 0; transform: translateY(-60%); } to { opacity: 1; transform: none; } }
+@keyframes q-number-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .q-number__digit { animation: none; } }
+
 /* ---------- Progress ----------
    A sunken 10px track and an accent fill; the width comes from --q-value (0 to 1) and grows in
    dur-slow, ease-settle. Without a value (.q-progress--indeterminate) a calm band slides along. */

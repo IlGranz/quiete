@@ -1,10 +1,11 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 import { QButton } from 'quiete';
+import { qHapticReset } from '../design-system/assets/Code/native/haptics';
 import { renderQ } from './helpers';
 
 describe('QButton', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => { jest.clearAllMocks(); qHapticReset(); });
 
   it('shows its label and calls onPress', async () => {
     const onPress = jest.fn();
@@ -24,6 +25,7 @@ describe('QButton', () => {
     const { rerender } = await renderQ(<QButton label="Salva" onPress={() => {}} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Salva' }));
     expect(Haptics.impactAsync).toHaveBeenLastCalledWith('medium');
+    qHapticReset(); // a second tap right after the first would be dropped as a duplicate
     await rerender(<QButton label="Salva" variant="soft" onPress={() => {}} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Salva' }));
     expect(Haptics.impactAsync).toHaveBeenLastCalledWith('light');

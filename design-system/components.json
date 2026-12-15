@@ -5,7 +5,8 @@
     "QGround",
     "QPressable",
     "QUnfold",
-    "QMascot"
+    "QMascot",
+    "QHapticTester"
   ],
   "cssInternal": [
     "q-app",
@@ -495,6 +496,18 @@
       "webClass": "q-stack",
       "native": [
         "QStack"
+      ],
+      "states": [
+        "normal"
+      ]
+    },
+    {
+      "name": "Number",
+      "folder": "Number",
+      "title": "Number",
+      "webClass": "q-number",
+      "native": [
+        "QNumber"
       ],
       "states": [
         "normal"

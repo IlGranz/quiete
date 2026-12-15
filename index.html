@@ -876,6 +876,19 @@ html.q-theming * { transition: none !important; }
 .q-divider { display: block; height: 1px; width: auto; margin: 0; border: 0; background: var(--line); }
 .q-divider--vertical { width: 1px; height: auto; align-self: stretch; }
 
+/* ---------- Number ----------
+   Tabular figures: the width never changes. Only the changed digit moves (.q-number__digit--in rolls it up,
+   --down rolls it down, --fade cross-fades); reduced motion turns the move off. */
+.q-number { display: inline-flex; font-variant-numeric: tabular-nums; }
+.q-number__digit { display: inline-block; overflow: hidden; }
+.q-number__digit--up { animation: q-number-up var(--dur-quick) var(--ease-soft); }
+.q-number__digit--down { animation: q-number-down var(--dur-quick) var(--ease-soft); }
+.q-number__digit--fade { animation: q-number-fade var(--dur-quick) var(--ease-soft); }
+@keyframes q-number-up { from { opacity: 0; transform: translateY(60%); } to { opacity: 1; transform: none; } }
+@keyframes q-number-down { from { opacity: 0; transform: translateY(-60%); } to { opacity: 1; transform: none; } }
+@keyframes q-number-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .q-number__digit { animation: none; } }
+
 /* ---------- Progress ----------
    A sunken 10px track and an accent fill; the width comes from --q-value (0 to 1) and grows in
    dur-slow, ease-settle. Without a value (.q-progress--indeterminate) a calm band slides along. */
@@ -1888,7 +1901,7 @@ html { scroll-behavior: smooth; }
 <a class="pv-tab" href="#actions" data-cat="actions"><span>Actions</span><small>4</small></a>
 <a class="pv-tab" href="#input" data-cat="input"><span>Input and choices</span><small>9</small></a>
 <a class="pv-tab" href="#navigation" data-cat="navigation"><span>Navigation</span><small>3</small></a>
-<a class="pv-tab" href="#content" data-cat="content"><span>Content</span><small>9</small></a>
+<a class="pv-tab" href="#content" data-cat="content"><span>Content</span><small>10</small></a>
 <a class="pv-tab" href="#feedback" data-cat="feedback"><span>Overlays and feedback</span><small>3</small></a>
 <a class="pv-tab" href="#motion" data-cat="motion"><span>Motion and loading</span><small>5</small></a>
   </nav>
@@ -2337,6 +2350,15 @@ html { scroll-behavior: smooth; }
   <span class="q-muted" style="font:500 13px/18px var(--font-sans)">3 · 12 · 150 (99+) · 0 (hidden)</span>
 </div>
 <script>window.Quiete && Quiete.mount(document);</script>
+</div></section>
+<section class="pv-sec" id="c-Number"><h2 class="pv-h">Number</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A number whose changed digits roll or fade, the rest stay still.</dd></div><div><dt>When to use it</dt><dd>Counters and times that change often: items left, a record, the last update. Not for text that should simply be replaced.</dd></div></dl>
+<div class="pv-box"><div class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start;max-width:420px">
+  <p class="q-text q-text--caption q-text--muted">Prodotti rimasti: 10 → 9</p>
+  <span class="q-number q-text q-text--title1"><span class="q-number__digit">1</span><span class="q-number__digit q-number__digit--down">0</span></span>
+  <p class="q-text q-text--caption q-text--muted">Ultimo aggiornamento</p>
+  <span class="q-number q-text q-text--headline"><span class="q-number__digit">15 dic, 07:</span><span class="q-number__digit q-number__digit--fade">1</span><span class="q-number__digit q-number__digit--fade">2</span></span>
+</div>
 </div></section>
 <section class="pv-sec" id="c-Progress"><h2 class="pv-h">Progress</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>Shows how far something has come, or that it is running.</dd></div><div><dt>When to use it</dt><dd>An import, a multi-step form, a plan’s week. Indeterminate only when the length is unknown.</dd></div></dl>
