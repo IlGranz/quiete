@@ -13,8 +13,10 @@ describe('QButton layout', () => {
     const outer = StyleSheet.flatten(button.props.style);
     expect(outer).toMatchObject({ flex: 1, marginTop: 4 });
     // The drawn part is the first child that carries a style (the Animated view inside the touch area).
-    const drawnHost = button.children.find((c) => typeof c !== 'string' && c.props.style !== undefined) as { props: { style: unknown } };
-    const drawn = StyleSheet.flatten(drawnHost.props.style as never) as Record<string, unknown>;
+    type Node = ReturnType<typeof screen.getByLabelText>;
+    const drawnHost = button.children.find((c): c is Node => typeof c !== 'string' && c.props.style !== undefined);
+    if (!drawnHost) throw new Error('no drawn part');
+    const drawn = StyleSheet.flatten(drawnHost.props.style) as Record<string, unknown>;
     expect(drawn.backgroundColor).toBe('#123456');
     expect(drawn.flex).toBeUndefined();
     expect(drawn.marginTop).toBeUndefined();
