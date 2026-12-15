@@ -60,10 +60,11 @@ export function QStrike({ text, style, strike, muted, frame }: { text: string; s
 
 /** A list row you tick: the whole row is the target (at least 56px), a light haptic, a 1px `line`
  *  under it except on the last row. `strike`: on crosses the title and value out (bought).
- *  `muted` fades the text without a line (default: muted when struck). `trailing` sits after the
+ *  `strikeValue={false}` keeps the value free of the line (it still fades), so a quantity stays
+ *  readable once its product is ticked. `muted` fades the text without a line (default: muted when struck). `trailing` sits after the
  *  row, outside its target (an icon button). */
 export function QCheckRow({
-  title, meta, value, on, onPress, strike, muted, trailing, last, disabled,
+  title, meta, value, on, onPress, strike, strikeValue = true, muted, trailing, last, disabled,
 }: {
   title: string;
   meta?: string;
@@ -71,6 +72,8 @@ export function QCheckRow({
   on: boolean;
   onPress: () => void;
   strike?: boolean;
+  /** Whether the value is crossed out with the title when struck (default true). */
+  strikeValue?: boolean;
   muted?: boolean;
   trailing?: React.ReactNode;
   last?: boolean;
@@ -96,7 +99,7 @@ export function QCheckRow({
           <QStrike text={title} style={[qText.body, qFont('600')]} strike={struck} muted={faded} frame={{ alignSelf: 'flex-start' }} />
           {meta ? <Text numberOfLines={1} style={[qText.caption, { color: c.inkMuted }]}>{meta}</Text> : null}
         </View>
-        {value ? <QStrike text={value} style={[qText.callout, qFont('700'), { fontVariant: ['tabular-nums'] }]} strike={struck} muted={faded} /> : null}
+        {value ? <QStrike text={value} style={[qText.callout, qFont('700'), { fontVariant: ['tabular-nums'] }]} strike={struck && strikeValue} muted={faded} /> : null}
       </QPressable>
       {trailing}
     </View>

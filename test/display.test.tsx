@@ -75,4 +75,9 @@ describe('QCheckRow', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('checkbox')).toHaveProp('accessibilityState', expect.objectContaining({ checked: false }));
   });
+  it('keeps the value readable and in the row label with strikeValue={false}', async () => {
+    await renderQ(<QCheckRow title="Latte" value="2 l" on strike strikeValue={false} onPress={() => {}} />);
+    expect(screen.getByText('2 l')).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: 'Latte, 2 l' })).toBeTruthy();
+  });
 });
