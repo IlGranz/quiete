@@ -871,6 +871,114 @@ html.q-theming * { transition: none !important; }
 /* Set for one frame by bundle.js to place things without animating. */
 .q-no-anim, .q-no-anim * { transition: none !important; }
 
+/* ---------- Divider ----------
+   A 1px hairline in `line`. Vertical inside a flex row with .q-divider--vertical. */
+.q-divider { display: block; height: 1px; width: auto; margin: 0; border: 0; background: var(--line); }
+.q-divider--vertical { width: 1px; height: auto; align-self: stretch; }
+
+/* ---------- Progress ----------
+   A sunken 10px track and an accent fill; the width comes from --q-value (0 to 1) and grows in
+   dur-slow, ease-settle. Without a value (.q-progress--indeterminate) a calm band slides along. */
+.q-progress { display: grid; gap: var(--space-2); }
+.q-progress__head { display: flex; justify-content: space-between; gap: var(--space-3); font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
+.q-progress__head output { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.q-progress__track { --q-value: 0; position: relative; height: 10px; overflow: hidden; border-radius: var(--radius-full); background: var(--surface-sunken); box-shadow: var(--shadow-clay-pressed); }
+.q-progress__fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--q-value) * 100%); border-radius: var(--radius-full); background: var(--accent); transition: width var(--dur-slow) var(--ease-settle); }
+.q-progress--indeterminate .q-progress__fill { width: 35%; transition: none; animation: q-progress-slide calc(var(--dur-gentle) * 3) var(--ease-glide) infinite; }
+@keyframes q-progress-slide { from { translate: -100% 0; } to { translate: 285% 0; } }
+
+/* ---------- Radio ----------
+   The same choice look as the check, round: a 28px circle, raised and `surface` when off, sunken and
+   `accent-soft` with an accent-ink dot when on. A row (.q-radiorow) is the whole 56px target; the
+   radio group is role="radiogroup". Arrow keys move the choice (the browser does it for
+   input[type=radio]; here the row is the input). */
+.q-radiorow { position: relative; display: flex; align-items: center; gap: var(--space-4); min-height: 56px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.q-radiorow:last-child { border-bottom: 0; }
+.q-radiorow input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.q-radio { flex: none; position: relative; width: 28px; height: 28px; box-sizing: border-box; border-radius: var(--radius-full); background: var(--surface); box-shadow: var(--shadow-clay-lift); transition: box-shadow var(--dur-slow) var(--ease-soft), background-color var(--dur-slow) var(--ease-soft); }
+.q-radio::after { content: ""; position: absolute; inset: 8px; border-radius: var(--radius-full); background: var(--accent-ink); opacity: 0; scale: 0.3; transition: opacity var(--dur-base) var(--ease-settle), scale var(--dur-base) var(--ease-settle); }
+.q-radiorow input:checked ~ .q-radio { background: var(--accent-soft); box-shadow: var(--shadow-clay-pressed); }
+.q-radiorow input:checked ~ .q-radio::after { opacity: 1; scale: 1; }
+.q-radiorow input:focus-visible ~ .q-radio { outline: 3px solid var(--focus); outline-offset: 2px; }
+.q-radiorow input:active ~ .q-radio { scale: 0.94; }
+.q-radiorow__text { display: grid; color: var(--ink); font: 600 16px/24px var(--font-sans); }
+.q-radiorow__meta { color: var(--ink-muted); font: 400 13px/18px var(--font-sans); }
+.q-radiorow:has(input:disabled) { opacity: 0.4; cursor: default; }
+.q-radiorow:has(input:disabled) .q-radio { box-shadow: none; }
+
+/* ---------- Slider ----------
+   A real input[type=range]: keyboard, touch and screen readers for free. A sunken 10px track whose
+   accent part comes from --q-fill (0% to 100%, set on input), a raised 28px thumb in a 44px area. */
+.q-slider { --q-fill: 50%; appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 44px; margin: 0; padding: 0; background: none; cursor: pointer; }
+.q-slider::-webkit-slider-runnable-track { height: 10px; border-radius: var(--radius-full); background: linear-gradient(to right, var(--accent) var(--q-fill), var(--surface-sunken) var(--q-fill)); box-shadow: var(--shadow-clay-pressed); }
+.q-slider::-moz-range-track { height: 10px; border-radius: var(--radius-full); background: linear-gradient(to right, var(--accent) var(--q-fill), var(--surface-sunken) var(--q-fill)); box-shadow: var(--shadow-clay-pressed); }
+.q-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border: 0; border-radius: var(--radius-full); background: var(--surface-raised); box-shadow: var(--shadow-clay-sm); transition: scale var(--dur-quick) var(--ease-soft); }
+.q-slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: var(--radius-full); background: var(--surface-raised); box-shadow: var(--shadow-clay-sm); transition: scale var(--dur-quick) var(--ease-soft); }
+.q-slider:active::-webkit-slider-thumb { scale: 1.08; box-shadow: var(--shadow-clay-pressed); }
+.q-slider:active::-moz-range-thumb { scale: 1.08; box-shadow: var(--shadow-clay-pressed); }
+.q-slider:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-full); }
+.q-slider:disabled { opacity: 0.4; cursor: default; }
+.q-slider:disabled::-webkit-slider-thumb { box-shadow: none; }
+.q-slider:disabled::-moz-range-thumb { box-shadow: none; }
+
+/* ---------- Select ----------
+   Looks like a text field, flat, with a chevron. The label sits above the box. It wraps a real
+   <select>, so the list is the system's own (the sheet on native). */
+.q-select { position: relative; display: grid; gap: var(--space-1); }
+.q-select__label { color: var(--ink-muted); font: 400 13px/18px var(--font-sans); }
+.q-select__box { position: relative; display: block; }
+.q-select__input { appearance: none; -webkit-appearance: none; display: block; width: 100%; box-sizing: border-box; min-height: 48px; margin: 0; padding: 11px 40px 11px 12px; border: 1.5px solid var(--line-field); border-radius: var(--radius-md); background: rgba(0, 0, 0, 0); color: var(--ink); font: 400 16px/1.5 var(--font-sans); cursor: pointer; transition: border-color var(--dur-quick) var(--ease-soft); }
+.q-select__input:invalid { color: var(--ink-muted); }
+.q-select__input:focus, .q-select__input:focus-visible { outline: none; border-color: var(--focus); }
+.q-select__box::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: solid var(--ink-muted); border-width: 0 2px 2px 0; rotate: 45deg; pointer-events: none; }
+.q-select__error { margin: 0; color: var(--danger); font: 400 13px/18px var(--font-sans); }
+.q-select--error .q-select__label { color: var(--danger); }
+.q-select--error .q-select__input { border-color: var(--danger); }
+.q-select__input:disabled { opacity: 0.4; cursor: default; }
+
+/* ---------- Dialog ----------
+   A card in the middle over the scrim. Opens with .is-open: opacity and a scale from 0.96 in
+   dur-slow, ease-soft. Add .q-dialog--local to keep it inside a positioned parent. */
+.q-dialog { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--space-5); pointer-events: none; }
+.q-dialog--local { position: absolute; }
+.q-dialog__scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity var(--dur-slow) var(--ease-soft); }
+.q-dialog__card { --q-ground: var(--surface-raised); position: relative; width: 100%; max-width: 420px; box-sizing: border-box; display: grid; gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-xl); background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-float); opacity: 0; scale: 0.96; transition: opacity var(--dur-base) var(--ease-exit), scale var(--dur-base) var(--ease-exit); }
+.q-dialog.is-open { pointer-events: auto; }
+.q-dialog.is-open .q-dialog__scrim { opacity: 1; }
+.q-dialog.is-open .q-dialog__card { opacity: 1; scale: 1; transition-duration: var(--dur-slow); transition-timing-function: var(--ease-soft); }
+.q-dialog__title { margin: 0; font: 600 22px/28px var(--font-sans); letter-spacing: -0.01em; }
+.q-dialog__text { margin: 0; color: var(--ink-muted); font: 400 16px/24px var(--font-sans); }
+.q-dialog__actions { display: grid; gap: var(--space-3); }
+
+/* ---------- Text ----------
+   A step of the type scale in a theme ink: .q-text--{display,title1,title2,headline,body,callout,
+   caption,label} and --{muted,faint,accent,danger,success,warning}. Plain .q-text is body in ink. */
+.q-text { margin: 0; color: var(--ink); font: 400 16px/24px var(--font-sans); }
+.q-text--display { font: 700 40px/44px var(--font-sans); letter-spacing: -0.02em; }
+.q-text--title1 { font: 700 28px/34px var(--font-sans); letter-spacing: -0.015em; }
+.q-text--title2 { font: 600 22px/28px var(--font-sans); letter-spacing: -0.01em; }
+.q-text--headline { font: 600 17px/24px var(--font-sans); }
+.q-text--callout { font: 500 15px/22px var(--font-sans); }
+.q-text--caption { font: 400 13px/18px var(--font-sans); }
+.q-text--label { font: 700 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+.q-text--muted { color: var(--ink-muted); }
+.q-text--faint { color: var(--ink-faint); }
+.q-text--accent { color: var(--accent-ink); }
+.q-text--danger { color: var(--danger); }
+.q-text--success { color: var(--success); }
+.q-text--warning { color: var(--warning); }
+.q-text--numeric { font-variant-numeric: tabular-nums; }
+
+/* ---------- Stack ----------
+   Children in a column (or .q-stack--row) with one gap from the space scale: --q-gap, default
+   space-3, or the classes .q-stack--gap-1 to --gap-8. It draws nothing. */
+.q-stack { display: flex; flex-direction: column; gap: var(--q-gap, var(--space-3)); }
+.q-stack--row { flex-direction: row; }
+.q-stack--wrap { flex-wrap: wrap; }
+.q-stack--center { align-items: center; }
+.q-stack--between { justify-content: space-between; }
+.q-stack--gap-1 { --q-gap: var(--space-1); } .q-stack--gap-2 { --q-gap: var(--space-2); } .q-stack--gap-4 { --q-gap: var(--space-4); } .q-stack--gap-5 { --q-gap: var(--space-5); } .q-stack--gap-6 { --q-gap: var(--space-6); } .q-stack--gap-7 { --q-gap: var(--space-7); } .q-stack--gap-8 { --q-gap: var(--space-8); }
+
 /* ---------- Reduced motion: keep fades only ---------- */
 @media (prefers-reduced-motion: reduce) {
   .q-breath, .q-breath-list > *, .q-toast { animation-name: q-fade; animation-duration: var(--dur-quick); }
@@ -884,6 +992,9 @@ html.q-theming * { transition: none !important; }
   .q-finish__ring { display: none; }
   .q-themeswitch svg { transition-duration: 1ms; }
   .q-halo.is-on::before { animation: none; }
+  .q-progress--indeterminate .q-progress__fill { animation: none; width: 50%; }
+  .q-progress__fill, .q-radio, .q-radio::after, .q-slider::-webkit-slider-thumb, .q-slider::-moz-range-thumb { transition-duration: 1ms; }
+  .q-dialog__card { transition-duration: var(--dur-quick); scale: 1; }
   .q-halo::before { transition-duration: 1ms; }
   .q-morph-status { transform: none; transition: opacity var(--dur-quick) linear; }
   .q-breathe canvas { animation: q-breathe-pulse 4s ease-in-out infinite alternate; }
@@ -1775,10 +1886,10 @@ html { scroll-behavior: smooth; }
 <div class="pv-layout">
   <nav class="pv-menu" id="pv-menu" aria-label="Component categories">
 <a class="pv-tab" href="#actions" data-cat="actions"><span>Actions</span><small>4</small></a>
-<a class="pv-tab" href="#input" data-cat="input"><span>Input and choices</span><small>6</small></a>
+<a class="pv-tab" href="#input" data-cat="input"><span>Input and choices</span><small>9</small></a>
 <a class="pv-tab" href="#navigation" data-cat="navigation"><span>Navigation</span><small>3</small></a>
-<a class="pv-tab" href="#content" data-cat="content"><span>Content</span><small>5</small></a>
-<a class="pv-tab" href="#feedback" data-cat="feedback"><span>Overlays and feedback</span><small>2</small></a>
+<a class="pv-tab" href="#content" data-cat="content"><span>Content</span><small>9</small></a>
+<a class="pv-tab" href="#feedback" data-cat="feedback"><span>Overlays and feedback</span><small>3</small></a>
 <a class="pv-tab" href="#motion" data-cat="motion"><span>Motion and loading</span><small>5</small></a>
   </nav>
   <main class="pv-main" id="pv-main">
@@ -1906,6 +2017,15 @@ html { scroll-behavior: smooth; }
 </div>
 <script>window.Quiete && Quiete.mount(document.getElementById('fields'));</script>
 </div></section>
+<section class="pv-sec" id="c-Select"><h2 class="pv-h">Select</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>Chooses one value from a long list.</dd></div><div><dt>When to use it</dt><dd>A country, an exercise, a category: seven options or more. The list opens in a sheet.</dd></div></dl>
+<div class="pv-box"><div class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:20px;align-content:start;max-width:420px">
+  <label class="q-select"><span class="q-select__label">Esercizio</span><span class="q-select__box"><select class="q-select__input" required><option value="" disabled selected hidden>Scegli un esercizio</option><option>Squat</option><option>Panca piana</option><option>Stacco</option><option>Trazioni</option></select></span></label>
+  <label class="q-select"><span class="q-select__label">Categoria</span><span class="q-select__box"><select class="q-select__input" required><option>Primi</option><option selected>Secondi</option><option>Dolci</option></select></span></label>
+  <label class="q-select q-select--error"><span class="q-select__label">Giorno</span><span class="q-select__box"><select class="q-select__input" required aria-invalid="true"><option value="" disabled selected hidden>Scegli</option><option>Lunedì</option></select></span><span class="q-select__error">Scegli un giorno</span></label>
+  <label class="q-select"><span class="q-select__label">Disabilitato</span><span class="q-select__box"><select class="q-select__input" disabled><option>Squat</option></select></span></label>
+</div>
+</div></section>
 <section class="pv-sec" id="c-Chip"><h2 class="pv-h">Chips</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>A pill for filters and multiple choices.</dd></div><div><dt>When to use it</dt><dd>Filtering a list or picking several options. For a single choice among a few views, use the Segment.</dd></div></dl>
 <div class="pv-box"><div class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
@@ -1957,6 +2077,18 @@ html { scroll-behavior: smooth; }
   });
 </script>
 </div></section>
+<section class="pv-sec" id="c-Radio"><h2 class="pv-h">Radio</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>One choice among a few options, all in view.</dd></div><div><dt>When to use it</dt><dd>A plan, a unit, a time slot. Two to six options; more belong in the Select.</dd></div></dl>
+<div class="pv-box"><div class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:20px;align-content:start;max-width:460px">
+  <div class="q-card" style="padding:4px 16px">
+    <div role="radiogroup" aria-label="Unità">
+      <label class="q-radiorow"><input type="radio" name="un" checked><span class="q-radio" aria-hidden="true"></span><span class="q-radiorow__text">Grammi</span></label>
+      <label class="q-radiorow"><input type="radio" name="un"><span class="q-radio" aria-hidden="true"></span><span class="q-radiorow__text">Once<span class="q-radiorow__meta">Per le ricette americane</span></span></label>
+      <label class="q-radiorow"><input type="radio" name="un" disabled><span class="q-radio" aria-hidden="true"></span><span class="q-radiorow__text">Tazze</span></label>
+    </div>
+  </div>
+</div>
+</div></section>
 <section class="pv-sec" id="c-Stepper"><h2 class="pv-h">Stepper</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>Changes a number by steps with minus and plus.</dd></div><div><dt>When to use it</dt><dd>Servings, sets, quantities. Clamped between a min and a max.</dd></div></dl>
 <div class="pv-box"><div id="st" class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start">
@@ -1994,6 +2126,21 @@ html { scroll-behavior: smooth; }
     root.addEventListener("q-change", function (e) {
       document.getElementById("st-out").textContent = "q-change: " + e.target.getAttribute("aria-label") + " = " + e.detail.value;
     });
+  })();
+</script>
+</div></section>
+<section class="pv-sec" id="c-Slider"><h2 class="pv-h">Slider</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>Picks a number along a line.</dd></div><div><dt>When to use it</dt><dd>Rest time, intensity, portion size: where the feel matters more than the exact figure. Show the value next to it.</dd></div></dl>
+<div class="pv-box"><div id="sl" class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:20px;align-content:start;max-width:420px">
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="q-text q-text--callout q-text--muted">Riposo</span><span id="sl-v" class="q-text q-text--title2 q-text--numeric">90 s</span></div>
+  <input class="q-slider" id="sl-i" type="range" min="15" max="180" step="15" value="90" aria-label="Riposo">
+  <input class="q-slider" type="range" min="0" max="10" value="4" aria-label="Disabilitato" disabled>
+</div>
+<script>
+  (function () {
+    var root = document.getElementById("sl");
+    function fill(el) { el.style.setProperty("--q-fill", ((el.value - el.min) / (el.max - el.min) * 100) + "%"); }
+    root.querySelectorAll(".q-slider").forEach(function (el) { fill(el); el.addEventListener("input", function () { fill(el); if (el.id === "sl-i") document.getElementById("sl-v").textContent = el.value + " s"; }); });
   })();
 </script>
 </div></section>
@@ -2142,6 +2289,37 @@ html { scroll-behavior: smooth; }
   });
 </script>
 </div></section>
+<section class="pv-sec" id="c-Text"><h2 class="pv-h">Text</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A step of the type scale in a theme ink.</dd></div><div><dt>When to use it</dt><dd>All the text of a screen, so no font size or color is written by hand.</dd></div></dl>
+<div class="pv-box"><div class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:8px;align-content:start;max-width:460px">
+  <p class="q-text q-text--display">Display</p>
+  <p class="q-text q-text--title1">Titolo uno</p>
+  <p class="q-text q-text--title2">Titolo due</p>
+  <p class="q-text q-text--headline">Headline</p>
+  <p class="q-text">Body: il testo di tutti i giorni, in inchiostro pieno.</p>
+  <p class="q-text q-text--callout q-text--muted">Callout, muted</p>
+  <p class="q-text q-text--caption q-text--faint">Caption, faint</p>
+  <p class="q-text q-text--label q-text--accent">Label accent</p>
+  <p class="q-text q-text--caption q-text--danger">Caption, danger: il campo è obbligatorio</p>
+</div>
+</div></section>
+<section class="pv-sec" id="c-Stack"><h2 class="pv-h">Stack</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>Children in a column or row with one gap from the space scale.</dd></div><div><dt>When to use it</dt><dd>Spacing between siblings, instead of margins on each of them.</dd></div></dl>
+<div class="pv-box"><div class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:24px;align-content:start;max-width:460px">
+  <div class="q-stack q-stack--gap-2"><div class="q-card" style="padding:12px 16px">Uno</div><div class="q-card" style="padding:12px 16px">Due</div><div class="q-card" style="padding:12px 16px">Tre</div></div>
+  <div class="q-stack q-stack--row q-stack--gap-4 q-stack--center"><button class="q-chip">Pasta</button><button class="q-chip">Riso</button><button class="q-chip">Pane</button></div>
+</div>
+</div></section>
+<section class="pv-sec" id="c-Divider"><h2 class="pv-h">Divider</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A 1px hairline between two groups.</dd></div><div><dt>When to use it</dt><dd>Between groups on the same surface. Rows of a check or radio list already draw theirs.</dd></div></dl>
+<div class="pv-box"><div class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start;max-width:420px">
+  <p class="q-text q-text--headline">Colazione</p>
+  <p class="q-text q-text--caption q-text--muted">Caffè, pane e marmellata</p>
+  <hr class="q-divider">
+  <p class="q-text q-text--headline">Pranzo</p>
+  <div class="q-stack q-stack--row q-stack--gap-4" style="height:28px;align-items:center"><span class="q-text q-text--callout">Primo</span><span class="q-divider q-divider--vertical"></span><span class="q-text q-text--callout">Secondo</span></div>
+</div>
+</div></section>
 <section class="pv-sec" id="c-Label"><h2 class="pv-h">Section label</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>A short uppercase heading over a group of rows.</dd></div><div><dt>When to use it</dt><dd>Naming sections of a list: Oggi, Dispensa.</dd></div></dl>
 <div class="pv-box"><div class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box;max-width:420px">
@@ -2159,6 +2337,33 @@ html { scroll-behavior: smooth; }
   <span class="q-muted" style="font:500 13px/18px var(--font-sans)">3 · 12 · 150 (99+) · 0 (hidden)</span>
 </div>
 <script>window.Quiete && Quiete.mount(document);</script>
+</div></section>
+<section class="pv-sec" id="c-Progress"><h2 class="pv-h">Progress</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>Shows how far something has come, or that it is running.</dd></div><div><dt>When to use it</dt><dd>An import, a multi-step form, a plan’s week. Indeterminate only when the length is unknown.</dd></div></dl>
+<div class="pv-box"><div id="pg" class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:24px;align-content:start;max-width:420px">
+  <div class="q-progress" role="progressbar" aria-label="Sincronizzazione" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
+    <div class="q-progress__head"><span>Sincronizzazione</span><output>40%</output></div>
+    <div class="q-progress__track" style="--q-value:.4"><div class="q-progress__fill"></div></div>
+  </div>
+  <div class="q-progress q-progress--indeterminate" role="progressbar" aria-label="Caricamento">
+    <div class="q-progress__track"><div class="q-progress__fill"></div></div>
+  </div>
+  <div class="q-progress" role="progressbar" aria-label="Vuota" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="q-progress__track" style="--q-value:0"><div class="q-progress__fill"></div></div>
+  </div>
+  <button class="q-btn q-btn--soft" id="pg-b" style="justify-self:start">Avanza</button>
+</div>
+<script>
+  (function () {
+    var root = document.getElementById("pg"), bar = root.querySelector('[role=progressbar]'), n = 40;
+    document.getElementById("pg-b").addEventListener("click", function () {
+      n = n >= 100 ? 0 : n + 20;
+      bar.setAttribute("aria-valuenow", n);
+      bar.querySelector(".q-progress__track").style.setProperty("--q-value", n / 100);
+      bar.querySelector("output").textContent = n + "%";
+    });
+  })();
+</script>
 </div></section>
 <section class="pv-sec" id="c-Empty"><h2 class="pv-h">Empty state</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>What a list or screen shows when it has nothing yet.</dd></div><div><dt>When to use it</dt><dd>First use and empty results: say what is missing, kindly, and offer the next step.</dd></div></dl>
@@ -2218,6 +2423,40 @@ html { scroll-behavior: smooth; }
     if (!window.Quiete) return;
     var s = Quiete.sheet(document.getElementById('sh-sheet'));
     document.getElementById('sh-open').addEventListener('click', s.open);
+  })();
+</script>
+</div></section>
+<section class="pv-sec" id="c-Dialog"><h2 class="pv-h">Dialog</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A question that must be answered before going on.</dd></div><div><dt>When to use it</dt><dd>One irreversible decision with a clear consequence. For a quick task use the Sheet.</dd></div></dl>
+<div class="pv-box"><div id="dg" class="pv-fixed q-app" style="position:relative;max-width:460px;padding:24px;min-height:420px;box-sizing:border-box;overflow:hidden;display:grid;gap:12px;align-content:start;justify-items:start">
+  <button class="q-btn q-btn--soft" data-open="a">Apri la domanda</button>
+  <button class="q-btn q-btn--soft" data-open="b">Apri il messaggio</button>
+  <div class="q-dialog q-dialog--local" id="dg-a" role="dialog" aria-modal="true" aria-labelledby="dg-a-t">
+    <div class="q-dialog__scrim" data-close></div>
+    <div class="q-dialog__card">
+      <h2 class="q-dialog__title" id="dg-a-t">Lasciare l’allenamento?</h2>
+      <p class="q-dialog__text">I set fatti restano salvati.</p>
+      <div class="q-dialog__actions"><button class="q-btn q-btn--danger" style="width:100%" data-close>Esci</button><button class="q-btn q-btn--ghost" style="width:100%" data-close>Resta</button></div>
+    </div>
+  </div>
+  <div class="q-dialog q-dialog--local" id="dg-b" role="dialog" aria-modal="true" aria-labelledby="dg-b-t">
+    <div class="q-dialog__scrim" data-close></div>
+    <div class="q-dialog__card">
+      <h2 class="q-dialog__title" id="dg-b-t">Sincronizzato</h2>
+      <p class="q-dialog__text">Gli ultimi tre giorni sono nel Foglio.</p>
+      <div class="q-dialog__actions"><button class="q-btn" style="width:100%" data-close>Ok</button></div>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var root = document.getElementById("dg");
+    root.addEventListener("click", function (e) {
+      var o = e.target.closest("[data-open]");
+      if (o) { root.querySelector("#dg-" + o.getAttribute("data-open")).classList.add("is-open"); return; }
+      if (e.target.closest("[data-close]")) root.querySelectorAll(".q-dialog").forEach(function (d) { d.classList.remove("is-open"); });
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") root.querySelectorAll(".q-dialog").forEach(function (d) { d.classList.remove("is-open"); }); });
   })();
 </script>
 </div></section>

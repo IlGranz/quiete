@@ -1,0 +1,25 @@
+<!-- @dsCard group="Feedback" height=300 subtitle="A sunken track, an accent fill that settles to the value" -->
+<div id="pg" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:24px;align-content:start;max-width:420px">
+  <div class="q-progress" role="progressbar" aria-label="Sincronizzazione" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
+    <div class="q-progress__head"><span>Sincronizzazione</span><output>40%</output></div>
+    <div class="q-progress__track" style="--q-value:.4"><div class="q-progress__fill"></div></div>
+  </div>
+  <div class="q-progress q-progress--indeterminate" role="progressbar" aria-label="Caricamento">
+    <div class="q-progress__track"><div class="q-progress__fill"></div></div>
+  </div>
+  <div class="q-progress" role="progressbar" aria-label="Vuota" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="q-progress__track" style="--q-value:0"><div class="q-progress__fill"></div></div>
+  </div>
+  <button class="q-btn q-btn--soft" id="pg-b" style="justify-self:start">Avanza</button>
+</div>
+<script>
+  (function () {
+    var root = document.getElementById("pg"), bar = root.querySelector('[role=progressbar]'), n = 40;
+    document.getElementById("pg-b").addEventListener("click", function () {
+      n = n >= 100 ? 0 : n + 20;
+      bar.setAttribute("aria-valuenow", n);
+      bar.querySelector(".q-progress__track").style.setProperty("--q-value", n / 100);
+      bar.querySelector("output").textContent = n + "%";
+    });
+  })();
+</script>

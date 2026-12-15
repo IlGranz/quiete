@@ -2,6 +2,10 @@
 
 All notable changes to the React Native package. Each version is a Git tag (`vX.Y.Z`) that the apps install with `npm i github:IlGranz/quiete#vX.Y.Z`. The newest version comes first, and `npm run check` fails when it differs from `version` in `package.json`.
 
+## Unreleased
+
+- New components: `QRadioGroup` (and `QRadio`), `QSlider`, `QSelect` (opens a `QSheet`), `QDialog`, `QProgress`, `QDivider`, `QText` and `QStack`. Each has a README, a preview in the gallery and tests.
+
 ## 0.5.4 - 2026-12-15
 
 - Choice controls (chip, check box, check row): no border, a stronger lifted shadow.
