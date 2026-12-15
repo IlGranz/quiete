@@ -11,7 +11,7 @@ Quiete is the shared design system for my personal apps: one typeface, one spaci
 | `recipes` | Recipes and shopping list | Light and natural: oat, sage, terracotta |
 | `gym-yellow` | Gym | Dark, warm black with yellow |
 | `gym-blue` | Gym (variant) | Dark, cool black with light blue |
-| `health` | Health to Sheets | Light and cool: misty grey-green with teal |
+| `health` | Health to Sheets | Dark and cool: deep sea green-black with teal |
 
 Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); only the values change. An app usually keeps one theme; the theme switch (a circular reveal from the button) is for places that show more than one, like the preview page.
 
