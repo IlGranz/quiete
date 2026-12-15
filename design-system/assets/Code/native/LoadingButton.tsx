@@ -7,6 +7,7 @@ import { QPressable } from './Pressable';
 import { DrawnAlert, DrawnCheck } from './icons';
 import { QBreathe } from './Breathe';
 import { QUnfold } from './Unfold';
+import type { QHaptic } from './haptics';
 
 /* ---------------------------------------------------------------- Loading button */
 
@@ -14,7 +15,7 @@ type MorphState = 'idle' | 'loading' | 'done' | 'error';
 /** The Morph: the label shrinks into a clay circle with a small Breathe cloud, then a check (done)
  *  or an alert (error) with a short status line; after `hold` it grows back. */
 export function QLoadingButton({
-  label, onPress, doneText, errorText, soft, block, hold = 1500,
+  label, onPress, doneText, errorText, soft, block, hold = 1500, pressHaptic, successHaptic = 'success',
 }: {
   label: string;
   /** The task. Resolved means done, rejected means error (an Error message overrides errorText). */
@@ -25,6 +26,10 @@ export function QLoadingButton({
   /** Fills the width of its container at rest, instead of fitting the label. */
   block?: boolean;
   hold?: number;
+  /** Haptic of the tap. Default: medium, or light with `soft`; null for none. */
+  pressHaptic?: QHaptic | null;
+  /** Haptic when the task resolves. Default: success; a softer one (light) for a routine task; null for none. */
+  successHaptic?: QHaptic | null;
 }) {
   const { c, reduce, haptic } = useQ();
   const [s, setS] = useState<MorphState>('idle');
@@ -42,12 +47,12 @@ export function QLoadingButton({
   }, [s, idleW, reduce, w]);
   const run = async () => {
     if (s !== 'idle') return;
-    haptic(soft ? 'light' : 'medium');
+    haptic(pressHaptic !== undefined ? pressHaptic : soft ? 'light' : 'medium');
     setS('loading'); setStatus(null);
     try {
       await onPress();
       if (!alive.current) return;
-      haptic('success');
+      haptic(successHaptic);
       setS('done'); setStatus(doneText ?? null);
     } catch (e) {
       if (!alive.current) return;
