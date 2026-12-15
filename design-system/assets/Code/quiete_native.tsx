@@ -16,6 +16,10 @@
 //   QTopBar         the top bar: back, title and action, each in its own floating clay block
 //   QLoadingButton  the Morph: label -> Breathe cloud -> check or alert -> back
 //   QDeleteButton   the Melt: confirm without a dialog, a close dot melts out of the pill
+//   QText QStack    type scale in theme colors; a column or row with one gap from the space scale
+//   QDivider QProgress   the hairline; the sunken bar that fills (or slides, when unknown)
+//   QRadioGroup QSlider QSelect   one of a few; a number on a line; one of many, in a sheet
+//   QDialog         a question over the scrim that must be answered
 //   QSheet          bottom sheet: rises softly, 1:1 drag, closes past 100px, swipeable pages
 //   QBlurStack      the last few additions; new cards fly out of the add button
 //   QFinishWave     the one loud moment: an iridescent wave and a dark frosted haze
@@ -58,6 +62,17 @@ export { QSwitch } from './native/Switch';
 export { QToast } from './native/Toast';
 export { QField } from './native/Field';
 export { QSegment } from './native/Segment';
+export { QDivider } from './native/Divider';
+export { QProgress } from './native/Progress';
+export { QRadio, QRadioGroup } from './native/Radio';
+export type { QRadioOption } from './native/Radio';
+export { QSlider } from './native/Slider';
+export { QSelect } from './native/Select';
+export type { QSelectOption } from './native/Select';
+export { QDialog } from './native/Dialog';
+export { QText } from './native/Text';
+export type { QTextTone, QTextVariant } from './native/Text';
+export { QStack } from './native/Stack';
 export { QFloatingTabBar, QTabBar, qTabBarSpace } from './native/TabBar';
 export type { QTabItem } from './native/TabBar';
 export { QTopBar, QTopBarAction, qTopBarHeight } from './native/TopBar';

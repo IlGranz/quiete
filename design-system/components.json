@@ -380,6 +380,125 @@
         "normal",
         "on"
       ]
+    },
+    {
+      "name": "Divider",
+      "folder": "Divider",
+      "title": "Divider",
+      "webClass": "q-divider",
+      "native": [
+        "QDivider"
+      ],
+      "states": [
+        "normal"
+      ]
+    },
+    {
+      "name": "Progress",
+      "folder": "Progress",
+      "title": "Progress",
+      "webClass": "q-progress",
+      "native": [
+        "QProgress"
+      ],
+      "states": [
+        "normal",
+        "loading",
+        "empty"
+      ]
+    },
+    {
+      "name": "Radio",
+      "folder": "Radio",
+      "title": "Radio",
+      "webClass": "q-radiorow",
+      "native": [
+        "QRadio",
+        "QRadioGroup"
+      ],
+      "states": [
+        "normal",
+        "on",
+        "pressed",
+        "disabled",
+        "focus"
+      ],
+      "alsoClasses": [
+        "q-radio"
+      ]
+    },
+    {
+      "name": "Slider",
+      "folder": "Slider",
+      "title": "Slider",
+      "webClass": "q-slider",
+      "native": [
+        "QSlider"
+      ],
+      "states": [
+        "normal",
+        "pressed",
+        "disabled",
+        "focus"
+      ]
+    },
+    {
+      "name": "Select",
+      "folder": "Select",
+      "title": "Select",
+      "webClass": "q-select",
+      "native": [
+        "QSelect"
+      ],
+      "states": [
+        "normal",
+        "on",
+        "pressed",
+        "disabled",
+        "focus",
+        "error",
+        "empty"
+      ]
+    },
+    {
+      "name": "Dialog",
+      "folder": "Dialog",
+      "title": "Dialog",
+      "webClass": "q-dialog",
+      "native": [
+        "QDialog"
+      ],
+      "states": [
+        "normal",
+        "on",
+        "pressed",
+        "focus"
+      ]
+    },
+    {
+      "name": "Text",
+      "folder": "Text",
+      "title": "Text",
+      "webClass": "q-text",
+      "native": [
+        "QText"
+      ],
+      "states": [
+        "normal",
+        "error"
+      ]
+    },
+    {
+      "name": "Stack",
+      "folder": "Stack",
+      "title": "Stack",
+      "webClass": "q-stack",
+      "native": [
+        "QStack"
+      ],
+      "states": [
+        "normal"
+      ]
     }
   ]
 }

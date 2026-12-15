@@ -1,0 +1,13 @@
+<!-- @dsCard group="Input" height=260 subtitle="A real range input: sunken track, accent fill, raised thumb" -->
+<div id="sl" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:20px;align-content:start;max-width:420px">
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="q-text q-text--callout q-text--muted">Riposo</span><span id="sl-v" class="q-text q-text--title2 q-text--numeric">90 s</span></div>
+  <input class="q-slider" id="sl-i" type="range" min="15" max="180" step="15" value="90" aria-label="Riposo">
+  <input class="q-slider" type="range" min="0" max="10" value="4" aria-label="Disabilitato" disabled>
+</div>
+<script>
+  (function () {
+    var root = document.getElementById("sl");
+    function fill(el) { el.style.setProperty("--q-fill", ((el.value - el.min) / (el.max - el.min) * 100) + "%"); }
+    root.querySelectorAll(".q-slider").forEach(function (el) { fill(el); el.addEventListener("input", function () { fill(el); if (el.id === "sl-i") document.getElementById("sl-v").textContent = el.value + " s"; }); });
+  })();
+</script>

@@ -14,6 +14,7 @@ const comps = [
   ['Switch', 'Switch'], ['Segment', 'Segment'], ['Tab bar', 'TabBar'], ['Top bar', 'TopBar'], ['Theme switch', 'ThemeSwitch'],
   ['Toast', 'Toast'], ['Breathe loader', 'Breathe'], ['Motion', 'Motion'], ['Blur stack', 'BlurStack'],
   ['Finish wave', 'FinishWave'], ['Halo', 'Halo'], ['Empty state', 'Empty'], ['Skeleton', 'Skeleton'],
+  ['Radio', 'Radio'], ['Slider', 'Slider'], ['Select', 'Select'], ['Divider', 'Divider'], ['Progress', 'Progress'], ['Text', 'Text'], ['Stack', 'Stack'], ['Dialog', 'Dialog'],
 ];
 // What each component is for and when to use it (shown above its live preview).
 const info = {
@@ -41,15 +42,23 @@ const info = {
   Motion: ['The signature moves, live: Breath, Expand, Milestone, Page.', 'A reference for how things enter, open and finish. Use the shared durations and curves.'],
   BlurStack: ['Shows the last few additions and makes each one feel physical.', 'Logging repeated things like sets or products added to a list.'],
   FinishWave: ['The one loud moment: a wave that closes something big.', 'End of a workout, a finished week, a completed plan. Once per flow.'],
+  Radio: ['One choice among a few options, all in view.', 'A plan, a unit, a time slot. Two to six options; more belong in the Select.'],
+  Slider: ['Picks a number along a line.', 'Rest time, intensity, portion size: where the feel matters more than the exact figure. Show the value next to it.'],
+  Select: ['Chooses one value from a long list.', 'A country, an exercise, a category: seven options or more. The list opens in a sheet.'],
+  Divider: ['A 1px hairline between two groups.', 'Between groups on the same surface. Rows of a check or radio list already draw theirs.'],
+  Progress: ['Shows how far something has come, or that it is running.', 'An import, a multi-step form, a plan’s week. Indeterminate only when the length is unknown.'],
+  Text: ['A step of the type scale in a theme ink.', 'All the text of a screen, so no font size or color is written by hand.'],
+  Stack: ['Children in a column or row with one gap from the space scale.', 'Spacing between siblings, instead of margins on each of them.'],
+  Dialog: ['A question that must be answered before going on.', 'One irreversible decision with a clear consequence. For a quick task use the Sheet.'],
   Halo: ['A quiet glow around a card whose task is complete.', 'Every set of an exercise checked, every item done. Not a celebration: that is the Finish wave.'],
 };
 // Categories in the page menu: [id, name, one line, [folders]].
 const cats = [
   ['actions', 'Actions', 'Buttons you press to do something.', ['Button', 'LoadingButton', 'DeleteButton', 'IconButton']],
-  ['input', 'Input and choices', 'Typing, ticking and choosing values.', ['Field', 'Chip', 'Check', 'Stepper', 'Switch', 'Segment']],
+  ['input', 'Input and choices', 'Typing, ticking and choosing values.', ['Field', 'Select', 'Chip', 'Check', 'Radio', 'Stepper', 'Slider', 'Switch', 'Segment']],
   ['navigation', 'Navigation', 'Moving around the app and changing theme.', ['TabBar', 'TopBar', 'ThemeSwitch']],
-  ['content', 'Content', 'Holding and labelling what the app shows.', ['Card', 'Label', 'Badge', 'Empty', 'Skeleton']],
-  ['feedback', 'Overlays and feedback', 'Short tasks and confirmations on top of a screen.', ['BottomSheet', 'Toast']],
+  ['content', 'Content', 'Holding and labelling what the app shows.', ['Card', 'Text', 'Stack', 'Divider', 'Label', 'Badge', 'Progress', 'Empty', 'Skeleton']],
+  ['feedback', 'Overlays and feedback', 'Short tasks and confirmations on top of a screen.', ['BottomSheet', 'Dialog', 'Toast']],
   ['motion', 'Motion and loading', 'Loaders and the moments that celebrate.', ['Breathe', 'Motion', 'BlurStack', 'FinishWave', 'Halo']],
 ];
 const titleOf = Object.fromEntries(comps.map(([t, c]) => [c, t]));

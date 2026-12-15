@@ -687,6 +687,114 @@ html.q-theming * { transition: none !important; }
 /* Set for one frame by bundle.js to place things without animating. */
 .q-no-anim, .q-no-anim * { transition: none !important; }
 
+/* ---------- Divider ----------
+   A 1px hairline in `line`. Vertical inside a flex row with .q-divider--vertical. */
+.q-divider { display: block; height: 1px; width: auto; margin: 0; border: 0; background: var(--line); }
+.q-divider--vertical { width: 1px; height: auto; align-self: stretch; }
+
+/* ---------- Progress ----------
+   A sunken 10px track and an accent fill; the width comes from --q-value (0 to 1) and grows in
+   dur-slow, ease-settle. Without a value (.q-progress--indeterminate) a calm band slides along. */
+.q-progress { display: grid; gap: var(--space-2); }
+.q-progress__head { display: flex; justify-content: space-between; gap: var(--space-3); font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
+.q-progress__head output { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.q-progress__track { --q-value: 0; position: relative; height: 10px; overflow: hidden; border-radius: var(--radius-full); background: var(--surface-sunken); box-shadow: var(--shadow-clay-pressed); }
+.q-progress__fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--q-value) * 100%); border-radius: var(--radius-full); background: var(--accent); transition: width var(--dur-slow) var(--ease-settle); }
+.q-progress--indeterminate .q-progress__fill { width: 35%; transition: none; animation: q-progress-slide calc(var(--dur-gentle) * 3) var(--ease-glide) infinite; }
+@keyframes q-progress-slide { from { translate: -100% 0; } to { translate: 285% 0; } }
+
+/* ---------- Radio ----------
+   The same choice look as the check, round: a 28px circle, raised and `surface` when off, sunken and
+   `accent-soft` with an accent-ink dot when on. A row (.q-radiorow) is the whole 56px target; the
+   radio group is role="radiogroup". Arrow keys move the choice (the browser does it for
+   input[type=radio]; here the row is the input). */
+.q-radiorow { position: relative; display: flex; align-items: center; gap: var(--space-4); min-height: 56px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.q-radiorow:last-child { border-bottom: 0; }
+.q-radiorow input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.q-radio { flex: none; position: relative; width: 28px; height: 28px; box-sizing: border-box; border-radius: var(--radius-full); background: var(--surface); box-shadow: var(--shadow-clay-lift); transition: box-shadow var(--dur-slow) var(--ease-soft), background-color var(--dur-slow) var(--ease-soft); }
+.q-radio::after { content: ""; position: absolute; inset: 8px; border-radius: var(--radius-full); background: var(--accent-ink); opacity: 0; scale: 0.3; transition: opacity var(--dur-base) var(--ease-settle), scale var(--dur-base) var(--ease-settle); }
+.q-radiorow input:checked ~ .q-radio { background: var(--accent-soft); box-shadow: var(--shadow-clay-pressed); }
+.q-radiorow input:checked ~ .q-radio::after { opacity: 1; scale: 1; }
+.q-radiorow input:focus-visible ~ .q-radio { outline: 3px solid var(--focus); outline-offset: 2px; }
+.q-radiorow input:active ~ .q-radio { scale: 0.94; }
+.q-radiorow__text { display: grid; color: var(--ink); font: 600 16px/24px var(--font-sans); }
+.q-radiorow__meta { color: var(--ink-muted); font: 400 13px/18px var(--font-sans); }
+.q-radiorow:has(input:disabled) { opacity: 0.4; cursor: default; }
+.q-radiorow:has(input:disabled) .q-radio { box-shadow: none; }
+
+/* ---------- Slider ----------
+   A real input[type=range]: keyboard, touch and screen readers for free. A sunken 10px track whose
+   accent part comes from --q-fill (0% to 100%, set on input), a raised 28px thumb in a 44px area. */
+.q-slider { --q-fill: 50%; appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 44px; margin: 0; padding: 0; background: none; cursor: pointer; }
+.q-slider::-webkit-slider-runnable-track { height: 10px; border-radius: var(--radius-full); background: linear-gradient(to right, var(--accent) var(--q-fill), var(--surface-sunken) var(--q-fill)); box-shadow: var(--shadow-clay-pressed); }
+.q-slider::-moz-range-track { height: 10px; border-radius: var(--radius-full); background: linear-gradient(to right, var(--accent) var(--q-fill), var(--surface-sunken) var(--q-fill)); box-shadow: var(--shadow-clay-pressed); }
+.q-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border: 0; border-radius: var(--radius-full); background: var(--surface-raised); box-shadow: var(--shadow-clay-sm); transition: scale var(--dur-quick) var(--ease-soft); }
+.q-slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: var(--radius-full); background: var(--surface-raised); box-shadow: var(--shadow-clay-sm); transition: scale var(--dur-quick) var(--ease-soft); }
+.q-slider:active::-webkit-slider-thumb { scale: 1.08; box-shadow: var(--shadow-clay-pressed); }
+.q-slider:active::-moz-range-thumb { scale: 1.08; box-shadow: var(--shadow-clay-pressed); }
+.q-slider:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-full); }
+.q-slider:disabled { opacity: 0.4; cursor: default; }
+.q-slider:disabled::-webkit-slider-thumb { box-shadow: none; }
+.q-slider:disabled::-moz-range-thumb { box-shadow: none; }
+
+/* ---------- Select ----------
+   Looks like a text field, flat, with a chevron. The label sits above the box. It wraps a real
+   <select>, so the list is the system's own (the sheet on native). */
+.q-select { position: relative; display: grid; gap: var(--space-1); }
+.q-select__label { color: var(--ink-muted); font: 400 13px/18px var(--font-sans); }
+.q-select__box { position: relative; display: block; }
+.q-select__input { appearance: none; -webkit-appearance: none; display: block; width: 100%; box-sizing: border-box; min-height: 48px; margin: 0; padding: 11px 40px 11px 12px; border: 1.5px solid var(--line-field); border-radius: var(--radius-md); background: rgba(0, 0, 0, 0); color: var(--ink); font: 400 16px/1.5 var(--font-sans); cursor: pointer; transition: border-color var(--dur-quick) var(--ease-soft); }
+.q-select__input:invalid { color: var(--ink-muted); }
+.q-select__input:focus, .q-select__input:focus-visible { outline: none; border-color: var(--focus); }
+.q-select__box::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: solid var(--ink-muted); border-width: 0 2px 2px 0; rotate: 45deg; pointer-events: none; }
+.q-select__error { margin: 0; color: var(--danger); font: 400 13px/18px var(--font-sans); }
+.q-select--error .q-select__label { color: var(--danger); }
+.q-select--error .q-select__input { border-color: var(--danger); }
+.q-select__input:disabled { opacity: 0.4; cursor: default; }
+
+/* ---------- Dialog ----------
+   A card in the middle over the scrim. Opens with .is-open: opacity and a scale from 0.96 in
+   dur-slow, ease-soft. Add .q-dialog--local to keep it inside a positioned parent. */
+.q-dialog { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--space-5); pointer-events: none; }
+.q-dialog--local { position: absolute; }
+.q-dialog__scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity var(--dur-slow) var(--ease-soft); }
+.q-dialog__card { --q-ground: var(--surface-raised); position: relative; width: 100%; max-width: 420px; box-sizing: border-box; display: grid; gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-xl); background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-float); opacity: 0; scale: 0.96; transition: opacity var(--dur-base) var(--ease-exit), scale var(--dur-base) var(--ease-exit); }
+.q-dialog.is-open { pointer-events: auto; }
+.q-dialog.is-open .q-dialog__scrim { opacity: 1; }
+.q-dialog.is-open .q-dialog__card { opacity: 1; scale: 1; transition-duration: var(--dur-slow); transition-timing-function: var(--ease-soft); }
+.q-dialog__title { margin: 0; font: 600 22px/28px var(--font-sans); letter-spacing: -0.01em; }
+.q-dialog__text { margin: 0; color: var(--ink-muted); font: 400 16px/24px var(--font-sans); }
+.q-dialog__actions { display: grid; gap: var(--space-3); }
+
+/* ---------- Text ----------
+   A step of the type scale in a theme ink: .q-text--{display,title1,title2,headline,body,callout,
+   caption,label} and --{muted,faint,accent,danger,success,warning}. Plain .q-text is body in ink. */
+.q-text { margin: 0; color: var(--ink); font: 400 16px/24px var(--font-sans); }
+.q-text--display { font: 700 40px/44px var(--font-sans); letter-spacing: -0.02em; }
+.q-text--title1 { font: 700 28px/34px var(--font-sans); letter-spacing: -0.015em; }
+.q-text--title2 { font: 600 22px/28px var(--font-sans); letter-spacing: -0.01em; }
+.q-text--headline { font: 600 17px/24px var(--font-sans); }
+.q-text--callout { font: 500 15px/22px var(--font-sans); }
+.q-text--caption { font: 400 13px/18px var(--font-sans); }
+.q-text--label { font: 700 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+.q-text--muted { color: var(--ink-muted); }
+.q-text--faint { color: var(--ink-faint); }
+.q-text--accent { color: var(--accent-ink); }
+.q-text--danger { color: var(--danger); }
+.q-text--success { color: var(--success); }
+.q-text--warning { color: var(--warning); }
+.q-text--numeric { font-variant-numeric: tabular-nums; }
+
+/* ---------- Stack ----------
+   Children in a column (or .q-stack--row) with one gap from the space scale: --q-gap, default
+   space-3, or the classes .q-stack--gap-1 to --gap-8. It draws nothing. */
+.q-stack { display: flex; flex-direction: column; gap: var(--q-gap, var(--space-3)); }
+.q-stack--row { flex-direction: row; }
+.q-stack--wrap { flex-wrap: wrap; }
+.q-stack--center { align-items: center; }
+.q-stack--between { justify-content: space-between; }
+.q-stack--gap-1 { --q-gap: var(--space-1); } .q-stack--gap-2 { --q-gap: var(--space-2); } .q-stack--gap-4 { --q-gap: var(--space-4); } .q-stack--gap-5 { --q-gap: var(--space-5); } .q-stack--gap-6 { --q-gap: var(--space-6); } .q-stack--gap-7 { --q-gap: var(--space-7); } .q-stack--gap-8 { --q-gap: var(--space-8); }
+
 /* ---------- Reduced motion: keep fades only ---------- */
 @media (prefers-reduced-motion: reduce) {
   .q-breath, .q-breath-list > *, .q-toast { animation-name: q-fade; animation-duration: var(--dur-quick); }
@@ -700,6 +808,9 @@ html.q-theming * { transition: none !important; }
   .q-finish__ring { display: none; }
   .q-themeswitch svg { transition-duration: 1ms; }
   .q-halo.is-on::before { animation: none; }
+  .q-progress--indeterminate .q-progress__fill { animation: none; width: 50%; }
+  .q-progress__fill, .q-radio, .q-radio::after, .q-slider::-webkit-slider-thumb, .q-slider::-moz-range-thumb { transition-duration: 1ms; }
+  .q-dialog__card { transition-duration: var(--dur-quick); scale: 1; }
   .q-halo::before { transition-duration: 1ms; }
   .q-morph-status { transform: none; transition: opacity var(--dur-quick) linear; }
   .q-breathe canvas { animation: q-breathe-pulse 4s ease-in-out infinite alternate; }

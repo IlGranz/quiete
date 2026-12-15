@@ -68,3 +68,18 @@ They need a decision before they are built:
 - The delete button and the finish wave use hard-coded shadow and haze colors, not tokens.
 - The web skeleton is a sweeping gradient (1.6s, not a token); the native one breathes row by row.
 - The `heavy` haptic is defined but no component plays it.
+
+## Added after the first review (December 2026, unreleased)
+
+The critical review of 0.5.4 found no component for these cases, so the apps would have written their own. Quiete now ships them, with the same rules as the others (44px touch targets, haptics, reduced motion, accessibility roles):
+
+| Element | Component | Notes |
+|---|---|---|
+| One choice among a few | `QRadioGroup` / `QRadio` | choice style, round; rows of at least 56px |
+| Number on a line | `QSlider` | role `adjustable`, increment and decrement actions, selection haptic per step |
+| One choice among many | `QSelect` | flat like the field; the list opens in a `QSheet` |
+| Question to answer | `QDialog` | every text a prop; `destructive`, `dismissible` |
+| Progress | `QProgress` | known value or indeterminate |
+| Separator | `QDivider` | horizontal or vertical, decoration only |
+| Text with the type scale | `QText` | variant and tone |
+| Layout with one gap | `QStack` | gap from the space scale |

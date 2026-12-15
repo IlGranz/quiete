@@ -1,0 +1,32 @@
+<!-- @dsCard group="Feedback" height=460 subtitle="A question over the scrim: fades in and scales from 0.96" -->
+<div id="dg" class="q-app" style="position:relative;max-width:460px;padding:24px;min-height:420px;box-sizing:border-box;overflow:hidden;display:grid;gap:12px;align-content:start;justify-items:start">
+  <button class="q-btn q-btn--soft" data-open="a">Apri la domanda</button>
+  <button class="q-btn q-btn--soft" data-open="b">Apri il messaggio</button>
+  <div class="q-dialog q-dialog--local" id="dg-a" role="dialog" aria-modal="true" aria-labelledby="dg-a-t">
+    <div class="q-dialog__scrim" data-close></div>
+    <div class="q-dialog__card">
+      <h2 class="q-dialog__title" id="dg-a-t">Lasciare l’allenamento?</h2>
+      <p class="q-dialog__text">I set fatti restano salvati.</p>
+      <div class="q-dialog__actions"><button class="q-btn q-btn--danger" style="width:100%" data-close>Esci</button><button class="q-btn q-btn--ghost" style="width:100%" data-close>Resta</button></div>
+    </div>
+  </div>
+  <div class="q-dialog q-dialog--local" id="dg-b" role="dialog" aria-modal="true" aria-labelledby="dg-b-t">
+    <div class="q-dialog__scrim" data-close></div>
+    <div class="q-dialog__card">
+      <h2 class="q-dialog__title" id="dg-b-t">Sincronizzato</h2>
+      <p class="q-dialog__text">Gli ultimi tre giorni sono nel Foglio.</p>
+      <div class="q-dialog__actions"><button class="q-btn" style="width:100%" data-close>Ok</button></div>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var root = document.getElementById("dg");
+    root.addEventListener("click", function (e) {
+      var o = e.target.closest("[data-open]");
+      if (o) { root.querySelector("#dg-" + o.getAttribute("data-open")).classList.add("is-open"); return; }
+      if (e.target.closest("[data-close]")) root.querySelectorAll(".q-dialog").forEach(function (d) { d.classList.remove("is-open"); });
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") root.querySelectorAll(".q-dialog").forEach(function (d) { d.classList.remove("is-open"); }); });
+  })();
+</script>
