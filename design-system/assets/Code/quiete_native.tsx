@@ -1426,7 +1426,7 @@ type MorphState = 'idle' | 'loading' | 'done' | 'error';
 /** The Morph: the label shrinks into a clay circle with a small Breathe cloud, then a check (done)
  *  or an alert (error) with a short status line; after `hold` it grows back. */
 export function QLoadingButton({
-  label, onPress, doneText, errorText, soft, hold = 1500,
+  label, onPress, doneText, errorText, soft, block, hold = 1500,
 }: {
   label: string;
   /** The task. Resolved means done, rejected means error (an Error message overrides errorText). */
@@ -1434,12 +1434,16 @@ export function QLoadingButton({
   doneText?: string;
   errorText?: string;
   soft?: boolean;
+  /** Fills the width of its container at rest, instead of fitting the label. */
+  block?: boolean;
   hold?: number;
 }) {
   const { c, reduce, haptic } = useQ();
   const [s, setS] = useState<MorphState>('idle');
   const [status, setStatus] = useState<string | null>(null);
-  const [idleW, setIdleW] = useState(0);
+  const [labelW, setLabelW] = useState(0);
+  const [boxW, setBoxW] = useState(0);
+  const idleW = block ? boxW : labelW;
   const w = useSharedValue(0);
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
@@ -1470,11 +1474,11 @@ export function QLoadingButton({
   const box = useAnimatedStyle(() => (w.value ? { width: w.value } : {}));
   const labelStyle = [qText.callout, qFont('700'), { color: fg }];
   return (
-    <View style={{ alignItems: 'center' }}>
+    <View style={{ alignItems: 'center' }} onLayout={block ? (e) => setBoxW(Math.floor(e.nativeEvent.layout.width)) : undefined}>
       {/* measures the idle width once, off screen */}
       <Text
         style={[labelStyle, { position: 'absolute', opacity: 0, paddingHorizontal: S[5] }]}
-        onLayout={(e) => setIdleW(Math.ceil(e.nativeEvent.layout.width))}
+        onLayout={(e) => setLabelW(Math.ceil(e.nativeEvent.layout.width))}
         accessibilityElementsHidden
         importantForAccessibility="no"
       >{label}</Text>
