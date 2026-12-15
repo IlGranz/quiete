@@ -2,7 +2,7 @@
 
 All notable changes to the React Native package. Each version is a Git tag (`vX.Y.Z`) that the apps install with `npm i github:IlGranz/quiete#vX.Y.Z`. The newest version comes first, and `npm run check` fails when it differs from `version` in `package.json`.
 
-## Unreleased
+## 0.7.0 - 2026-12-15
 
 - New components: `QRadioGroup` (and `QRadio`), `QSlider`, `QSelect` (opens a `QSheet`), `QDialog`, `QProgress`, `QDivider`, `QText` and `QStack`. Each has a README, a preview in the gallery and tests.
 - Translatable screen-reader words: `QuieteProvider` takes `strings` (`QStrings`, Italian by default); `QSheet` gets `closeLabel`. No change for apps that pass nothing.
