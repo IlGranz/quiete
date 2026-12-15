@@ -1,8 +1,10 @@
 # Quiete
 
+<p align="center"><img src="design-system/assets/Banner/quiete-banner.webp" width="100%" alt="The four Quiete mascots in clay: the Recipes basket, the Quiete pebble, the Gym stack of weights and the Health heart"></p>
+
 Quiete is the shared design system for my personal apps: one typeface, one spacing and radius scale, one set of animations, and a claymorphism material, while **each app keeps its own fixed color theme**.
 
-**Interactive preview:** <https://ilgranz.github.io/quiete/> (all components, with a theme switcher).
+**Interactive preview:** <https://ilgranz.github.io/quiete/> (all components grouped by category, each with what it is for and when to use it, and a theme switcher for Recipes, Gym and Health).
 
 ## Themes
 

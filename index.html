@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiete — interactive preview</title>
+<meta name="description" content="Quiete, the design system of Recipes, Gym and Health: every component, live, in every theme.">
+<meta property="og:image" content="design-system/assets/Banner/quiete-banner.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 /* Quiete — design tokens (generated from tokens.json; do not edit by hand).
@@ -529,6 +531,8 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-stepper__value { min-width: 32px; text-align: center; color: var(--ink); font: 700 24px/28px var(--font-sans); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .q-stepper [data-q-step="-1"] { color: var(--ink-muted); }
 .q-stepper [data-q-step="1"] { color: var(--accent-ink); }
+.q-stepper--soft .q-iconbtn { background: var(--accent-soft); }
+.q-stepper--soft .q-stepper__value, .q-stepper--soft [data-q-step="-1"] { color: var(--accent-ink); }
 .q-stepper.is-collapsed [data-q-step="-1"], .q-stepper.is-collapsed .q-stepper__value { display: none; }
 
 /* ---------- Badge: a count on an icon ----------
@@ -889,13 +893,44 @@ html.q-theming * { transition: none !important; }
 
 /* Preview page chrome */
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
-.pv-top { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.pv-top { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .pv-title { margin: 0; font: 800 24px/28px var(--font-sans); letter-spacing: -0.02em; }
 .pv-themes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.pv-main { max-width: 980px; margin: 0 auto; padding: 8px 24px 64px; }
-.pv-sec { margin-top: 32px; }
+.pv-hero { max-width: 1160px; margin: 0 auto; padding: 24px 24px 0; }
+.pv-hero picture, .pv-hero img { display: block; width: 100%; height: auto; }
+.pv-hero { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; align-items: center; }
+.pv-hero p { margin: 0; }
+.pv-hero img { aspect-ratio: 2172 / 724; border-radius: var(--radius-xl); box-shadow: var(--shadow-clay); background: #f4ede3; }
+.pv-hero p { color: var(--ink-muted); font: 500 15px/22px var(--font-sans); }
+.pv-layout { max-width: 1160px; margin: 0 auto; padding: 24px 24px 64px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start; }
+.pv-menu { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 6px; }
+.pv-tab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; min-height: 44px; box-sizing: border-box; border-radius: var(--radius-full); color: var(--ink); text-decoration: none; font: 600 14px/20px var(--font-sans); background: var(--surface); box-shadow: var(--shadow-clay-sm); }
+.pv-tab small { color: var(--ink-muted); font: 600 12px/16px var(--font-sans); font-variant-numeric: tabular-nums; }
+.pv-tab.is-on { background: var(--accent-soft); color: var(--accent-ink); box-shadow: var(--shadow-clay-pressed); }
+.pv-tab.is-on small { color: inherit; }
+.pv-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pv-main { min-width: 0; }
+.pv-cathead h1 { margin: 0; font: 800 28px/34px var(--font-sans); letter-spacing: -0.02em; }
+.pv-cathead p { margin: 4px 0 0; color: var(--ink-muted); font: 500 15px/22px var(--font-sans); }
+.pv-sec { margin-top: 32px; scroll-margin-top: 90px; }
 .pv-h { margin: 0 0 8px; font: 700 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+.pv-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0 0 12px; }
+.pv-info div { margin: 0; }
+.pv-info dt { font: 700 12px/16px var(--font-sans); color: var(--accent-ink); }
+.pv-info dd { margin: 2px 0 0; font: 500 14px/20px var(--font-sans); color: var(--ink); }
 .pv-box { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-clay-pressed); }
+@media (max-width: 800px) {
+  .pv-top { position: static; padding: 12px 16px; }
+  .pv-hero { padding: 16px 16px 0; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .pv-hero img { border-radius: var(--radius-lg); }
+  .pv-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px 16px 48px; }
+  .pv-menu { position: sticky; top: 0; z-index: 5; flex-direction: row; overflow-x: auto; gap: 8px; margin: 0 -16px; padding: 8px 16px; background: var(--bg); scrollbar-width: none; }
+  .pv-menu::-webkit-scrollbar { display: none; }
+  .pv-tab { flex: none; white-space: nowrap; }
+  .pv-tab small { display: none; }
+  .pv-info { grid-template-columns: minmax(0, 1fr); }
+  .pv-sec { scroll-margin-top: 70px; }
+}
 </style>
 <script>
 /* Quiete — web behaviors for the components in bundle.css. No dependencies.
@@ -1721,8 +1756,27 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     </button>
   </div>
 </header>
-<main class="pv-main">
-<section class="pv-sec"><h2 class="pv-h">Buttons</h2><div class="pv-box"><div class="q-app" style="padding:24px;display:grid;gap:16px;min-height:100%;box-sizing:border-box">
+<div class="pv-hero">
+  <picture>
+    <source srcset="design-system/assets/Banner/quiete-banner.webp" type="image/webp">
+    <img src="design-system/assets/Banner/quiete-banner.png" width="2172" height="724" alt="The four Quiete mascots in clay: the Recipes basket with a carrot and a tomato, the blue Quiete pebble, the Gym stack of weights and the green Health heart, all smiling.">
+  </picture>
+  <p>One typeface, one spacing and radius scale, one set of moves and a clay material. Each app keeps its own fixed color theme: pick one above and every component below follows. Choose a category to see what each component is for and when to use it.</p>
+</div>
+<div class="pv-layout">
+  <nav class="pv-menu" id="pv-menu" aria-label="Component categories">
+<a class="pv-tab" href="#actions" data-cat="actions"><span>Actions</span><small>4</small></a>
+<a class="pv-tab" href="#input" data-cat="input"><span>Input and choices</span><small>6</small></a>
+<a class="pv-tab" href="#navigation" data-cat="navigation"><span>Navigation</span><small>3</small></a>
+<a class="pv-tab" href="#content" data-cat="content"><span>Content</span><small>5</small></a>
+<a class="pv-tab" href="#feedback" data-cat="feedback"><span>Overlays and feedback</span><small>2</small></a>
+<a class="pv-tab" href="#motion" data-cat="motion"><span>Motion and loading</span><small>5</small></a>
+  </nav>
+  <main class="pv-main" id="pv-main"></main>
+</div>
+<template id="t-actions"><header class="pv-cathead"><h1>Actions</h1><p>Buttons you press to do something.</p></header><section class="pv-sec" id="c-Button"><h2 class="pv-h">Buttons</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>The main way to ask for something: save, start, send.</dd></div><div><dt>When to use it</dt><dd>One primary per screen, at the bottom within thumb reach. Use soft or ghost for the other actions.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:24px;display:grid;gap:16px;min-height:100%;box-sizing:border-box">
   <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
     <button class="q-btn q-btn--primary">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
@@ -1739,7 +1793,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div>
 <script>/* Press feedback is pure CSS: tap a button to feel it. */</script>
 </div></section>
-<section class="pv-sec"><h2 class="pv-h">Loading button</h2><div class="pv-box"><div class="q-app" style="padding:24px;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start;min-height:100%;box-sizing:border-box">
+<section class="pv-sec" id="c-LoadingButton"><h2 class="pv-h">Loading button</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A button that shows its own progress, success and error.</dd></div><div><dt>When to use it</dt><dd>Any action that takes time (sync, save, send), so you never need a separate spinner or dialog.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:24px;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start;min-height:100%;box-sizing:border-box">
   <div style="display:grid;justify-items:center">
     <button id="m-ok" class="q-btn q-btn--primary q-morph" type="button">
       <span class="q-morph__label">Save workout</span>
@@ -1774,7 +1830,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   })();
 </script>
 </div></section>
-<section class="pv-sec"><h2 class="pv-h">Delete button</h2><div class="pv-box"><div id="del" class="q-app" style="padding:24px;display:grid;place-items:center;gap:12px;min-height:100%;box-sizing:border-box">
+<section class="pv-sec" id="c-DeleteButton"><h2 class="pv-h">Delete button</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A destructive action that asks for confirmation in place.</dd></div><div><dt>When to use it</dt><dd>Deleting one item: the first tap arms it, the second confirms. No dialog needed.</dd></div></dl>
+<div class="pv-box"><div id="del" class="q-app" style="padding:24px;display:grid;place-items:center;gap:12px;min-height:100%;box-sizing:border-box">
   <div class="q-melt">
     <button class="q-melt__main" type="button"><span>Delete</span><span>Confirm</span></button>
     <button class="q-melt__close" type="button" aria-label="Cancel">
@@ -1798,7 +1856,258 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   })();
 </script>
 </div></section>
-<section class="pv-sec"><h2 class="pv-h">Cards</h2><div class="pv-box"><div class="q-app" style="padding:28px;min-height:100%;box-sizing:border-box">
+<section class="pv-sec" id="c-IconButton"><h2 class="pv-h">Icon button</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A 44px round button with a single icon.</dd></div><div><dt>When to use it</dt><dd>Add, remove, close in a row or a card. If the action needs a word, use a Button.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+  <button class="q-iconbtn" aria-label="Aggiungi burrito" style="color:var(--accent-ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+  <button class="q-iconbtn" aria-label="Togli burrito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  <button class="q-iconbtn" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <button class="q-iconbtn q-iconbtn--flat" aria-label="Rimuovi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <button class="q-iconbtn" aria-label="Aggiungi, non disponibile" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+  <span class="q-muted" style="font:500 13px/18px var(--font-sans)">normal · flat · disabled</span>
+</div>
+</div></section></template>
+<template id="t-input"><header class="pv-cathead"><h1>Input and choices</h1><p>Typing, ticking and choosing values.</p></header><section class="pv-sec" id="c-Field"><h2 class="pv-h">Text fields</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>The text input, with the label that rises on focus.</dd></div><div><dt>When to use it</dt><dd>Any typed value: names, notes, links. It is the only flat element on purpose, so it is clear where you type.</dd></div></dl>
+<div class="pv-box"><div id="fields" class="q-app" style="padding:24px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));min-height:100%;box-sizing:border-box;align-content:start">
+  <label class="q-field">
+    <input class="q-field__input" type="text" placeholder="e.g. Pasta and chickpeas" />
+    <span class="q-field__label">Recipe name</span>
+    <span class="q-field__help">Shown in the list and in the shopping list.</span>
+  </label>
+  <label class="q-field is-error">
+    <input class="q-field__input q-num" type="text" value="0" inputmode="decimal" placeholder=" " />
+    <span class="q-field__label">Weight (kg)</span>
+    <span class="q-field__help">Enter a weight greater than zero.</span>
+  </label>
+  <div class="q-card" style="grid-column:1/-1;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+    <p class="q-card__title" style="grid-column:1/-1">Message for WhatsApp</p>
+    <label class="q-field">
+      <input class="q-field__input" type="tel" placeholder="e.g. 333 123 4567" autocomplete="off" />
+      <span class="q-field__label">Shopper's number</span>
+    </label>
+    <label class="q-field">
+      <input class="q-field__input" type="text" placeholder="Hi mum! Here's the list:" />
+      <span class="q-field__label">Opening greeting</span>
+    </label>
+  </div>
+  <label class="q-field" style="grid-column:1/-1">
+    <textarea class="q-field__input" placeholder="200 g chicken breast&#10;1 courgette&#10;olive oil"></textarea>
+    <span class="q-field__label">Ingredients, one per line</span>
+  </label>
+</div>
+<script>window.Quiete && Quiete.mount(document.getElementById('fields'));</script>
+</div></section>
+<section class="pv-sec" id="c-Chip"><h2 class="pv-h">Chips</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A pill for filters and multiple choices.</dd></div><div><dt>When to use it</dt><dd>Filtering a list or picking several options. For a single choice among a few views, use the Segment.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+  <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px">
+    <button class="q-chip is-on" aria-pressed="true"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Vegetarian</button>
+    <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Quick</button>
+    <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Chest and triceps</button>
+    <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Gluten free</button>
+    <button class="q-chip" aria-pressed="false" disabled><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Disabled</button>
+  </div>
+  <p class="q-muted" style="margin:16px 0 0;font:500 13px/18px var(--font-sans)">Tap a chip in different spots.</p>
+</div>
+<script>
+  document.getElementById('chips').addEventListener('click', function (e) {
+    var c = e.target.closest('.q-chip');
+    if (!c) return;
+    var on = c.classList.toggle('is-on');
+    c.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+</script>
+</div></section>
+<section class="pv-sec" id="c-Check"><h2 class="pv-h">Check</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A small box to tick things off, with a full row version.</dd></div><div><dt>When to use it</dt><dd>Shopping list items, done sets, tasks.</dd></div></dl>
+<div class="pv-box"><div id="ck" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:20px;align-content:start;max-width:460px">
+  <div class="q-card" style="padding:4px 16px">
+    <p class="q-label" style="padding:12px 0 0">Spesa (barrato)</p>
+    <div class="q-checkrow q-checkrow--strike"><button class="q-checkrow__main" role="checkbox" aria-checked="true"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Latte</span><span class="q-checkrow__meta">Burrito</span></span><span class="q-checkrow__value">1 l</span></button></div>
+    <div class="q-checkrow q-checkrow--strike"><button class="q-checkrow__main" role="checkbox" aria-checked="false"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Limoni</span><span class="q-checkrow__meta">Burrito</span></span><span class="q-checkrow__value">3</span></button></div>
+    <div class="q-checkrow q-checkrow--strike is-last"><button class="q-checkrow__main" role="checkbox" aria-checked="false"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Pomodori</span><span class="q-checkrow__meta">Sugo base</span></span><span class="q-checkrow__value">400 g</span></button><button class="q-iconbtn q-iconbtn--flat" aria-label="Rimuovi Pomodori"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  </div>
+  <div class="q-card" style="padding:4px 16px">
+    <p class="q-label" style="padding:12px 0 0">Dispensa (segnato = manca)</p>
+    <div class="q-checkrow"><button class="q-checkrow__main" role="checkbox" aria-checked="true"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Olio</span><span class="q-checkrow__meta">Condimenti</span></span><span class="q-checkrow__value"></span></button></div>
+    <div class="q-checkrow is-last"><button class="q-checkrow__main" role="checkbox" aria-checked="false"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Sale</span><span class="q-checkrow__meta">Condimenti</span></span><span class="q-checkrow__value"></span></button></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <button class="q-check" role="checkbox" aria-checked="false" aria-label="Off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+    <button class="q-check" role="checkbox" aria-checked="true" aria-label="On"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+    <button class="q-check" role="checkbox" aria-checked="false" aria-label="Off, disabled" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+    <button class="q-check" role="checkbox" aria-checked="true" aria-label="On, disabled" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+    <span class="q-muted" style="font:500 13px/18px var(--font-sans)">off · on · disabled · disabled on</span>
+  </div>
+</div>
+<script>
+  document.getElementById("ck").addEventListener("click", function (e) {
+    var b = e.target.closest(".q-checkrow__main, button.q-check");
+    if (!b || b.disabled) return;
+    b.setAttribute("aria-checked", b.getAttribute("aria-checked") === "true" ? "false" : "true");
+  });
+</script>
+</div></section>
+<section class="pv-sec" id="c-Stepper"><h2 class="pv-h">Stepper</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>Changes a number by steps with minus and plus.</dd></div><div><dt>When to use it</dt><dd>Servings, sets, quantities. Clamped between a min and a max.</dd></div></dl>
+<div class="pv-box"><div id="st" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start">
+    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Burrito" data-q-min="0" data-q-max="10" data-q-value="2">
+      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="q-stepper__value" aria-live="polite"></span>
+      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">normal (2)</span></div>
+    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Serie" data-q-min="1" data-q-max="10" data-q-value="1">
+      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="q-stepper__value" aria-live="polite"></span>
+      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">at min (1): - disabled</span></div>
+    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Porzioni" data-q-min="0" data-q-max="3" data-q-value="3">
+      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="q-stepper__value" aria-live="polite"></span>
+      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">at max (3): + disabled</span></div>
+    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Pasti" data-q-min="0" data-q-max="10" data-q-collapse data-q-value="0">
+      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="q-stepper__value" aria-live="polite"></span>
+      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">collapsed at 0: only +</span></div>
+    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper q-stepper--soft" role="group" aria-label="Porzioni soft" data-q-min="0" data-q-max="10" data-q-collapse data-q-value="2">
+      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="q-stepper__value" aria-live="polite"></span>
+      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">soft: theme tint</span></div>
+  <p id="st-out" class="q-muted" style="margin:0;font:500 13px/18px var(--font-sans)">q-change: -</p>
+</div>
+<script>
+  (function () {
+    var root = document.getElementById("st");
+    window.Quiete && Quiete.mount(root);
+    root.addEventListener("q-change", function (e) {
+      document.getElementById("st-out").textContent = "q-change: " + e.target.getAttribute("aria-label") + " = " + e.detail.value;
+    });
+  })();
+</script>
+</div></section>
+<section class="pv-sec" id="c-Switch"><h2 class="pv-h">Switch</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>Turns a setting on or off immediately.</dd></div><div><dt>When to use it</dt><dd>Settings that apply at once, with no Save button.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+  <div id="rows" class="q-card" style="padding:4px 16px;max-width:420px">
+    <div style="display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)">
+      <span style="flex:1">Automatic rest timer</span>
+      <button class="q-switch" role="switch" aria-checked="true" aria-label="Automatic rest timer"></button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;min-height:56px">
+      <span style="flex:1">Add seasonings to the shopping list</span>
+      <button class="q-switch" role="switch" aria-checked="false" aria-label="Add seasonings to the shopping list"></button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--line)">
+      <span style="flex:1" class="q-muted">Disabled, on</span>
+      <button class="q-switch" role="switch" aria-checked="true" aria-label="Disabled, on" disabled></button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--line)">
+      <span style="flex:1" class="q-muted">Disabled, off</span>
+      <button class="q-switch" role="switch" aria-checked="false" aria-label="Disabled, off" disabled></button>
+    </div>
+  </div>
+</div>
+<script>
+  document.getElementById('rows').addEventListener('click', function (e) {
+    var s = e.target.closest('.q-switch');
+    if (!s) return;
+    s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+  });
+</script>
+</div></section>
+<section class="pv-sec" id="c-Segment"><h2 class="pv-h">Segment</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>Switches between two to four views of the same content.</dd></div><div><dt>When to use it</dt><dd>Day / Week, Recipes / Plan. Not for navigating between screens: that is the Tab bar.</dd></div></dl>
+<div class="pv-box"><div id="seg" class="q-app" style="padding:24px;display:grid;gap:20px;justify-items:center;align-content:center;min-height:100%;box-sizing:border-box">
+  <div class="q-segment" role="tablist" aria-label="Period" style="width:min(100%,380px)">
+    <button class="q-segment__item" role="tab" aria-selected="true">Week</button>
+    <button class="q-segment__item" role="tab">Month</button>
+    <button class="q-segment__item" role="tab">Year</button>
+  </div>
+  <div class="q-segment q-segment--soft" role="tablist" aria-label="Meal" style="width:min(100%,380px)">
+    <button class="q-segment__item" role="tab">Breakfast</button>
+    <button class="q-segment__item" role="tab" aria-selected="true">Lunch</button>
+    <button class="q-segment__item" role="tab">Dinner</button>
+  </div>
+</div>
+<script>window.Quiete && Quiete.mount(document.getElementById('seg'));</script>
+</div></section></template>
+<template id="t-navigation"><header class="pv-cathead"><h1>Navigation</h1><p>Moving around the app and changing theme.</p></header><section class="pv-sec" id="c-TabBar"><h2 class="pv-h">Tab bar</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>The bottom navigation between the app’s main screens.</dd></div><div><dt>When to use it</dt><dd>Three to five top-level destinations, always visible on the main screens.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+  <nav id="bar" class="q-tabbar" role="tablist" aria-label="Sections" style="max-width:420px;margin:0 auto">
+    <button class="q-tabbar__tab" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Today
+    </button>
+    <button class="q-tabbar__tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search
+    </button>
+    <button class="q-tabbar__tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Shopping
+    </button>
+    <button class="q-tabbar__tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile
+    </button>
+  </nav>
+</div>
+<script>window.Quiete && Quiete.mount(document.getElementById('bar'));</script>
+</div></section>
+<section class="pv-sec" id="c-TopBar"><h2 class="pv-h">Top bar</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>Floating title, back button and one action over the page.</dd></div><div><dt>When to use it</dt><dd>At the top of every screen: title only on tab screens, with a back button on inner ones.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+  <div style="max-width:420px;margin:0 auto var(--space-6);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg);box-shadow:var(--shadow-clay)">
+    <header class="q-topbar">
+      <button class="q-topbar__back" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+      <h1 class="q-topbar__title">Allenamento</h1>
+      <button class="q-btn q-btn--primary q-btn--sm q-topbar__action">Fine</button>
+    </header>
+    <div style="display:grid;gap:var(--space-3);padding:var(--space-4)">
+      <article class="q-card"><p class="q-card__title">Panca piana</p><p class="q-card__meta">4 serie × 8</p></article>
+      <article class="q-card"><p class="q-card__title">Croci ai cavi</p><p class="q-card__meta">3 serie × 12</p></article>
+    </div>
+  </div>
+  <div style="max-width:420px;margin:0 auto var(--space-6);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg);box-shadow:var(--shadow-clay)">
+    <header class="q-topbar">
+      <button class="q-topbar__back" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+      <h1 class="q-topbar__title">Petto, spalle e tricipiti con richiamo di dorsali e bicipiti</h1>
+    </header>
+    <div style="display:grid;gap:var(--space-3);padding:var(--space-4)">
+      <article class="q-card"><p class="q-card__title">Panca piana</p><p class="q-card__meta">4 serie × 8</p></article>
+      <article class="q-card"><p class="q-card__title">Croci ai cavi</p><p class="q-card__meta">3 serie × 12</p></article>
+    </div>
+  </div>
+  <div style="max-width:420px;margin:0 auto var(--space-6);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg);box-shadow:var(--shadow-clay)">
+    <header class="q-topbar">
+      <h1 class="q-topbar__title">Misure</h1>
+    </header>
+    <div style="display:grid;gap:var(--space-3);padding:var(--space-4)">
+      <article class="q-card"><p class="q-card__title">Panca piana</p><p class="q-card__meta">4 serie × 8</p></article>
+      <article class="q-card"><p class="q-card__title">Croci ai cavi</p><p class="q-card__meta">3 serie × 12</p></article>
+    </div>
+  </div>
+</div>
+</div></section>
+<section class="pv-sec" id="c-ThemeSwitch"><h2 class="pv-h">Theme switch</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>Changes the whole app theme with a circular reveal.</dd></div><div><dt>When to use it</dt><dd>Only where more than one theme is shown (like this page). An app normally keeps one theme.</dd></div></dl>
+<div class="pv-box"><div id="ts" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;justify-items:center;align-content:center">
+  <button class="q-themeswitch" type="button" aria-label="Switch between Recipes and Gym" data-q-themes="recipes gym-yellow">
+    <svg class="q-themeswitch__recipes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+    <svg class="q-themeswitch__gym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
+  </button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+    <button class="q-chip" type="button" data-q-theme="recipes">Recipes</button>
+    <button class="q-chip" type="button" data-q-theme="gym-yellow">Gym · Yellow</button>
+    <button class="q-chip" type="button" data-q-theme="gym-blue">Gym · Blue</button>
+  </div>
+</div>
+<script>window.Quiete && Quiete.mount(document.getElementById('ts'));</script>
+</div></section></template>
+<template id="t-content"><header class="pv-cathead"><h1>Content</h1><p>Holding and labelling what the app shows.</p></header><section class="pv-sec" id="c-Card"><h2 class="pv-h">Cards</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>The clay cushion that holds a piece of content.</dd></div><div><dt>When to use it</dt><dd>Group related content; tint it warm, cool or accent to tell types apart. Make it tappable to open details.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:28px;min-height:100%;box-sizing:border-box">
   <div id="lista" class="q-breath-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;align-items:start">
     <article class="q-card q-card--tap q-card--warm">
       <p class="q-card__title">Mushroom risotto</p>
@@ -1825,7 +2134,47 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   });
 </script>
 </div></section>
-<section class="pv-sec"><h2 class="pv-h">Bottom sheet</h2><div class="pv-box"><div id="sh" class="q-app" style="position:relative;overflow:hidden;height:500px;display:grid;place-items:center;box-sizing:border-box">
+<section class="pv-sec" id="c-Label"><h2 class="pv-h">Section label</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A short uppercase heading over a group of rows.</dd></div><div><dt>When to use it</dt><dd>Naming sections of a list: Oggi, Dispensa.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;max-width:420px">
+  <h2 class="q-label">Oggi</h2>
+  <div class="q-card" style="margin-top:8px"><p class="q-card__title">Burrito</p><p class="q-card__meta">Cena · 2 porzioni</p></div>
+</div>
+</div></section>
+<section class="pv-sec" id="c-Badge"><h2 class="pv-h">Badge</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A count on an icon.</dd></div><div><dt>When to use it</dt><dd>Items on the list, unread notices. Hidden at 0, shows 99+ above 99.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:32px 32px 24px;min-height:100%;box-sizing:border-box;display:flex;align-items:center;gap:40px;flex-wrap:wrap">
+  <span class="q-badge-host" aria-label="Lista, 3 elementi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="q-badge" data-q-count="3"></span></span>
+  <span class="q-badge-host" aria-label="Lista, 12 elementi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="q-badge" data-q-count="12"></span></span>
+  <span class="q-badge-host" aria-label="Lista, 150 elementi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="q-badge" data-q-count="150"></span></span>
+  <span class="q-badge-host" aria-label="Lista, 0 elementi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="q-badge" data-q-count="0"></span></span>
+  <span class="q-muted" style="font:500 13px/18px var(--font-sans)">3 · 12 · 150 (99+) · 0 (hidden)</span>
+</div>
+<script>window.Quiete && Quiete.mount(document);</script>
+</div></section>
+<section class="pv-sec" id="c-Empty"><h2 class="pv-h">Empty state</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>What a list or screen shows when it has nothing yet.</dd></div><div><dt>When to use it</dt><dd>First use and empty results: say what is missing, kindly, and offer the next step.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+  <div class="q-empty">
+    <h2 class="q-empty__title">Nessuna ricetta ancora</h2>
+    <p class="q-empty__text">Aggiungi la prima.</p>
+    <button class="q-btn q-btn--soft">Aggiungi una ricetta</button>
+  </div>
+</div>
+</div></section>
+<section class="pv-sec" id="c-Skeleton"><h2 class="pv-h">Skeleton</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A placeholder that holds the space of content still loading.</dd></div><div><dt>When to use it</dt><dd>Lists and cards while data arrives, so the screen does not jump. Prefer it to a spinner.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;max-width:460px">
+  <div class="q-card" aria-busy="true" style="display:grid;gap:20px">
+    <div style="display:grid;gap:8px"><div class="q-skeleton" aria-hidden="true" style="height:20px;width:60%"></div><div class="q-skeleton" aria-hidden="true" style="height:14px;width:40%"></div></div>
+    <div style="display:grid;gap:8px"><div class="q-skeleton" aria-hidden="true" style="height:20px;width:70%"></div><div class="q-skeleton" aria-hidden="true" style="height:14px;width:35%"></div></div>
+    <div style="display:grid;gap:8px"><div class="q-skeleton" aria-hidden="true" style="height:20px;width:50%"></div><div class="q-skeleton" aria-hidden="true" style="height:14px;width:45%"></div></div>
+  </div>
+</div>
+</div></section></template>
+<template id="t-feedback"><header class="pv-cathead"><h1>Overlays and feedback</h1><p>Short tasks and confirmations on top of a screen.</p></header><section class="pv-sec" id="c-BottomSheet"><h2 class="pv-h">Bottom sheet</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A short task that rises from the bottom edge.</dd></div><div><dt>When to use it</dt><dd>Quick forms and pickers that should not leave the screen. Drag down or tap outside to close.</dd></div></dl>
+<div class="pv-box"><div id="sh" class="q-app" style="position:relative;overflow:hidden;height:500px;display:grid;place-items:center;box-sizing:border-box">
   <button class="q-btn q-btn--primary" type="button" id="sh-open">Plan this week</button>
   <div class="q-sheet q-sheet--local" id="sh-sheet">
     <div class="q-sheet__scrim"></div>
@@ -1864,245 +2213,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   })();
 </script>
 </div></section>
-<section class="pv-sec"><h2 class="pv-h">Text fields</h2><div class="pv-box"><div id="fields" class="q-app" style="padding:24px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));min-height:100%;box-sizing:border-box;align-content:start">
-  <label class="q-field">
-    <input class="q-field__input" type="text" placeholder="e.g. Pasta and chickpeas" />
-    <span class="q-field__label">Recipe name</span>
-    <span class="q-field__help">Shown in the list and in the shopping list.</span>
-  </label>
-  <label class="q-field is-error">
-    <input class="q-field__input q-num" type="text" value="0" inputmode="decimal" placeholder=" " />
-    <span class="q-field__label">Weight (kg)</span>
-    <span class="q-field__help">Enter a weight greater than zero.</span>
-  </label>
-  <div class="q-card" style="grid-column:1/-1;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
-    <p class="q-card__title" style="grid-column:1/-1">Message for WhatsApp</p>
-    <label class="q-field">
-      <input class="q-field__input" type="tel" placeholder="e.g. 333 123 4567" autocomplete="off" />
-      <span class="q-field__label">Shopper's number</span>
-    </label>
-    <label class="q-field">
-      <input class="q-field__input" type="text" placeholder="Hi mum! Here's the list:" />
-      <span class="q-field__label">Opening greeting</span>
-    </label>
-  </div>
-  <label class="q-field" style="grid-column:1/-1">
-    <textarea class="q-field__input" placeholder="200 g chicken breast&#10;1 courgette&#10;olive oil"></textarea>
-    <span class="q-field__label">Ingredients, one per line</span>
-  </label>
-</div>
-<script>window.Quiete && Quiete.mount(document.getElementById('fields'));</script>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Chips</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
-  <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px">
-    <button class="q-chip is-on" aria-pressed="true"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Vegetarian</button>
-    <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Quick</button>
-    <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Chest and triceps</button>
-    <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Gluten free</button>
-    <button class="q-chip" aria-pressed="false" disabled><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Disabled</button>
-  </div>
-  <p class="q-muted" style="margin:16px 0 0;font:500 13px/18px var(--font-sans)">Tap a chip in different spots.</p>
-</div>
-<script>
-  document.getElementById('chips').addEventListener('click', function (e) {
-    var c = e.target.closest('.q-chip');
-    if (!c) return;
-    var on = c.classList.toggle('is-on');
-    c.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
-</script>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Check</h2><div class="pv-box"><div id="ck" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:20px;align-content:start;max-width:460px">
-  <div class="q-card" style="padding:4px 16px">
-    <p class="q-label" style="padding:12px 0 0">Spesa (barrato)</p>
-    <div class="q-checkrow q-checkrow--strike"><button class="q-checkrow__main" role="checkbox" aria-checked="true"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Latte</span><span class="q-checkrow__meta">Burrito</span></span><span class="q-checkrow__value">1 l</span></button></div>
-    <div class="q-checkrow q-checkrow--strike"><button class="q-checkrow__main" role="checkbox" aria-checked="false"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Limoni</span><span class="q-checkrow__meta">Burrito</span></span><span class="q-checkrow__value">3</span></button></div>
-    <div class="q-checkrow q-checkrow--strike is-last"><button class="q-checkrow__main" role="checkbox" aria-checked="false"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Pomodori</span><span class="q-checkrow__meta">Sugo base</span></span><span class="q-checkrow__value">400 g</span></button><button class="q-iconbtn q-iconbtn--flat" aria-label="Rimuovi Pomodori"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-  </div>
-  <div class="q-card" style="padding:4px 16px">
-    <p class="q-label" style="padding:12px 0 0">Dispensa (segnato = manca)</p>
-    <div class="q-checkrow"><button class="q-checkrow__main" role="checkbox" aria-checked="true"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Olio</span><span class="q-checkrow__meta">Condimenti</span></span><span class="q-checkrow__value"></span></button></div>
-    <div class="q-checkrow is-last"><button class="q-checkrow__main" role="checkbox" aria-checked="false"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Sale</span><span class="q-checkrow__meta">Condimenti</span></span><span class="q-checkrow__value"></span></button></div>
-  </div>
-  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-    <button class="q-check" role="checkbox" aria-checked="false" aria-label="Off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
-    <button class="q-check" role="checkbox" aria-checked="true" aria-label="On"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
-    <button class="q-check" role="checkbox" aria-checked="false" aria-label="Off, disabled" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
-    <button class="q-check" role="checkbox" aria-checked="true" aria-label="On, disabled" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
-    <span class="q-muted" style="font:500 13px/18px var(--font-sans)">off · on · disabled · disabled on</span>
-  </div>
-</div>
-<script>
-  document.getElementById("ck").addEventListener("click", function (e) {
-    var b = e.target.closest(".q-checkrow__main, button.q-check");
-    if (!b || b.disabled) return;
-    b.setAttribute("aria-checked", b.getAttribute("aria-checked") === "true" ? "false" : "true");
-  });
-</script>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Icon button</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-  <button class="q-iconbtn" aria-label="Aggiungi burrito" style="color:var(--accent-ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-  <button class="q-iconbtn" aria-label="Togli burrito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-  <button class="q-iconbtn" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-  <button class="q-iconbtn q-iconbtn--flat" aria-label="Rimuovi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-  <button class="q-iconbtn" aria-label="Aggiungi, non disponibile" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-  <span class="q-muted" style="font:500 13px/18px var(--font-sans)">normal · flat · disabled</span>
-</div>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Stepper</h2><div class="pv-box"><div id="st" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start">
-    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Burrito" data-q-min="0" data-q-max="10" data-q-value="2">
-      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-      <span class="q-stepper__value" aria-live="polite"></span>
-      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">normal (2)</span></div>
-    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Serie" data-q-min="1" data-q-max="10" data-q-value="1">
-      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-      <span class="q-stepper__value" aria-live="polite"></span>
-      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">at min (1): - disabled</span></div>
-    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Porzioni" data-q-min="0" data-q-max="3" data-q-value="3">
-      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-      <span class="q-stepper__value" aria-live="polite"></span>
-      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">at max (3): + disabled</span></div>
-    <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Pasti" data-q-min="0" data-q-max="10" data-q-collapse data-q-value="0">
-      <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-      <span class="q-stepper__value" aria-live="polite"></span>
-      <button class="q-iconbtn" data-q-step="1" aria-label="Più"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-    </div><span class="q-muted" style="font:500 13px/18px var(--font-sans)">collapsed at 0: only +</span></div>
-  <p id="st-out" class="q-muted" style="margin:0;font:500 13px/18px var(--font-sans)">q-change: -</p>
-</div>
-<script>
-  (function () {
-    var root = document.getElementById("st");
-    window.Quiete && Quiete.mount(root);
-    root.addEventListener("q-change", function (e) {
-      document.getElementById("st-out").textContent = "q-change: " + e.target.getAttribute("aria-label") + " = " + e.detail.value;
-    });
-  })();
-</script>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Badge</h2><div class="pv-box"><div class="q-app" style="padding:32px 32px 24px;min-height:100%;box-sizing:border-box;display:flex;align-items:center;gap:40px;flex-wrap:wrap">
-  <span class="q-badge-host" aria-label="Lista, 3 elementi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="q-badge" data-q-count="3"></span></span>
-  <span class="q-badge-host" aria-label="Lista, 12 elementi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="q-badge" data-q-count="12"></span></span>
-  <span class="q-badge-host" aria-label="Lista, 150 elementi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="q-badge" data-q-count="150"></span></span>
-  <span class="q-badge-host" aria-label="Lista, 0 elementi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="q-badge" data-q-count="0"></span></span>
-  <span class="q-muted" style="font:500 13px/18px var(--font-sans)">3 · 12 · 150 (99+) · 0 (hidden)</span>
-</div>
-<script>window.Quiete && Quiete.mount(document);</script>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Section label</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;max-width:420px">
-  <h2 class="q-label">Oggi</h2>
-  <div class="q-card" style="margin-top:8px"><p class="q-card__title">Burrito</p><p class="q-card__meta">Cena · 2 porzioni</p></div>
-</div>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Switch</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
-  <div id="rows" class="q-card" style="padding:4px 16px;max-width:420px">
-    <div style="display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)">
-      <span style="flex:1">Automatic rest timer</span>
-      <button class="q-switch" role="switch" aria-checked="true" aria-label="Automatic rest timer"></button>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px;min-height:56px">
-      <span style="flex:1">Add seasonings to the shopping list</span>
-      <button class="q-switch" role="switch" aria-checked="false" aria-label="Add seasonings to the shopping list"></button>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--line)">
-      <span style="flex:1" class="q-muted">Disabled, on</span>
-      <button class="q-switch" role="switch" aria-checked="true" aria-label="Disabled, on" disabled></button>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--line)">
-      <span style="flex:1" class="q-muted">Disabled, off</span>
-      <button class="q-switch" role="switch" aria-checked="false" aria-label="Disabled, off" disabled></button>
-    </div>
-  </div>
-</div>
-<script>
-  document.getElementById('rows').addEventListener('click', function (e) {
-    var s = e.target.closest('.q-switch');
-    if (!s) return;
-    s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
-  });
-</script>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Segment</h2><div class="pv-box"><div id="seg" class="q-app" style="padding:24px;display:grid;gap:20px;justify-items:center;align-content:center;min-height:100%;box-sizing:border-box">
-  <div class="q-segment" role="tablist" aria-label="Period" style="width:min(100%,380px)">
-    <button class="q-segment__item" role="tab" aria-selected="true">Week</button>
-    <button class="q-segment__item" role="tab">Month</button>
-    <button class="q-segment__item" role="tab">Year</button>
-  </div>
-  <div class="q-segment q-segment--soft" role="tablist" aria-label="Meal" style="width:min(100%,380px)">
-    <button class="q-segment__item" role="tab">Breakfast</button>
-    <button class="q-segment__item" role="tab" aria-selected="true">Lunch</button>
-    <button class="q-segment__item" role="tab">Dinner</button>
-  </div>
-</div>
-<script>window.Quiete && Quiete.mount(document.getElementById('seg'));</script>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Tab bar</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
-  <nav id="bar" class="q-tabbar" role="tablist" aria-label="Sections" style="max-width:420px;margin:0 auto">
-    <button class="q-tabbar__tab" role="tab" aria-selected="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Today
-    </button>
-    <button class="q-tabbar__tab" role="tab" aria-selected="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search
-    </button>
-    <button class="q-tabbar__tab" role="tab" aria-selected="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Shopping
-    </button>
-    <button class="q-tabbar__tab" role="tab" aria-selected="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile
-    </button>
-  </nav>
-</div>
-<script>window.Quiete && Quiete.mount(document.getElementById('bar'));</script>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Top bar</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
-  <div style="max-width:420px;margin:0 auto var(--space-6);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg);box-shadow:var(--shadow-clay)">
-    <header class="q-topbar">
-      <button class="q-topbar__back" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-      <h1 class="q-topbar__title">Allenamento</h1>
-      <button class="q-btn q-btn--primary q-btn--sm q-topbar__action">Fine</button>
-    </header>
-    <div style="display:grid;gap:var(--space-3);padding:var(--space-4)">
-      <article class="q-card"><p class="q-card__title">Panca piana</p><p class="q-card__meta">4 serie × 8</p></article>
-      <article class="q-card"><p class="q-card__title">Croci ai cavi</p><p class="q-card__meta">3 serie × 12</p></article>
-    </div>
-  </div>
-  <div style="max-width:420px;margin:0 auto var(--space-6);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg);box-shadow:var(--shadow-clay)">
-    <header class="q-topbar">
-      <button class="q-topbar__back" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-      <h1 class="q-topbar__title">Petto, spalle e tricipiti con richiamo di dorsali e bicipiti</h1>
-    </header>
-    <div style="display:grid;gap:var(--space-3);padding:var(--space-4)">
-      <article class="q-card"><p class="q-card__title">Panca piana</p><p class="q-card__meta">4 serie × 8</p></article>
-      <article class="q-card"><p class="q-card__title">Croci ai cavi</p><p class="q-card__meta">3 serie × 12</p></article>
-    </div>
-  </div>
-  <div style="max-width:420px;margin:0 auto var(--space-6);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg);box-shadow:var(--shadow-clay)">
-    <header class="q-topbar">
-      <h1 class="q-topbar__title">Misure</h1>
-    </header>
-    <div style="display:grid;gap:var(--space-3);padding:var(--space-4)">
-      <article class="q-card"><p class="q-card__title">Panca piana</p><p class="q-card__meta">4 serie × 8</p></article>
-      <article class="q-card"><p class="q-card__title">Croci ai cavi</p><p class="q-card__meta">3 serie × 12</p></article>
-    </div>
-  </div>
-</div>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Theme switch</h2><div class="pv-box"><div id="ts" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;justify-items:center;align-content:center">
-  <button class="q-themeswitch" type="button" aria-label="Switch between Recipes and Gym" data-q-themes="recipes gym-yellow">
-    <svg class="q-themeswitch__recipes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-    <svg class="q-themeswitch__gym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
-  </button>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
-    <button class="q-chip" type="button" data-q-theme="recipes">Recipes</button>
-    <button class="q-chip" type="button" data-q-theme="gym-yellow">Gym · Yellow</button>
-    <button class="q-chip" type="button" data-q-theme="gym-blue">Gym · Blue</button>
-  </div>
-</div>
-<script>window.Quiete && Quiete.mount(document.getElementById('ts'));</script>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Toast</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start">
+<section class="pv-sec" id="c-Toast"><h2 class="pv-h">Toast</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>Confirms an action and offers Undo, then leaves on its own.</dd></div><div><dt>When to use it</dt><dd>After something was done or removed. Not for errors that need a decision.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start">
   <button id="show" class="q-btn q-btn--soft q-btn--sm" style="justify-self:start">Show the toast</button>
   <div id="slot" style="max-width:420px;min-height:64px"></div>
 </div>
@@ -2128,8 +2241,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     show();
   })();
 </script>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Breathe loader</h2><div class="pv-box"><div id="br" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;justify-items:center;align-content:center">
+</div></section></template>
+<template id="t-motion"><header class="pv-cathead"><h1>Motion and loading</h1><p>Loaders and the moments that celebrate.</p></header><section class="pv-sec" id="c-Breathe"><h2 class="pv-h">Breathe loader</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>The Quiete loader: a calm breathing cloud of particles.</dd></div><div><dt>When to use it</dt><dd>Whenever something loads: screens, sections, inside the loading button.</dd></div></dl>
+<div class="pv-box"><div id="br" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;justify-items:center;align-content:center">
   <div role="status" aria-label="Loading your workouts" style="display:grid;justify-items:center;gap:4px">
     <div class="q-breathe" style="width:220px"></div>
     <p class="q-muted" style="margin:0;font:500 14px/20px var(--font-sans)">Loading your workouts…</p>
@@ -2141,7 +2256,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div>
 <script>window.Quiete && Quiete.mount(document.getElementById('br'));</script>
 </div></section>
-<section class="pv-sec"><h2 class="pv-h">Motion</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+<section class="pv-sec" id="c-Motion"><h2 class="pv-h">Motion</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>The signature moves, live: Breath, Expand, Milestone, Page.</dd></div><div><dt>When to use it</dt><dd>A reference for how things enter, open and finish. Use the shared durations and curves.</dd></div></dl>
+<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <style>
     .mv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
     .mv-stage { position: relative; height: 300px; border-radius: var(--radius-lg); background: var(--surface-sunken); box-shadow: var(--shadow-clay-pressed); overflow: hidden; padding: 16px; box-sizing: border-box; }
@@ -2297,7 +2414,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   })();
 </script>
 </div></section>
-<section class="pv-sec"><h2 class="pv-h">Blur stack</h2><div class="pv-box"><div id="bs" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
+<section class="pv-sec" id="c-BlurStack"><h2 class="pv-h">Blur stack</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>Shows the last few additions and makes each one feel physical.</dd></div><div><dt>When to use it</dt><dd>Logging repeated things like sets or products added to a list.</dd></div></dl>
+<div class="pv-box"><div id="bs" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
   <div class="q-blurstack" style="width:min(100%,360px)">
     <button class="q-btn q-btn--primary q-blurstack__add" type="button" aria-label="Log a set">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>
@@ -2324,7 +2443,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   })();
 </script>
 </div></section>
-<section class="pv-sec"><h2 class="pv-h">Finish wave</h2><div class="pv-box"><div id="fw" class="q-app" style="padding:16px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
+<section class="pv-sec" id="c-FinishWave"><h2 class="pv-h">Finish wave</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>The one loud moment: a wave that closes something big.</dd></div><div><dt>When to use it</dt><dd>End of a workout, a finished week, a completed plan. Once per flow.</dd></div></dl>
+<div class="pv-box"><div id="fw" class="q-app" style="padding:16px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
   <section class="q-finish q-card" style="width:min(100%,380px);height:520px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
     <header style="display:flex;justify-content:space-between;align-items:baseline">
       <div><p class="q-card__meta" style="margin:0">Today</p><p style="margin:0;font:800 24px/30px var(--font-sans);letter-spacing:-0.02em">Push day</p></div>
@@ -2352,7 +2473,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div>
 <script>window.Quiete && Quiete.mount(document.getElementById('fw'));</script>
 </div></section>
-<section class="pv-sec"><h2 class="pv-h">Halo</h2><div class="pv-box"><div id="halo" class="q-app" style="padding:32px;min-height:100%;box-sizing:border-box;display:grid;gap:24px;align-content:start">
+<section class="pv-sec" id="c-Halo"><h2 class="pv-h">Halo</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>A quiet glow around a card whose task is complete.</dd></div><div><dt>When to use it</dt><dd>Every set of an exercise checked, every item done. Not a celebration: that is the Finish wave.</dd></div></dl>
+<div class="pv-box"><div id="halo" class="q-app" style="padding:32px;min-height:100%;box-sizing:border-box;display:grid;gap:24px;align-content:start">
   <article class="q-card q-halo" id="halo-card">
     <p class="q-card__title">Bench press</p>
     <p class="q-card__meta">3 sets × 8 · tap each set when it is done</p>
@@ -2383,24 +2506,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   });
 })();
 </script>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Empty state</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
-  <div class="q-empty">
-    <h2 class="q-empty__title">Nessuna ricetta ancora</h2>
-    <p class="q-empty__text">Aggiungi la prima.</p>
-    <button class="q-btn q-btn--soft">Aggiungi una ricetta</button>
-  </div>
-</div>
-</div></section>
-<section class="pv-sec"><h2 class="pv-h">Skeleton</h2><div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;max-width:460px">
-  <div class="q-card" aria-busy="true" style="display:grid;gap:20px">
-    <div style="display:grid;gap:8px"><div class="q-skeleton" aria-hidden="true" style="height:20px;width:60%"></div><div class="q-skeleton" aria-hidden="true" style="height:14px;width:40%"></div></div>
-    <div style="display:grid;gap:8px"><div class="q-skeleton" aria-hidden="true" style="height:20px;width:70%"></div><div class="q-skeleton" aria-hidden="true" style="height:14px;width:35%"></div></div>
-    <div style="display:grid;gap:8px"><div class="q-skeleton" aria-hidden="true" style="height:20px;width:50%"></div><div class="q-skeleton" aria-hidden="true" style="height:14px;width:45%"></div></div>
-  </div>
-</div>
-</div></section>
-</main>
+</div></section></template>
 <script>
   // Theme chips use the circular reveal of Quiete.theme(); the round switch cycles Recipes / Gym.
   (function () {
@@ -2417,6 +2523,42 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
       if (b) Quiete.theme(b.getAttribute('data-t'), b);
     });
     document.documentElement.addEventListener('q-theme', function (e) { mark(e.detail.theme); });
+  })();
+  // Category menu: the hash picks the category (#actions, #input, ...); #c-Name scrolls to a component.
+  (function () {
+    var main = document.getElementById('pv-main');
+    var tabs = document.querySelectorAll('.pv-tab');
+    var first = tabs[0].getAttribute('data-cat');
+    var current = '';
+    function show(id, focus) {
+      if (!document.getElementById('t-' + id)) id = first;
+      if (id !== current) {
+        current = id;
+        main.innerHTML = '';
+        main.appendChild(document.getElementById('t-' + id).content.cloneNode(true));
+        Quiete.mount(main);
+        tabs.forEach(function (t) {
+          var on = t.getAttribute('data-cat') === id;
+          t.classList.toggle('is-on', on);
+          if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+          if (on && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'center' });
+        });
+      }
+      if (focus) {
+        var el = document.getElementById(focus);
+        if (el) el.scrollIntoView();
+      }
+    }
+    function route() {
+      var h = decodeURIComponent(location.hash.slice(1));
+      if (h.indexOf('c-') === 0) {
+        var target = '';
+        document.querySelectorAll('template').forEach(function (t) { if (t.content.getElementById(h)) target = t.id.slice(2); });
+        show(target || first, h);
+      } else show(h || first);
+    }
+    window.addEventListener('hashchange', function () { var was = current; route(); if (current !== was) window.scrollTo(0, document.querySelector('.pv-layout').offsetTop - 80); });
+    route();
   })();
 </script>
 </body>
