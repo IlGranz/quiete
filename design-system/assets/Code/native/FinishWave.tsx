@@ -3,13 +3,13 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import Animated, { Easing, runOnJS, useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { BlurMask, Canvas, Circle, Group, SweepGradient, useClock, vec } from '@shopify/react-native-skia';
 import { BlurTargetView, BlurView } from 'expo-blur';
-import { D, qEase, qFont, qText, S, useQ } from './theme';
+import { D, qEase, qFont, qOverlay, qText, S, useQ } from './theme';
 
 /* ---------------------------------------------------------------- Finish wave */
 
 /** The ref type of a React Native View (pass one to QFinishWave.play). */
 export type QViewRef = React.ComponentRef<typeof View>;
-const IRIS = ['#F6C3D8', '#CFC6FF', '#B8DFF2', '#C3ECD6', '#FBE0B6', '#F6C3D8'];
+const IRIS = [...qOverlay.iris];
 export type QFinishWaveHandle = {
   /** Plays the wave from the centre of `from` (the button that ended the task), or from a point. */
   play: (from?: React.RefObject<QViewRef | null> | { x: number; y: number }) => void;
@@ -127,7 +127,7 @@ export const QFinishWave = forwardRef<QFinishWaveHandle, {
                 style={StyleSheet.absoluteFill}
               />
             </Animated.View>
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(18,15,13,0.5)' }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: qOverlay.haze, opacity: qOverlay.hazeAlpha }]} />
           </Animated.View>
           <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
             <Group transform={turn} origin={center}>
@@ -158,7 +158,7 @@ function BreathIn({ index, children }: { index: number; children: React.ReactNod
   const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: 12 * (1 - v.value) }] }));
   return <Animated.View style={[{ alignSelf: 'stretch', alignItems: 'center' }, anim]}>{children}</Animated.View>;
 }
-const ON_HAZE = '#F6F2EA';
+const ON_HAZE = qOverlay.onHaze;
 /** Summary pieces for QFinishWave. */
 export function QFinishEyebrow({ children }: { children: string }) {
   return <Text style={[qText.caption, qFont('600'), { color: ON_HAZE, letterSpacing: 1, textTransform: 'uppercase', opacity: 0.75 }]}>{children}</Text>;
@@ -168,7 +168,7 @@ export function QFinishBig({ children }: { children: string }) {
 }
 export function QFinishRow({ label, value }: { label: string; value: string }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', maxWidth: 280, paddingVertical: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.14)' }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', maxWidth: 280, paddingVertical: 10, borderTopWidth: 1, borderTopColor: qOverlay.rule }}>
       <Text style={[qText.callout, { color: ON_HAZE }]}>{label}</Text>
       <Text style={[qText.callout, qFont('700'), { color: ON_HAZE, fontVariant: ['tabular-nums'] }]}>{value}</Text>
     </View>

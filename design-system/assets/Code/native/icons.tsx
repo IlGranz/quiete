@@ -4,6 +4,10 @@ import { Canvas, Path, Skia } from '@shopify/react-native-skia';
 
 /* ---------------------------------------------------------------- small drawn icons */
 
+/** Stroke widths at 24px, scaled with the size. `mark`: the functional marks (check, plus, minus, close,
+ *  alert), a little heavier so they stay clear at 16 to 20px. `icon`: a full icon, as Lucide (1.75). */
+const STROKE = { mark: 2.25, icon: 1.75 };
+
 export function DrawnCheck({ color, size, progress }: { color: string; size: number; progress: number | SharedValue<number> }) {
   const path = useMemo(() => {
     const s = size / 24;
@@ -13,7 +17,7 @@ export function DrawnCheck({ color, size, progress }: { color: string; size: num
   }, [size]);
   return (
     <Canvas style={{ width: size, height: size }} pointerEvents="none">
-      <Path path={path} color={color} style="stroke" strokeWidth={2.25 * size / 24} strokeCap="round" strokeJoin="round" start={0} end={progress} />
+      <Path path={path} color={color} style="stroke" strokeWidth={STROKE.mark * size / 24} strokeCap="round" strokeJoin="round" start={0} end={progress} />
     </Canvas>
   );
 }
@@ -26,7 +30,7 @@ export function DrawnAlert({ color, size, progress }: { color: string; size: num
   }, [size]);
   return (
     <Canvas style={{ width: size, height: size }} pointerEvents="none">
-      <Path path={path} color={color} style="stroke" strokeWidth={2.25 * size / 24} strokeCap="round" start={0} end={progress} />
+      <Path path={path} color={color} style="stroke" strokeWidth={STROKE.mark * size / 24} strokeCap="round" start={0} end={progress} />
     </Canvas>
   );
 }
@@ -40,7 +44,7 @@ export function CircleCheck({ color, size }: { color: string; size: number }) {
   }, [size]);
   return (
     <Canvas style={{ width: size, height: size }} pointerEvents="none">
-      <Path path={path} color={color} style="stroke" strokeWidth={1.75 * size / 24} strokeCap="round" strokeJoin="round" />
+      <Path path={path} color={color} style="stroke" strokeWidth={STROKE.icon * size / 24} strokeCap="round" strokeJoin="round" />
     </Canvas>
   );
 }
@@ -53,7 +57,7 @@ export function CloseX({ color, size }: { color: string; size: number }) {
   }, [size]);
   return (
     <Canvas style={{ width: size, height: size }} pointerEvents="none">
-      <Path path={path} color={color} style="stroke" strokeWidth={2.25 * size / 24} strokeCap="round" />
+      <Path path={path} color={color} style="stroke" strokeWidth={STROKE.mark * size / 24} strokeCap="round" />
     </Canvas>
   );
 }
@@ -66,7 +70,7 @@ export function Minus({ color, size }: { color: string; size: number }) {
   }, [size]);
   return (
     <Canvas style={{ width: size, height: size }} pointerEvents="none">
-      <Path path={path} color={color} style="stroke" strokeWidth={2.25 * size / 24} strokeCap="round" />
+      <Path path={path} color={color} style="stroke" strokeWidth={STROKE.mark * size / 24} strokeCap="round" />
     </Canvas>
   );
 }
@@ -78,7 +82,7 @@ export function Plus({ color, size }: { color: string; size: number }) {
   }, [size]);
   return (
     <Canvas style={{ width: size, height: size }} pointerEvents="none">
-      <Path path={path} color={color} style="stroke" strokeWidth={2.25 * size / 24} strokeCap="round" />
+      <Path path={path} color={color} style="stroke" strokeWidth={STROKE.mark * size / 24} strokeCap="round" />
     </Canvas>
   );
 }

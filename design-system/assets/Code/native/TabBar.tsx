@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { qFont, qText, S, useQ } from './theme';
+import { qFont, qScale, qText, S, useQ } from './theme';
 import { Fluid, type FluidLook } from './Fluid';
 
 export type QTabItem = { label: string; icon: (color: string, size: number) => React.ReactNode };
@@ -49,7 +49,7 @@ export function QTabBar({ items, index = 0, onChange, style, iconOnly }: { items
             {items[i].icon(color, iconOnly ? 24 : 22)}
             {/* A long one-word label (e.g. "Allenamento") shrinks to fit its cell (not on the web). */}
             {iconOnly ? null : (
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[qText.label, qFont('600'), { fontSize: 12, lineHeight: 16, color, paddingHorizontal: 2 }]}>{items[i].label}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={qScale.control} style={[qText.label, qFont('600'), { fontSize: 12, lineHeight: 16, color, paddingHorizontal: 2 }]}>{items[i].label}</Text>
             )}
           </View>
         )}

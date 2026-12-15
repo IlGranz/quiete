@@ -31,8 +31,8 @@
 // which works on the web and on Android 12+ only (elsewhere it just squashes), and the blur
 // stack moves without motion blur. Everything else follows the same timings and curves as the web components.
 
-export { qEase, qFont, QGround, qText, qTokens, quieteFonts, QuieteProvider, useQ } from './native/theme';
-export type { QColors, QThemeName } from './native/theme';
+export { qEase, qFont, qOverlay, qScale, qStringsIt, QGround, qText, qTokens, quieteFonts, QuieteProvider, useQ } from './native/theme';
+export type { QColors, QStrings, QThemeName } from './native/theme';
 export { qHaptic } from './native/haptics';
 export type { QHaptic } from './native/haptics';
 export { qTransitions, useQTransitions } from './native/transitions';

@@ -1,5 +1,5 @@
 import { Text, type ViewStyle } from 'react-native';
-import { qFont, qText, S, useQ } from './theme';
+import { qFont, qScale, qText, S, useQ } from './theme';
 import { Fluid, type FluidLook } from './Fluid';
 
 /** Two to four views of the same content. Default: accent pill; soft: raised surface pill. */
@@ -24,7 +24,7 @@ export function QSegment({ labels, index = 0, onChange, soft }: { labels: string
       labels={labels}
       role="tab"
       renderCell={(i, color) => (
-        <Text numberOfLines={1} style={[qText.callout, qFont('600'), { fontSize: 14, lineHeight: 20, color, paddingHorizontal: S[3] }]}>{labels[i]}</Text>
+        <Text numberOfLines={1} maxFontSizeMultiplier={qScale.control} style={[qText.callout, qFont('600'), { fontSize: 14, lineHeight: 20, color, paddingHorizontal: S[3] }]}>{labels[i]}</Text>
       )}
     />
   );

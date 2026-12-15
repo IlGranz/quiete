@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import { B, D, GroundContext, qEase, qFont, qText, R, useQ } from './theme';
+import { B, D, GroundContext, qEase, qFont, qScale, qText, R, useQ } from './theme';
 
 /* ---------------------------------------------------------------- Field */
 
@@ -38,6 +38,7 @@ export function QField({
           onChangeText={onChangeText}
           multiline={multiline}
           accessibilityLabel={label}
+          accessibilityHint={error ?? help}
           placeholder={raised && focus ? hint : undefined}
           placeholderTextColor={c.inkMuted + 'b3'}
           selectionColor={c.accentInk}
@@ -97,7 +98,7 @@ function RiseLetter({ ch, raised, delay, reduce, first, last, ground, down, up }
   }));
   return (
     <Animated.View style={[{ backgroundColor: ground, paddingLeft: first ? 3 : 0, paddingRight: last ? 3 : 0 }, box]}>
-      <Animated.Text style={[qText.body, raised ? qFont('500') : qFont('400'), { lineHeight: 24 }, txt]}>{ch === ' ' ? ' ' : ch}</Animated.Text>
+      <Animated.Text maxFontSizeMultiplier={qScale.tight} style={[qText.body, raised ? qFont('500') : qFont('400'), { lineHeight: 24 }, txt]}>{ch === ' ' ? ' ' : ch}</Animated.Text>
     </Animated.View>
   );
 }

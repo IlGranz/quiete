@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
-import { qFont, qText, R, S, useQ } from './theme';
+import { qFont, qScale, qText, R, S, useQ } from './theme';
 import { qClay, QClayInset } from './clay';
 import { QPressable } from './Pressable';
 import { QButton } from './Button';
@@ -43,7 +43,7 @@ export function QTopBarAction(props: Omit<React.ComponentProps<typeof QButton>, 
  *  one bar for every screen: as the `header` option of the Expo Router stacks and tabs, with
  *  headerTransparent. topInset: the safe area top. */
 export function QTopBar({
-  title, onBack, right, topInset = 0, backLabel = 'Indietro', style,
+  title, onBack, right, topInset = 0, backLabel, style,
 }: {
   title: string;
   /** Shows the back circle. */
@@ -54,7 +54,7 @@ export function QTopBar({
   backLabel?: string;
   style?: StyleProp<ViewStyle>;
 }) {
-  const { c } = useQ();
+  const { c, strings } = useQ();
   // The widest side block decides the title's room on both sides, so the oval stays centered.
   const widths = useRef<[number, number]>([0, 0]);
   const [side, setSide] = useState(TOP_BAR_BLOCK);
@@ -70,7 +70,7 @@ export function QTopBar({
       <View pointerEvents="box-none" style={{ height: TOP_BAR_BLOCK, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View onLayout={measure(0)}>
           {onBack ? (
-            <QPressable onPress={onBack} accessibilityLabel={backLabel} style={[...block, { width: TOP_BAR_BLOCK, alignItems: 'center', justifyContent: 'center' }]}>
+            <QPressable onPress={onBack} accessibilityLabel={backLabel ?? strings.back} style={[...block, { width: TOP_BAR_BLOCK, alignItems: 'center', justifyContent: 'center' }]}>
               <QClayInset shadow={clay.inset} radius={R.full} />
               <BackChevron color={c.ink} />
             </QPressable>
@@ -78,9 +78,9 @@ export function QTopBar({
         </View>
         <View onLayout={measure(1)}>{right}</View>
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: side + S[2], right: side + S[2], alignItems: 'center', justifyContent: 'center' }}>
-          <View accessibilityRole="header" style={[...block, { maxWidth: '100%', paddingHorizontal: S[5], justifyContent: 'center' }]}>
+          <View accessible accessibilityRole="header" accessibilityLabel={title} style={[...block, { maxWidth: '100%', paddingHorizontal: S[5], justifyContent: 'center' }]}>
             <QClayInset shadow={clay.inset} radius={R.full} />
-            <Text numberOfLines={1} style={[qText.headline, qFont('700'), { color: c.ink }]}>{title}</Text>
+            <Text numberOfLines={1} maxFontSizeMultiplier={qScale.control} style={[qText.headline, qFont('700'), { color: c.ink }]}>{title}</Text>
           </View>
         </View>
       </View>

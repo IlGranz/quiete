@@ -2,6 +2,14 @@
 
 All notable changes to the React Native package. Each version is a Git tag (`vX.Y.Z`) that the apps install with `npm i github:IlGranz/quiete#vX.Y.Z`. The newest version comes first, and `npm run check` fails when it differs from `version` in `package.json`.
 
+## Unreleased
+
+- Translatable screen-reader words: `QuieteProvider` takes `strings` (`QStrings`, Italian by default); `QSheet` gets `closeLabel`. No change for apps that pass nothing.
+- Accessibility: pressable `QCard` is a button named by its title; `QLoadingButton` reports busy; `QSkeleton` reports busy and hides its rows; tab and segment keep one reader target per item (the drawn copies are hidden); `QSheet` closes on the screen-reader escape gesture; text size is capped inside fixed-height controls (`qScale`); `QToast` may use two lines.
+- The fixed colors of the delete button's shadow and the finish wave are `qOverlay` in `theme.tsx`. The finish wave's haze is a little darker (0.5 to 0.6) so its text passes 4.5:1 over the light theme.
+- `npm run check` also tests the real color pairs used inside the components.
+- Drawn marks keep their 2.25 stroke, now documented next to Lucide's 1.75.
+
 ## 0.5.4 - 2026-12-15
 
 - Choice controls (chip, check box, check row): no border, a stronger lifted shadow.

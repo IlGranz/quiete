@@ -12,17 +12,18 @@ export type QStackItem = { key: string; title: string; meta?: string };
 /** The last few things added. The new card flies out of the add button into the bottom slot,
  *  the others slide up one slot, the oldest leaves upwards. */
 export function QBlurStack({
-  items, onAdd, rows = 3, row = 76, addLabel = 'Aggiungi', addIcon,
+  items, onAdd, rows = 3, row = 76, addLabel, addIcon,
 }: {
   /** All the items, oldest first; the last `rows` are shown. */
   items: QStackItem[];
   onAdd: () => void;
   rows?: number;
   row?: number;
+  /** Screen-reader label of the add button (default: strings.add). */
   addLabel?: string;
   addIcon?: (color: string) => React.ReactNode;
 }) {
-  const { c } = useQ();
+  const { c, strings } = useQ();
   const [width, setWidth] = useState(0);
   const shown = items.slice(-rows);
   const [leaving, setLeaving] = useState<QStackItem[]>([]);
@@ -43,7 +44,7 @@ export function QBlurStack({
         <StackCard key={it.key} item={it} slot={i + (rows - shown.length)} row={row} width={width} rows={rows} height={height} fresh={items.length > 0 && it.key === items[items.length - 1].key} />
       ))}
       <View style={{ position: 'absolute', right: S[4], bottom: 0, zIndex: 2 }}>
-        <QPressable onPress={onAdd} haptic="medium" accessibilityLabel={addLabel} style={[{ width: 56, height: 56, borderRadius: R.full, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }, qClay(c.shadowClayAccent).outer]}>
+        <QPressable onPress={onAdd} haptic="medium" accessibilityLabel={addLabel ?? strings.add} style={[{ width: 56, height: 56, borderRadius: R.full, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }, qClay(c.shadowClayAccent).outer]}>
           <QClayInset shadow={qClay(c.shadowClayAccent).inset} radius={R.full} />
           {addIcon ? addIcon(c.onAccent) : <Plus color={c.onAccent} size={24} />}
         </QPressable>

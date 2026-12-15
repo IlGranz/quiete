@@ -65,24 +65,56 @@ export const qText = Object.fromEntries(
 
 /* ---------------------------------------------------------------- provider */
 
-type QContext = { c: QColors; theme: QThemeName; haptics: boolean };
-const ThemeContext = createContext<QContext>({ c: qTokens.themes.recipes, theme: 'recipes', haptics: true });
+/** The words Quiete says itself, only to screen readers: a close scrim, a loading state, a back button.
+ *  Italian by default. Pass `strings` to QuieteProvider to translate them once for the whole app;
+ *  a prop on a component (closeLabel, backLabel…) still wins for that one component. */
+export type QStrings = {
+  close: string; loading: string; back: string; add: string;
+  delete: string; confirm: string; cancel: string;
+  /** Screen-reader label of the − and + buttons of a QStepper, given what is counted. */
+  decrease: (what: string) => string; increase: (what: string) => string;
+};
+export const qStringsIt: QStrings = {
+  close: 'Chiudi', loading: 'Caricamento', back: 'Indietro', add: 'Aggiungi',
+  delete: 'Elimina', confirm: 'Conferma', cancel: 'Annulla',
+  decrease: (what) => `Diminuisci ${what}`, increase: (what) => `Aumenta ${what}`,
+};
+
+/** Colors that do not follow the theme, because they sit over a photo-like or dimmed backdrop:
+ *  the shadow of the delete button, the dark haze of the finish wave and the text on it, the iris
+ *  ring. `scripts/check-colors.js` checks onHaze on the haze over every theme's background. */
+export const qOverlay = {
+  shadow: 'rgba(0,0,0,0.12)',
+  haze: '#120F0D',
+  hazeAlpha: 0.6,
+  onHaze: '#F6F2EA',
+  rule: 'rgba(255,255,255,0.14)',
+  iris: ['#F6C3D8', '#CFC6FF', '#B8DFF2', '#C3ECD6', '#FBE0B6', '#F6C3D8'],
+} as const;
+
+/** How far system text size may grow a text, by where it sits. `control`: inside a control of fixed
+ *  height (a button, a tab, the top bar); `tight`: where there is almost no room (a badge, a
+ *  floating field label). Everything else follows the system setting without a limit. */
+export const qScale = { control: 1.3, tight: 1.15 } as const;
+
+type QContext = { c: QColors; theme: QThemeName; haptics: boolean; strings: QStrings };
+const ThemeContext = createContext<QContext>({ c: qTokens.themes.recipes, theme: 'recipes', haptics: true, strings: qStringsIt });
 /** The color behind the current content: QField uses it to cut its border cleanly. */
 export const GroundContext = createContext<string | null>(null);
 
 /** Each app has one fixed theme: wrap the app once. haptics: false turns every Quiete haptic
  *  off (for an in-app setting); the system haptics setting is respected either way. */
-export function QuieteProvider({ theme, haptics = true, children }: { theme: QThemeName; haptics?: boolean; children: React.ReactNode }) {
-  const value = useMemo(() => ({ c: qTokens.themes[theme], theme, haptics }), [theme, haptics]);
+export function QuieteProvider({ theme, haptics = true, strings, children }: { theme: QThemeName; haptics?: boolean; strings?: Partial<QStrings>; children: React.ReactNode }) {
+  const value = useMemo(() => ({ c: qTokens.themes[theme], theme, haptics, strings: { ...qStringsIt, ...strings } }), [theme, haptics, strings]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 /** Colors of the app's theme, the tokens, whether the user asked for reduced motion, and
  *  haptic(kind), which plays a haptic unless the provider turned them off. */
 export function useQ() {
-  const { c, theme, haptics } = useContext(ThemeContext);
+  const { c, theme, haptics, strings } = useContext(ThemeContext);
   const reduce = useReducedMotion();
   const haptic = useCallback((kind: QHaptic | null | undefined) => { if (haptics && kind) qHaptic(kind); }, [haptics]);
-  return { c, theme, reduce, haptic, t: qTokens };
+  return { c, theme, reduce, haptic, strings, t: qTokens };
 }
 
 /** Sets the ground color for the fields inside (cards and the sheet already do it). */

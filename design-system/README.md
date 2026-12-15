@@ -93,6 +93,7 @@ Nearly every interaction gives a short vibration, chosen by what the touch means
 - A haptic follows a completed tap (the finger lifted on the control), never a touch that turns into a scroll. **Scrolling, typing and animations that run on their own never vibrate**, and neither do disabled controls.
 - One haptic per gesture. An outcome (`success`, `error`) may follow its tap once the work is done.
 - Haptics follow the system setting, and every app offers a switch to turn them off (`<QuieteProvider haptics={false}>`, `Quiete.haptics = false`). Reduced motion does not turn them off: it is a separate need.
+- Screen readers and text size (React Native): the words Quiete says itself (close, loading, back, add, delete, confirm, cancel, the − and + of a stepper) are Italian by default and are translated once with `<QuieteProvider strings={{ close: 'Close', … }}>` (`QStrings`); a prop such as `closeLabel` or `backLabel` still wins for one component. Text follows the system text size everywhere; inside controls of fixed height (buttons, tabs, top bar, badge, floating field label) it grows up to `qScale.control` (1.3) or `qScale.tight` (1.15) so the control keeps its shape.
 - On the web only Android browsers vibrate (`navigator.vibrate`); iOS Safari and desktops stay still, which is fine.
 
 ## States and focus
@@ -104,6 +105,7 @@ Nearly every interaction gives a short vibration, chosen by what the touch means
 ## Iconography
 
 - Use **Lucide** (lucide.dev; also `lucide-react-native`): 1.75px stroke, rounded joins, 24px (20px inside buttons and chips).
+- The few marks Quiete draws itself in React Native (check, plus, minus, close, alert) use a 2.25px stroke on the 24px grid, a little heavier so they stay clear at 16 to 20px; its one full icon (the toast's check circle) is 1.75 like Lucide.
 - Icons take the color of the nearby text (`ink`, `ink-muted`, `on-accent`, `accent-ink`).
 - No emoji as icons, no filled icons mixed with stroke icons.
 - The brand has no logo yet: each app's name is set in Manrope 800 in `ink`.

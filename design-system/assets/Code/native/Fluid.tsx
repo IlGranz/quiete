@@ -89,9 +89,9 @@ export function Fluid({
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: look.pad, bottom: look.pad, borderRadius: R.full }, pillLook, pillClay.outer, pill]}>
         <QClayInset shadow={pillClay.inset} radius={R.full} />
       </Animated.View>
-      <View pointerEvents="none" style={{ flex: 1, flexDirection: 'row' }}>{row(look.base)}</View>
+      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flex: 1, flexDirection: 'row' }}>{row(look.base)}</View>
       {width > 0 ? (
-        <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: look.pad, bottom: look.pad, borderRadius: R.full, overflow: 'hidden' }, window]}>
+        <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ position: 'absolute', top: look.pad, bottom: look.pad, borderRadius: R.full, overflow: 'hidden' }, window]}>
           <Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, flexDirection: 'row' }, inner]}>{row(look.selected)}</Animated.View>
         </Animated.View>
       ) : null}
