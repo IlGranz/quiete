@@ -4,6 +4,7 @@ All notable changes to the React Native package. Each version is a Git tag (`vX.
 
 ## Unreleased
 
+- `QButton`: layout style (`flex`, `alignSelf`, margins, `width`, `minWidth`, `maxWidth`, position) now goes to the outer touch area, the box the parent lays out, and the drawn part fills it. Before, `style={{ flex: 1 }}` on a button in a row did nothing, so an app needed a wrapper View. Visual style (colors, padding, shadow) stays on the drawn part. No change for buttons without layout style.
 - `QLoadingButton`: new `pressHaptic` and `successHaptic` props (defaults unchanged: medium or light with `soft`, and success), so a routine task can end with a soft haptic.
 - `QCheckRow`: new `strikeValue` prop (default `true`). With `false`, a struck row crosses out its title only; the value still fades to ink-muted, so a quantity stays readable after the tick.
 - New `QNumber`: a number or short text whose changed characters roll (`mode="slide"`, up when the number grows, down when it shrinks) or cross-fade (`mode="fade"`), the others stay still. Tabular figures, dur-quick, interrupted changes restart from what is on screen, no motion with reduced motion, read once by screen readers.

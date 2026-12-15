@@ -7,6 +7,13 @@ import { QPressable } from './Pressable';
 
 /* ---------------------------------------------------------------- Button */
 
+/** Style keys that place the button in its parent's layout: they go to the outer touch area. */
+const LAYOUT_KEYS = new Set([
+  'alignSelf', 'flex', 'flexBasis', 'flexGrow', 'flexShrink', 'position', 'top', 'right', 'bottom', 'left',
+  'margin', 'marginHorizontal', 'marginVertical', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'marginStart', 'marginEnd',
+  'width', 'minWidth', 'maxWidth',
+]);
+
 export type QButtonVariant = 'primary' | 'soft' | 'ghost' | 'danger';
 /** The 52px clay pill. One primary per screen; label starts with a verb. */
 export function QButton({
@@ -35,6 +42,11 @@ export function QButton({
   // A boxShadow passed in `style` replaces the variant's, and is split the same way.
   const { boxShadow: given, ...rest } = (StyleSheet.flatten(style) ?? {}) as ViewStyle & { boxShadow?: string };
   const clay = qClay(given !== undefined ? given : shadow);
+  // Layout (flex, margin, width, alignSelf...) belongs to the outer touch area, which is the box the
+  // parent lays out. The drawn part fills it. Visual keys stay on the drawn part.
+  const layout: Record<string, unknown> = {};
+  const visual: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(rest)) (LAYOUT_KEYS.has(k) ? layout : visual)[k] = v;
   return (
     <QPressable
       onPress={onPress}
@@ -44,6 +56,7 @@ export function QButton({
       squash={variant === 'ghost' ? [0.97, 0.97] : [1.02, 0.94]}
       hitSlop={small ? 2 : undefined}
       accessibilityLabel={label}
+      frame={[{ alignSelf: block ? 'stretch' : 'flex-start' }, layout as ViewStyle]}
       style={[
         {
           minHeight: small ? 40 : 52,
@@ -54,11 +67,10 @@ export function QButton({
           alignItems: 'center',
           justifyContent: 'center',
           gap: S[2],
-          alignSelf: block ? 'stretch' : 'flex-start',
           opacity: disabled ? 0.4 : 1,
         },
         clay.outer,
-        rest,
+        visual as ViewStyle,
       ]}
     >
       <QClayInset shadow={clay.inset} radius={R.full} />
