@@ -912,26 +912,33 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 .pv-tab.is-on small { color: inherit; }
 .pv-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pv-main { min-width: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.pv-cat { padding-top: 40px; margin-top: 40px; border-top: 4px solid var(--line-strong); scroll-margin-top: 80px; }
+.pv-cat:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .pv-cathead h1 { margin: 0; font: 800 28px/34px var(--font-sans); letter-spacing: -0.02em; }
 .pv-cathead p { margin: 4px 0 0; color: var(--ink-muted); font: 500 15px/22px var(--font-sans); }
-.pv-sec { margin-top: 32px; scroll-margin-top: 90px; }
+.pv-sec { margin-top: 32px; padding-top: 24px; border-top: 2px solid var(--line-strong); scroll-margin-top: 90px; }
+.pv-cathead + .pv-sec { margin-top: 24px; }
 .pv-h { margin: 0 0 8px; font: 700 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
 .pv-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0 0 12px; }
 .pv-info div { margin: 0; }
 .pv-info dt { font: 700 12px/16px var(--font-sans); color: var(--accent-ink); }
 .pv-info dd { margin: 2px 0 0; font: 500 14px/20px var(--font-sans); color: var(--ink); }
-.pv-box { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-clay-pressed); }
+.pv-box { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-clay-pressed); display: flex; justify-content: center; }
+.pv-box > * { background: transparent; box-sizing: border-box; max-width: 100%; min-width: 0; min-height: 0 !important; margin-inline: auto !important; flex: 0 1 auto; }
+.pv-box > .pv-fit { width: fit-content !important; }
+.pv-box > .pv-fixed { width: 100% !important; }
+.pv-box > style, .pv-box > script { display: none; }
 @media (max-width: 800px) {
   .pv-top { position: static; padding: 12px 16px; }
   .pv-hero { padding: 16px 16px 0; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .pv-hero img { border-radius: var(--radius-lg); }
   .pv-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px 16px 48px; }
-  .pv-menu { position: sticky; top: 0; z-index: 5; flex-direction: row; overflow-x: auto; gap: 8px; margin: 0 -16px; padding: 8px 16px; background: var(--bg); scrollbar-width: none; }
-  .pv-menu::-webkit-scrollbar { display: none; }
-  .pv-tab { flex: none; white-space: nowrap; }
-  .pv-tab small { display: none; }
+  .pv-menu { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pv-tab { padding: 10px 14px; }
   .pv-info { grid-template-columns: minmax(0, 1fr); }
-  .pv-sec { scroll-margin-top: 70px; }
+  .pv-sec, .pv-cat { scroll-margin-top: 16px; }
 }
 </style>
 <script>
@@ -1774,11 +1781,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 <a class="pv-tab" href="#feedback" data-cat="feedback"><span>Overlays and feedback</span><small>2</small></a>
 <a class="pv-tab" href="#motion" data-cat="motion"><span>Motion and loading</span><small>5</small></a>
   </nav>
-  <main class="pv-main" id="pv-main"></main>
-</div>
-<template id="t-actions"><header class="pv-cathead"><h1>Actions</h1><p>Buttons you press to do something.</p></header><section class="pv-sec" id="c-Button"><h2 class="pv-h">Buttons</h2>
+  <main class="pv-main" id="pv-main">
+<section class="pv-cat" id="actions"><header class="pv-cathead"><h1>Actions</h1><p>Buttons you press to do something.</p></header><section class="pv-sec" id="c-Button"><h2 class="pv-h">Buttons</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>The main way to ask for something: save, start, send.</dd></div><div><dt>When to use it</dt><dd>One primary per screen, at the bottom within thumb reach. Use soft or ghost for the other actions.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:24px;display:grid;gap:16px;min-height:100%;box-sizing:border-box">
+<div class="pv-box"><div class="pv-fit q-app" style="padding:24px;display:grid;gap:16px;min-height:100%;box-sizing:border-box">
   <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
     <button class="q-btn q-btn--primary">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
@@ -1797,7 +1803,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-LoadingButton"><h2 class="pv-h">Loading button</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>A button that shows its own progress, success and error.</dd></div><div><dt>When to use it</dt><dd>Any action that takes time (sync, save, send), so you never need a separate spinner or dialog.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:24px;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start;min-height:100%;box-sizing:border-box">
+<div class="pv-box"><div class="pv-fit q-app" style="padding:24px;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start;min-height:100%;box-sizing:border-box">
   <div style="display:grid;justify-items:center">
     <button id="m-ok" class="q-btn q-btn--primary q-morph" type="button">
       <span class="q-morph__label">Save workout</span>
@@ -1834,7 +1840,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-DeleteButton"><h2 class="pv-h">Delete button</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>A destructive action that asks for confirmation in place.</dd></div><div><dt>When to use it</dt><dd>Deleting one item: the first tap arms it, the second confirms. No dialog needed.</dd></div></dl>
-<div class="pv-box"><div id="del" class="q-app" style="padding:24px;display:grid;place-items:center;gap:12px;min-height:100%;box-sizing:border-box">
+<div class="pv-box"><div id="del" class="pv-fit q-app" style="padding:24px;display:grid;place-items:center;gap:12px;min-height:100%;box-sizing:border-box">
   <div class="q-melt">
     <button class="q-melt__main" type="button"><span>Delete</span><span>Confirm</span></button>
     <button class="q-melt__close" type="button" aria-label="Cancel">
@@ -1860,7 +1866,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-IconButton"><h2 class="pv-h">Icon button</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>A 44px round button with a single icon.</dd></div><div><dt>When to use it</dt><dd>Add, remove, close in a row or a card. If the action needs a word, use a Button.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+<div class="pv-box"><div class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
   <button class="q-iconbtn" aria-label="Aggiungi burrito" style="color:var(--accent-ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
   <button class="q-iconbtn" aria-label="Togli burrito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
   <button class="q-iconbtn" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -1868,10 +1874,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   <button class="q-iconbtn" aria-label="Aggiungi, non disponibile" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
   <span class="q-muted" style="font:500 13px/18px var(--font-sans)">normal · flat · disabled</span>
 </div>
-</div></section></template>
-<template id="t-input"><header class="pv-cathead"><h1>Input and choices</h1><p>Typing, ticking and choosing values.</p></header><section class="pv-sec" id="c-Field"><h2 class="pv-h">Text fields</h2>
+</div></section></section>
+<section class="pv-cat" id="input"><header class="pv-cathead"><h1>Input and choices</h1><p>Typing, ticking and choosing values.</p></header><section class="pv-sec" id="c-Field"><h2 class="pv-h">Text fields</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>The text input, with the label that rises on focus.</dd></div><div><dt>When to use it</dt><dd>Any typed value: names, notes, links. It is the only flat element on purpose, so it is clear where you type.</dd></div></dl>
-<div class="pv-box"><div id="fields" class="q-app" style="padding:24px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));min-height:100%;box-sizing:border-box;align-content:start">
+<div class="pv-box"><div id="fields" class="pv-fit q-app" style="padding:24px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));min-height:100%;box-sizing:border-box;align-content:start">
   <label class="q-field">
     <input class="q-field__input" type="text" placeholder="e.g. Pasta and chickpeas" />
     <span class="q-field__label">Recipe name</span>
@@ -1902,7 +1908,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-Chip"><h2 class="pv-h">Chips</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>A pill for filters and multiple choices.</dd></div><div><dt>When to use it</dt><dd>Filtering a list or picking several options. For a single choice among a few views, use the Segment.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+<div class="pv-box"><div class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px">
     <button class="q-chip is-on" aria-pressed="true"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Vegetarian</button>
     <button class="q-chip" aria-pressed="false"><span class="q-chip__check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Quick</button>
@@ -1923,7 +1929,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-Check"><h2 class="pv-h">Check</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>A small box to tick things off, with a full row version.</dd></div><div><dt>When to use it</dt><dd>Shopping list items, done sets, tasks.</dd></div></dl>
-<div class="pv-box"><div id="ck" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:20px;align-content:start;max-width:460px">
+<div class="pv-box"><div id="ck" class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:20px;align-content:start;max-width:460px">
   <div class="q-card" style="padding:4px 16px">
     <p class="q-label" style="padding:12px 0 0">Spesa (barrato)</p>
     <div class="q-checkrow q-checkrow--strike"><button class="q-checkrow__main" role="checkbox" aria-checked="true"><span class="q-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="q-checkrow__text"><span class="q-checkrow__title">Latte</span><span class="q-checkrow__meta">Burrito</span></span><span class="q-checkrow__value">1 l</span></button></div>
@@ -1953,7 +1959,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-Stepper"><h2 class="pv-h">Stepper</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>Changes a number by steps with minus and plus.</dd></div><div><dt>When to use it</dt><dd>Servings, sets, quantities. Clamped between a min and a max.</dd></div></dl>
-<div class="pv-box"><div id="st" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start">
+<div class="pv-box"><div id="st" class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start">
     <div style="display:flex;align-items:center;gap:16px"><div class="q-stepper" role="group" aria-label="Burrito" data-q-min="0" data-q-max="10" data-q-value="2">
       <button class="q-iconbtn" data-q-step="-1" aria-label="Meno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <span class="q-stepper__value" aria-live="polite"></span>
@@ -1993,7 +1999,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-Switch"><h2 class="pv-h">Switch</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>Turns a setting on or off immediately.</dd></div><div><dt>When to use it</dt><dd>Settings that apply at once, with no Save button.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+<div class="pv-box"><div class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <div id="rows" class="q-card" style="padding:4px 16px;max-width:420px">
     <div style="display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)">
       <span style="flex:1">Automatic rest timer</span>
@@ -2023,7 +2029,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-Segment"><h2 class="pv-h">Segment</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>Switches between two to four views of the same content.</dd></div><div><dt>When to use it</dt><dd>Day / Week, Recipes / Plan. Not for navigating between screens: that is the Tab bar.</dd></div></dl>
-<div class="pv-box"><div id="seg" class="q-app" style="padding:24px;display:grid;gap:20px;justify-items:center;align-content:center;min-height:100%;box-sizing:border-box">
+<div class="pv-box"><div id="seg" class="pv-fit q-app" style="padding:24px;display:grid;gap:20px;justify-items:center;align-content:center;min-height:100%;box-sizing:border-box">
   <div class="q-segment" role="tablist" aria-label="Period" style="width:min(100%,380px)">
     <button class="q-segment__item" role="tab" aria-selected="true">Week</button>
     <button class="q-segment__item" role="tab">Month</button>
@@ -2036,10 +2042,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   </div>
 </div>
 <script>window.Quiete && Quiete.mount(document.getElementById('seg'));</script>
-</div></section></template>
-<template id="t-navigation"><header class="pv-cathead"><h1>Navigation</h1><p>Moving around the app and changing theme.</p></header><section class="pv-sec" id="c-TabBar"><h2 class="pv-h">Tab bar</h2>
+</div></section></section>
+<section class="pv-cat" id="navigation"><header class="pv-cathead"><h1>Navigation</h1><p>Moving around the app and changing theme.</p></header><section class="pv-sec" id="c-TabBar"><h2 class="pv-h">Tab bar</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>The bottom navigation between the app’s main screens.</dd></div><div><dt>When to use it</dt><dd>Three to five top-level destinations, always visible on the main screens.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+<div class="pv-box"><div class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <nav id="bar" class="q-tabbar" role="tablist" aria-label="Sections" style="max-width:420px;margin:0 auto">
     <button class="q-tabbar__tab" role="tab" aria-selected="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Today
@@ -2059,7 +2065,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-TopBar"><h2 class="pv-h">Top bar</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>Floating title, back button and one action over the page.</dd></div><div><dt>When to use it</dt><dd>At the top of every screen: title only on tab screens, with a back button on inner ones.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+<div class="pv-box"><div class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <div style="max-width:420px;margin:0 auto var(--space-6);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg);box-shadow:var(--shadow-clay)">
     <header class="q-topbar">
       <button class="q-topbar__back" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -2094,7 +2100,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-ThemeSwitch"><h2 class="pv-h">Theme switch</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>Changes the whole app theme with a circular reveal.</dd></div><div><dt>When to use it</dt><dd>Only where more than one theme is shown (like this page). An app normally keeps one theme.</dd></div></dl>
-<div class="pv-box"><div id="ts" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;justify-items:center;align-content:center">
+<div class="pv-box"><div id="ts" class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;justify-items:center;align-content:center">
   <button class="q-themeswitch" type="button" aria-label="Switch between Recipes and Gym" data-q-themes="recipes gym-yellow">
     <svg class="q-themeswitch__recipes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
     <svg class="q-themeswitch__gym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
@@ -2106,10 +2112,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   </div>
 </div>
 <script>window.Quiete && Quiete.mount(document.getElementById('ts'));</script>
-</div></section></template>
-<template id="t-content"><header class="pv-cathead"><h1>Content</h1><p>Holding and labelling what the app shows.</p></header><section class="pv-sec" id="c-Card"><h2 class="pv-h">Cards</h2>
+</div></section></section>
+<section class="pv-cat" id="content"><header class="pv-cathead"><h1>Content</h1><p>Holding and labelling what the app shows.</p></header><section class="pv-sec" id="c-Card"><h2 class="pv-h">Cards</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>The clay cushion that holds a piece of content.</dd></div><div><dt>When to use it</dt><dd>Group related content; tint it warm, cool or accent to tell types apart. Make it tappable to open details.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:28px;min-height:100%;box-sizing:border-box">
+<div class="pv-box"><div class="pv-fit q-app" style="padding:28px;min-height:100%;box-sizing:border-box">
   <div id="lista" class="q-breath-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;align-items:start">
     <article class="q-card q-card--tap q-card--warm">
       <p class="q-card__title">Mushroom risotto</p>
@@ -2138,14 +2144,14 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-Label"><h2 class="pv-h">Section label</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>A short uppercase heading over a group of rows.</dd></div><div><dt>When to use it</dt><dd>Naming sections of a list: Oggi, Dispensa.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;max-width:420px">
+<div class="pv-box"><div class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box;max-width:420px">
   <h2 class="q-label">Oggi</h2>
   <div class="q-card" style="margin-top:8px"><p class="q-card__title">Burrito</p><p class="q-card__meta">Cena · 2 porzioni</p></div>
 </div>
 </div></section>
 <section class="pv-sec" id="c-Badge"><h2 class="pv-h">Badge</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>A count on an icon.</dd></div><div><dt>When to use it</dt><dd>Items on the list, unread notices. Hidden at 0, shows 99+ above 99.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:32px 32px 24px;min-height:100%;box-sizing:border-box;display:flex;align-items:center;gap:40px;flex-wrap:wrap">
+<div class="pv-box"><div class="pv-fit q-app" style="padding:32px 32px 24px;min-height:100%;box-sizing:border-box;display:flex;align-items:center;gap:40px;flex-wrap:wrap">
   <span class="q-badge-host" aria-label="Lista, 3 elementi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="q-badge" data-q-count="3"></span></span>
   <span class="q-badge-host" aria-label="Lista, 12 elementi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="q-badge" data-q-count="12"></span></span>
   <span class="q-badge-host" aria-label="Lista, 150 elementi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="q-badge" data-q-count="150"></span></span>
@@ -2156,7 +2162,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-Empty"><h2 class="pv-h">Empty state</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>What a list or screen shows when it has nothing yet.</dd></div><div><dt>When to use it</dt><dd>First use and empty results: say what is missing, kindly, and offer the next step.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+<div class="pv-box"><div class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <div class="q-empty">
     <h2 class="q-empty__title">Nessuna ricetta ancora</h2>
     <p class="q-empty__text">Aggiungi la prima.</p>
@@ -2166,17 +2172,17 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-Skeleton"><h2 class="pv-h">Skeleton</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>A placeholder that holds the space of content still loading.</dd></div><div><dt>When to use it</dt><dd>Lists and cards while data arrives, so the screen does not jump. Prefer it to a spinner.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;max-width:460px">
+<div class="pv-box"><div class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box;max-width:460px">
   <div class="q-card" aria-busy="true" style="display:grid;gap:20px">
     <div style="display:grid;gap:8px"><div class="q-skeleton" aria-hidden="true" style="height:20px;width:60%"></div><div class="q-skeleton" aria-hidden="true" style="height:14px;width:40%"></div></div>
     <div style="display:grid;gap:8px"><div class="q-skeleton" aria-hidden="true" style="height:20px;width:70%"></div><div class="q-skeleton" aria-hidden="true" style="height:14px;width:35%"></div></div>
     <div style="display:grid;gap:8px"><div class="q-skeleton" aria-hidden="true" style="height:20px;width:50%"></div><div class="q-skeleton" aria-hidden="true" style="height:14px;width:45%"></div></div>
   </div>
 </div>
-</div></section></template>
-<template id="t-feedback"><header class="pv-cathead"><h1>Overlays and feedback</h1><p>Short tasks and confirmations on top of a screen.</p></header><section class="pv-sec" id="c-BottomSheet"><h2 class="pv-h">Bottom sheet</h2>
+</div></section></section>
+<section class="pv-cat" id="feedback"><header class="pv-cathead"><h1>Overlays and feedback</h1><p>Short tasks and confirmations on top of a screen.</p></header><section class="pv-sec" id="c-BottomSheet"><h2 class="pv-h">Bottom sheet</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>A short task that rises from the bottom edge.</dd></div><div><dt>When to use it</dt><dd>Quick forms and pickers that should not leave the screen. Drag down or tap outside to close.</dd></div></dl>
-<div class="pv-box"><div id="sh" class="q-app" style="position:relative;overflow:hidden;height:500px;display:grid;place-items:center;box-sizing:border-box">
+<div class="pv-box"><div id="sh" class="pv-fit q-app" style="position:relative;overflow:hidden;height:500px;display:grid;place-items:center;box-sizing:border-box">
   <button class="q-btn q-btn--primary" type="button" id="sh-open">Plan this week</button>
   <div class="q-sheet q-sheet--local" id="sh-sheet">
     <div class="q-sheet__scrim"></div>
@@ -2217,7 +2223,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-Toast"><h2 class="pv-h">Toast</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>Confirms an action and offers Undo, then leaves on its own.</dd></div><div><dt>When to use it</dt><dd>After something was done or removed. Not for errors that need a decision.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start">
+<div class="pv-box"><div class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;align-content:start">
   <button id="show" class="q-btn q-btn--soft q-btn--sm" style="justify-self:start">Show the toast</button>
   <div id="slot" style="max-width:420px;min-height:64px"></div>
 </div>
@@ -2243,10 +2249,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     show();
   })();
 </script>
-</div></section></template>
-<template id="t-motion"><header class="pv-cathead"><h1>Motion and loading</h1><p>Loaders and the moments that celebrate.</p></header><section class="pv-sec" id="c-Breathe"><h2 class="pv-h">Breathe loader</h2>
+</div></section></section>
+<section class="pv-cat" id="motion"><header class="pv-cathead"><h1>Motion and loading</h1><p>Loaders and the moments that celebrate.</p></header><section class="pv-sec" id="c-Breathe"><h2 class="pv-h">Breathe loader</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>The Quiete loader: a calm breathing cloud of particles.</dd></div><div><dt>When to use it</dt><dd>Whenever something loads: screens, sections, inside the loading button.</dd></div></dl>
-<div class="pv-box"><div id="br" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;justify-items:center;align-content:center">
+<div class="pv-box"><div id="br" class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;gap:16px;justify-items:center;align-content:center">
   <div role="status" aria-label="Loading your workouts" style="display:grid;justify-items:center;gap:4px">
     <div class="q-breathe" style="width:220px"></div>
     <p class="q-muted" style="margin:0;font:500 14px/20px var(--font-sans)">Loading your workouts…</p>
@@ -2260,7 +2266,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-Motion"><h2 class="pv-h">Motion</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>The signature moves, live: Breath, Expand, Milestone, Page.</dd></div><div><dt>When to use it</dt><dd>A reference for how things enter, open and finish. Use the shared durations and curves.</dd></div></dl>
-<div class="pv-box"><div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
+<div class="pv-box"><div class="pv-fixed q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
   <style>
     .mv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
     .mv-stage { position: relative; height: 300px; border-radius: var(--radius-lg); background: var(--surface-sunken); box-shadow: var(--shadow-clay-pressed); overflow: hidden; padding: 16px; box-sizing: border-box; }
@@ -2328,25 +2334,26 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
       var s = stage.getBoundingClientRect(), c = card.getBoundingClientRect();
       var d = document.createElement('div');
       d.className = 'mv-detail';
-      d.style.cssText = 'left:0;top:0;width:100%;height:100%;border-radius:0';
+      d.style.cssText = 'left:0;top:0;width:100%;height:100%;border-radius:var(--radius-lg)';
       d.innerHTML = '<div class="mv-detail-body"><p class="q-card__title" style="font-size:22px;line-height:28px">Pasta and chickpeas</p>' +
         '<div class="q-breath-list" style="margin-top:12px"><p class="q-card__meta">30 min · serves 4</p>' +
         '<p style="margin:12px 0 0">Chickpeas, mixed pasta, rosemary, garlic, good olive oil.</p>' +
         '<button class="q-btn q-btn--soft q-btn--sm" style="margin-top:16px">Close</button></div></div>';
       stage.appendChild(d);
-      var from = { x: c.left - s.left, y: c.top - s.top, sx: c.width / s.width, sy: c.height / s.height };
+      // Same radius as the card and the stage (radius-lg) all along, and the box grows by width and
+      // height, not by scale, so the corners are never stretched or squared off.
+      var from = { left: (c.left - s.left) + 'px', top: (c.top - s.top) + 'px', width: c.width + 'px', height: c.height + 'px' };
+      var full = { left: '0px', top: '0px', width: s.width + 'px', height: s.height + 'px' };
       if (!reduce) {
         d.animate([
-          { transformOrigin: '0 0', transform: 'translate(' + from.x + 'px,' + from.y + 'px) scale(' + from.sx + ',' + from.sy + ')', borderRadius: '24px', opacity: 1 },
-          { transformOrigin: '0 0', transform: 'none', borderRadius: '0px', opacity: 1 }
+          from, full
         ], { duration: t('--dur-slow', 520), easing: e('--ease-glide', 'ease-in-out') });
         d.querySelector('.mv-detail-body').animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], { duration: t('--dur-slow', 520) });
       }
       open = d;
       d.querySelector('button').addEventListener('click', function () {
         var a = reduce ? null : d.animate([
-          { transformOrigin: '0 0', transform: 'none', borderRadius: '0px', opacity: 1 },
-          { transformOrigin: '0 0', transform: 'translate(' + from.x + 'px,' + from.y + 'px) scale(' + from.sx + ',' + from.sy + ')', borderRadius: '24px', opacity: 0 }
+          full, Object.assign({ opacity: 0 }, from)
         ], { duration: t('--dur-base', 320), easing: e('--ease-exit', 'ease-in') });
         function done() { d.remove(); open = null; }
         if (a) a.onfinish = done; else done();
@@ -2418,7 +2425,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-BlurStack"><h2 class="pv-h">Blur stack</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>Shows the last few additions and makes each one feel physical.</dd></div><div><dt>When to use it</dt><dd>Logging repeated things like sets or products added to a list.</dd></div></dl>
-<div class="pv-box"><div id="bs" class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
+<div class="pv-box"><div id="bs" class="pv-fit q-app" style="padding:24px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
   <div class="q-blurstack" style="width:min(100%,360px)">
     <button class="q-btn q-btn--primary q-blurstack__add" type="button" aria-label="Log a set">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>
@@ -2447,7 +2454,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-FinishWave"><h2 class="pv-h">Finish wave</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>The one loud moment: a wave that closes something big.</dd></div><div><dt>When to use it</dt><dd>End of a workout, a finished week, a completed plan. Once per flow.</dd></div></dl>
-<div class="pv-box"><div id="fw" class="q-app" style="padding:16px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
+<div class="pv-box"><div id="fw" class="pv-fit q-app" style="padding:16px;min-height:100%;box-sizing:border-box;display:grid;justify-items:center">
   <section class="q-finish q-card" style="width:min(100%,380px);height:520px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
     <header style="display:flex;justify-content:space-between;align-items:baseline">
       <div><p class="q-card__meta" style="margin:0">Today</p><p style="margin:0;font:800 24px/30px var(--font-sans);letter-spacing:-0.02em">Push day</p></div>
@@ -2477,7 +2484,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 </div></section>
 <section class="pv-sec" id="c-Halo"><h2 class="pv-h">Halo</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>A quiet glow around a card whose task is complete.</dd></div><div><dt>When to use it</dt><dd>Every set of an exercise checked, every item done. Not a celebration: that is the Finish wave.</dd></div></dl>
-<div class="pv-box"><div id="halo" class="q-app" style="padding:32px;min-height:100%;box-sizing:border-box;display:grid;gap:24px;align-content:start">
+<div class="pv-box"><div id="halo" class="pv-fit q-app" style="padding:32px;min-height:100%;box-sizing:border-box;display:grid;gap:24px;align-content:start">
   <article class="q-card q-halo" id="halo-card">
     <p class="q-card__title">Bench press</p>
     <p class="q-card__meta">3 sets × 8 · tap each set when it is done</p>
@@ -2508,7 +2515,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
   });
 })();
 </script>
-</div></section></template>
+</div></section></section>
+</main>
+</div>
 <script>
   // Theme chips use the circular reveal of Quiete.theme(); the round switch cycles Recipes / Gym.
   (function () {
@@ -2526,41 +2535,22 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
     });
     document.documentElement.addEventListener('q-theme', function (e) { mark(e.detail.theme); });
   })();
-  // Category menu: the hash picks the category (#actions, #input, ...); #c-Name scrolls to a component.
+  // Category menu: a click scrolls to the category; the one in view is highlighted.
   (function () {
-    var main = document.getElementById('pv-main');
-    var tabs = document.querySelectorAll('.pv-tab');
-    var first = tabs[0].getAttribute('data-cat');
-    var current = '';
-    function show(id, focus) {
-      if (!document.getElementById('t-' + id)) id = first;
-      if (id !== current) {
-        current = id;
-        main.innerHTML = '';
-        main.appendChild(document.getElementById('t-' + id).content.cloneNode(true));
-        Quiete.mount(main);
-        tabs.forEach(function (t) {
-          var on = t.getAttribute('data-cat') === id;
-          t.classList.toggle('is-on', on);
-          if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
-          if (on && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'center' });
-        });
-      }
-      if (focus) {
-        var el = document.getElementById(focus);
-        if (el) el.scrollIntoView();
-      }
+    var tabs = [].slice.call(document.querySelectorAll('.pv-tab'));
+    var cats = tabs.map(function (t) { return document.getElementById(t.getAttribute('data-cat')); });
+    function spy() {
+      var line = window.innerHeight * 0.3, cur = 0;
+      cats.forEach(function (c, i) { if (c.getBoundingClientRect().top <= line) cur = i; });
+      tabs.forEach(function (t, i) {
+        t.classList.toggle('is-on', i === cur);
+        if (i === cur) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+      });
     }
-    function route() {
-      var h = decodeURIComponent(location.hash.slice(1));
-      if (h.indexOf('c-') === 0) {
-        var target = '';
-        document.querySelectorAll('template').forEach(function (t) { if (t.content.getElementById(h)) target = t.id.slice(2); });
-        show(target || first, h);
-      } else show(h || first);
-    }
-    window.addEventListener('hashchange', function () { var was = current; route(); if (current !== was) window.scrollTo(0, document.querySelector('.pv-layout').offsetTop - 80); });
-    route();
+    var tick = false;
+    window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; spy(); }); } }, { passive: true });
+    window.addEventListener('resize', spy);
+    spy();
   })();
 </script>
 </body>

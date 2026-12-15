@@ -57,14 +57,17 @@ for (const [, c] of comps) if (!cats.some((k) => k[3].includes(c)) || !info[c]) 
 const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const card = (c) => {
   const html = fs.readFileSync(path.join(proj, 'components', c, 'preview.html'), 'utf8').split('\n').slice(1).join('\n');
+  // A preview that sets its own max-width keeps it (full width up to that, centered); the others shrink to their content and are centered.
+  const html2 = html.replace(/^(\s*<\w+)([^>]*)>/, (m, a, b) => {
+    const fixed = /max-width/.test(b) || c === 'Motion';
+    return /class="/.test(b) ? `${a}${b.replace('class="', `class="${fixed ? 'pv-fixed' : 'pv-fit'} `)}>` : `${a} class="${fixed ? 'pv-fixed' : 'pv-fit'}"${b}>`;
+  });
   return `<section class="pv-sec" id="c-${c}"><h2 class="pv-h">${titleOf[c]}</h2>
 <dl class="pv-info"><div><dt>What it is for</dt><dd>${esc(info[c][0])}</dd></div><div><dt>When to use it</dt><dd>${esc(info[c][1])}</dd></div></dl>
-<div class="pv-box">${html}</div></section>`;
+<div class="pv-box">${html2}</div></section>`;
 };
-// Each category is kept in a <template> and mounted when chosen, so components that measure
-// themselves (segment, tab bar, top bar, sheet) always start visible.
-const templates = cats.map(([id, name, line, list]) =>
-  `<template id="t-${id}"><header class="pv-cathead"><h1>${name}</h1><p>${line}</p></header>${list.map(card).join('\n')}</template>`).join('\n');
+const sectionsHtml = cats.map(([id, name, line, list]) =>
+  `<section class="pv-cat" id="${id}"><header class="pv-cathead"><h1>${name}</h1><p>${line}</p></header>${list.map(card).join('\n')}</section>`).join('\n');
 const menu = cats.map(([id, name, , list]) =>
   `<a class="pv-tab" href="#${id}" data-cat="${id}"><span>${name}</span><small>${list.length}</small></a>`).join('\n');
 // Move @import lines to the top: they are only valid at the start of a stylesheet.
@@ -101,26 +104,33 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 .pv-tab.is-on small { color: inherit; }
 .pv-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pv-main { min-width: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.pv-cat { padding-top: 40px; margin-top: 40px; border-top: 4px solid var(--line-strong); scroll-margin-top: 80px; }
+.pv-cat:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .pv-cathead h1 { margin: 0; font: 800 28px/34px var(--font-sans); letter-spacing: -0.02em; }
 .pv-cathead p { margin: 4px 0 0; color: var(--ink-muted); font: 500 15px/22px var(--font-sans); }
-.pv-sec { margin-top: 32px; scroll-margin-top: 90px; }
+.pv-sec { margin-top: 32px; padding-top: 24px; border-top: 2px solid var(--line-strong); scroll-margin-top: 90px; }
+.pv-cathead + .pv-sec { margin-top: 24px; }
 .pv-h { margin: 0 0 8px; font: 700 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
 .pv-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0 0 12px; }
 .pv-info div { margin: 0; }
 .pv-info dt { font: 700 12px/16px var(--font-sans); color: var(--accent-ink); }
 .pv-info dd { margin: 2px 0 0; font: 500 14px/20px var(--font-sans); color: var(--ink); }
-.pv-box { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-clay-pressed); }
+.pv-box { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-clay-pressed); display: flex; justify-content: center; }
+.pv-box > * { background: transparent; box-sizing: border-box; max-width: 100%; min-width: 0; min-height: 0 !important; margin-inline: auto !important; flex: 0 1 auto; }
+.pv-box > .pv-fit { width: fit-content !important; }
+.pv-box > .pv-fixed { width: 100% !important; }
+.pv-box > style, .pv-box > script { display: none; }
 @media (max-width: 800px) {
   .pv-top { position: static; padding: 12px 16px; }
   .pv-hero { padding: 16px 16px 0; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .pv-hero img { border-radius: var(--radius-lg); }
   .pv-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px 16px 48px; }
-  .pv-menu { position: sticky; top: 0; z-index: 5; flex-direction: row; overflow-x: auto; gap: 8px; margin: 0 -16px; padding: 8px 16px; background: var(--bg); scrollbar-width: none; }
-  .pv-menu::-webkit-scrollbar { display: none; }
-  .pv-tab { flex: none; white-space: nowrap; }
-  .pv-tab small { display: none; }
+  .pv-menu { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pv-tab { padding: 10px 14px; }
   .pv-info { grid-template-columns: minmax(0, 1fr); }
-  .pv-sec { scroll-margin-top: 70px; }
+  .pv-sec, .pv-cat { scroll-margin-top: 16px; }
 }
 </style>
 <script>
@@ -152,9 +162,10 @@ ${js}
   <nav class="pv-menu" id="pv-menu" aria-label="Component categories">
 ${menu}
   </nav>
-  <main class="pv-main" id="pv-main"></main>
+  <main class="pv-main" id="pv-main">
+${sectionsHtml}
+</main>
 </div>
-${templates}
 <script>
   // Theme chips use the circular reveal of Quiete.theme(); the round switch cycles Recipes / Gym.
   (function () {
@@ -172,41 +183,22 @@ ${templates}
     });
     document.documentElement.addEventListener('q-theme', function (e) { mark(e.detail.theme); });
   })();
-  // Category menu: the hash picks the category (#actions, #input, ...); #c-Name scrolls to a component.
+  // Category menu: a click scrolls to the category; the one in view is highlighted.
   (function () {
-    var main = document.getElementById('pv-main');
-    var tabs = document.querySelectorAll('.pv-tab');
-    var first = tabs[0].getAttribute('data-cat');
-    var current = '';
-    function show(id, focus) {
-      if (!document.getElementById('t-' + id)) id = first;
-      if (id !== current) {
-        current = id;
-        main.innerHTML = '';
-        main.appendChild(document.getElementById('t-' + id).content.cloneNode(true));
-        Quiete.mount(main);
-        tabs.forEach(function (t) {
-          var on = t.getAttribute('data-cat') === id;
-          t.classList.toggle('is-on', on);
-          if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
-          if (on && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'center' });
-        });
-      }
-      if (focus) {
-        var el = document.getElementById(focus);
-        if (el) el.scrollIntoView();
-      }
+    var tabs = [].slice.call(document.querySelectorAll('.pv-tab'));
+    var cats = tabs.map(function (t) { return document.getElementById(t.getAttribute('data-cat')); });
+    function spy() {
+      var line = window.innerHeight * 0.3, cur = 0;
+      cats.forEach(function (c, i) { if (c.getBoundingClientRect().top <= line) cur = i; });
+      tabs.forEach(function (t, i) {
+        t.classList.toggle('is-on', i === cur);
+        if (i === cur) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+      });
     }
-    function route() {
-      var h = decodeURIComponent(location.hash.slice(1));
-      if (h.indexOf('c-') === 0) {
-        var target = '';
-        document.querySelectorAll('template').forEach(function (t) { if (t.content.getElementById(h)) target = t.id.slice(2); });
-        show(target || first, h);
-      } else show(h || first);
-    }
-    window.addEventListener('hashchange', function () { var was = current; route(); if (current !== was) window.scrollTo(0, document.querySelector('.pv-layout').offsetTop - 80); });
-    route();
+    var tick = false;
+    window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; spy(); }); } }, { passive: true });
+    window.addEventListener('resize', spy);
+    spy();
   })();
 </script>
 </body>
