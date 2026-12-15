@@ -156,27 +156,27 @@ class QColors extends ThemeExtension<QColors> {
   );
 
   static const health = QColors(
-    bg: Color(0xFFEFF3F2),
-    surface: Color(0xFFFAFCFB),
-    surfaceRaised: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFE4EAE8),
-    line: Color(0xFFD9E1DF),
-    lineField: Color(0xFFCFD6D4),
-    lineStrong: Color(0xFF74817E),
-    ink: Color(0xFF1E2726),
-    inkMuted: Color(0xFF566462),
-    inkFaint: Color(0xFF93A09D),
-    accent: Color(0xFF2E6E69),
-    onAccent: Color(0xFFFAFCFB),
-    accentInk: Color(0xFF28625D),
-    accentSoft: Color(0xFFD9E9E6),
-    tintWarm: Color(0xFFF2E6DC),
-    tintCool: Color(0xFFDCE9ED),
-    focus: Color(0xFF28625D),
-    success: Color(0xFF36703F),
-    warning: Color(0xFF805D20),
-    danger: Color(0xFFA8402A),
-    scrim: Color.fromRGBO(30, 39, 38, 0.32),
+    bg: Color(0xFF0D1514),
+    surface: Color(0xFF15201F),
+    surfaceRaised: Color(0xFF1C2928),
+    surfaceSunken: Color(0xFF0A1110),
+    line: Color(0xFF253331),
+    lineField: Color(0xFF2B3836),
+    lineStrong: Color(0xFF647A76),
+    ink: Color(0xFFE6EFED),
+    inkMuted: Color(0xFF9FB1AE),
+    inkFaint: Color(0xFF5F716E),
+    accent: Color(0xFF6CC3B8),
+    onAccent: Color(0xFF0D1514),
+    accentInk: Color(0xFF7FCFC4),
+    accentSoft: Color(0xFF1D3633),
+    tintWarm: Color(0xFF2A2230),
+    tintCool: Color(0xFF172A33),
+    focus: Color(0xFF6CC3B8),
+    success: Color(0xFF8FD0A5),
+    warning: Color(0xFFE6C071),
+    danger: Color(0xFFF0938A),
+    scrim: Color.fromRGBO(0, 0, 0, 0.6),
   );
 
   @override
@@ -337,13 +337,13 @@ class QShadows extends ThemeExtension<QShadows> {
   );
 
   static const health = QShadows(
-    clay: [BoxShadow(color: Color.fromRGBO(40, 70, 66, 0.14), offset: Offset(0, 10), blurRadius: 24), BoxShadow(color: Color.fromRGBO(40, 70, 66, 0.06), offset: Offset(0, 2), blurRadius: 4)],
-    claySm: [BoxShadow(color: Color.fromRGBO(40, 70, 66, 0.12), offset: Offset(0, 4), blurRadius: 10)],
-    clayAccent: [BoxShadow(color: Color.fromRGBO(46, 110, 105, 0.3), offset: Offset(0, 10), blurRadius: 20)],
-    float: [BoxShadow(color: Color.fromRGBO(40, 70, 66, 0.06), offset: Offset(0, 2), blurRadius: 6), BoxShadow(color: Color.fromRGBO(40, 70, 66, 0.16), offset: Offset(0, 18), blurRadius: 48)],
-    highlight: Color.fromRGBO(255, 255, 255, 0.45),
-    shade: Color.fromRGBO(50, 90, 85, 0.12),
-    pressedShade: Color.fromRGBO(40, 70, 66, 0.18),
+    clay: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.55), offset: Offset(0, 12), blurRadius: 28)],
+    claySm: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.5), offset: Offset(0, 6), blurRadius: 14)],
+    clayAccent: [BoxShadow(color: Color.fromRGBO(108, 195, 184, 0.2), offset: Offset(0, 10), blurRadius: 24)],
+    float: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.6), offset: Offset(0, 12), blurRadius: 40)],
+    highlight: Color.fromRGBO(220, 255, 250, 0.04),
+    shade: Color.fromRGBO(0, 0, 0, 0.45),
+    pressedShade: Color.fromRGBO(0, 0, 0, 0.6),
   );
 
   @override

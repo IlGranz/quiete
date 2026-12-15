@@ -128,32 +128,32 @@
 }
 
 [data-theme="health"] {
-  --bg: #eff3f2;
-  --surface: #fafcfb;
-  --surface-raised: #ffffff;
-  --surface-sunken: #e4eae8;
-  --line: #d9e1df;
-  --line-field: #cfd6d4;
-  --line-strong: #74817e;
-  --ink: #1e2726;
-  --ink-muted: #566462;
-  --ink-faint: #93a09d;
-  --accent: #2e6e69;
-  --on-accent: #fafcfb;
-  --accent-ink: #28625d;
-  --accent-soft: #d9e9e6;
-  --tint-warm: #f2e6dc;
-  --tint-cool: #dce9ed;
-  --focus: #28625d;
-  --success: #36703f;
-  --warning: #805d20;
-  --danger: #a8402a;
-  --scrim: rgba(30, 39, 38, 0.32);
-  --shadow-clay: 0 10px 24px rgba(40, 70, 66, 0.14), 0 2px 4px rgba(40, 70, 66, 0.06), inset 0 2px 3px rgba(255, 255, 255, 0.9), inset 0 -6px 12px rgba(50, 90, 85, 0.12);
-  --shadow-clay-sm: 0 4px 10px rgba(40, 70, 66, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.9), inset 0 -3px 6px rgba(50, 90, 85, 0.1);
-  --shadow-clay-accent: 0 10px 20px rgba(46, 110, 105, 0.3), inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -5px 8px rgba(15, 45, 42, 0.35);
-  --shadow-clay-pressed: inset 0 3px 8px rgba(40, 70, 66, 0.18), inset 0 -1px 2px rgba(255, 255, 255, 0.7);
-  --shadow-float: 0 2px 6px rgba(40, 70, 66, 0.06), 0 18px 48px rgba(40, 70, 66, 0.16);
+  --bg: #0d1514;
+  --surface: #15201f;
+  --surface-raised: #1c2928;
+  --surface-sunken: #0a1110;
+  --line: #253331;
+  --line-field: #2b3836;
+  --line-strong: #647a76;
+  --ink: #e6efed;
+  --ink-muted: #9fb1ae;
+  --ink-faint: #5f716e;
+  --accent: #6cc3b8;
+  --on-accent: #0d1514;
+  --accent-ink: #7fcfc4;
+  --accent-soft: #1d3633;
+  --tint-warm: #2a2230;
+  --tint-cool: #172a33;
+  --focus: #6cc3b8;
+  --success: #8fd0a5;
+  --warning: #e6c071;
+  --danger: #f0938a;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow-clay: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(220, 255, 250, 0.08), inset 0 -6px 12px rgba(0, 0, 0, 0.45);
+  --shadow-clay-sm: 0 6px 14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(220, 255, 250, 0.08), inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+  --shadow-clay-accent: 0 10px 24px rgba(108, 195, 184, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -5px 8px rgba(20, 90, 82, 0.35);
+  --shadow-clay-pressed: inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(220, 255, 250, 0.06);
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
 
 /* Type styles */
