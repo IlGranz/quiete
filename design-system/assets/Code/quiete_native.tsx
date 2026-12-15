@@ -662,12 +662,14 @@ function DrawnIcon({ name, color, size }: { name: QIconName; color: string; size
 
 /** A 44px round button with one 20px icon: raised like a small button (shadow-clay-sm), or `flat`
  *  (no fill, no shadow) inside a row. Always has a label for screen readers. */
-export function QIconButton({ icon, label, onPress, color, flat, disabled, haptic }: {
+export function QIconButton({ icon, label, onPress, color, flat, soft, disabled, haptic }: {
   icon: QIconName | ((color: string, size: number) => React.ReactNode);
   label: string;
   onPress: () => void;
   color?: string;
   flat?: boolean;
+  /** Fill with accent-soft instead of surface (ignored when `flat`). */
+  soft?: boolean;
   disabled?: boolean;
   haptic?: QHaptic | null;
 }) {
@@ -681,7 +683,7 @@ export function QIconButton({ icon, label, onPress, color, flat, disabled, hapti
       haptic={haptic}
       squash={[0.94, 0.94]}
       accessibilityLabel={label}
-      style={[{ width: 44, height: 44, borderRadius: R.full, alignItems: 'center', justifyContent: 'center', backgroundColor: flat ? 'transparent' : c.surface }, clay.outer, disabled ? DISABLED : null]}
+      style={[{ width: 44, height: 44, borderRadius: R.full, alignItems: 'center', justifyContent: 'center', backgroundColor: flat ? 'transparent' : soft ? c.accentSoft : c.surface }, clay.outer, disabled ? DISABLED : null]}
     >
       <QClayInset shadow={clay.inset} radius={R.full} />
       {typeof icon === 'function' ? icon(ink, 20) : <DrawnIcon name={icon} color={ink} size={20} />}
@@ -692,9 +694,10 @@ export function QIconButton({ icon, label, onPress, color, flat, disabled, hapti
 /** How many: − value +. The value is clamped between `min` (default 0) and `max` (none by
  *  default); at a limit its button is disabled. `collapse`: at `min` only + shows (the item is not
  *  there yet, and the screen stays calm). The value is number-md with tabular figures, so it never
- *  jumps; − is ink-muted, + accent-ink. */
+ *  jumps; − is ink-muted, + accent-ink. `soft`: the theme's tint, both buttons on accent-soft with
+ *  accent-ink icons and the value in accent-ink (the colors follow the app's theme). */
 export function QStepper({
-  value, onChange, min = 0, max, step = 1, collapse, label, minusLabel, plusLabel, valueLabel, format,
+  value, onChange, min = 0, max, step = 1, collapse, soft, label, minusLabel, plusLabel, valueLabel, format,
 }: {
   value: number;
   onChange: (value: number) => void;
@@ -702,6 +705,8 @@ export function QStepper({
   max?: number;
   step?: number;
   collapse?: boolean;
+  /** Theme tint: buttons on accent-soft, icons and value in accent-ink. */
+  soft?: boolean;
   /** What is counted, for the default screen-reader labels. */
   label: string;
   minusLabel?: string;
@@ -717,13 +722,13 @@ export function QStepper({
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: S[1] }}>
       {collapse && atMin ? null : (
         <>
-          <QIconButton icon="minus" label={minusLabel ?? `Diminuisci ${label}`} color={c.inkMuted} disabled={atMin} onPress={() => set(value - step)} />
-          <Text accessibilityLabel={valueLabel ?? `${label}: ${value}`} style={[qText.numberMd, { color: c.ink, minWidth: 32, textAlign: 'center', fontVariant: ['tabular-nums'] }]}>
+          <QIconButton icon="minus" label={minusLabel ?? `Diminuisci ${label}`} soft={soft} color={soft ? c.accentInk : c.inkMuted} disabled={atMin} onPress={() => set(value - step)} />
+          <Text accessibilityLabel={valueLabel ?? `${label}: ${value}`} style={[qText.numberMd, { color: soft ? c.accentInk : c.ink, minWidth: 32, textAlign: 'center', fontVariant: ['tabular-nums'] }]}>
             {format ? format(value) : value}
           </Text>
         </>
       )}
-      <QIconButton icon="plus" label={plusLabel ?? `Aumenta ${label}`} color={c.accentInk} disabled={atMax} onPress={() => set(value + step)} />
+      <QIconButton icon="plus" label={plusLabel ?? `Aumenta ${label}`} soft={soft} color={c.accentInk} disabled={atMax} onPress={() => set(value + step)} />
     </View>
   );
 }
