@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useDerivedValue, useSharedValue, withDelay, withTiming, type SharedValue } from 'react-native-reanimated';
 import { BlurMask, Canvas, Group, Path, Skia } from '@shopify/react-native-skia';
-import { D, qEase, qFont, qText, useQ } from './theme';
+import { D, qEase, qFont, qOverlay, qScale, qText, useQ } from './theme';
 import { CloseX } from './icons';
 
 /* ---------------------------------------------------------------- Delete button (Melt) */
@@ -39,9 +39,10 @@ function metaball(x1: number, y1: number, r1: number, x2: number, y2: number, r2
  *  it dark and makes it read confirmLabel while a round close button melts out of its right end
  *  and comes clean away. The second tap confirms; the close button disarms it. */
 export function QDeleteButton({
-  onConfirm, label = 'Elimina', confirmLabel = 'Conferma', cancelLabel = 'Annulla',
+  onConfirm, label, confirmLabel, cancelLabel,
 }: { onConfirm: () => void; label?: string; confirmLabel?: string; cancelLabel?: string }) {
-  const { c, reduce, haptic } = useQ();
+  const { c, reduce, haptic, strings } = useQ();
+  label = label ?? strings.delete; confirmLabel = confirmLabel ?? strings.confirm; cancelLabel = cancelLabel ?? strings.cancel;
   const [armed, setArmed] = useState(false);
   const [labelW, setLabelW] = useState(0);
   const h = 52, gap = 16, rest = (gap + h) / 2, M = 20;
@@ -96,6 +97,7 @@ export function QDeleteButton({
   return (
     <View style={{ width: W, height: h }}>
       <Text
+        maxFontSizeMultiplier={qScale.control}
         style={[textStyle, { position: 'absolute', opacity: 0 }]}
         onLayout={(e) => setLabelW(Math.max(labelW, Math.ceil(e.nativeEvent.layout.width)))}
         accessibilityElementsHidden
@@ -105,7 +107,7 @@ export function QDeleteButton({
           are not cut when the armed pill and the close button touch the edges. */}
       <Canvas style={{ position: 'absolute', left: -M, top: -12, width: W + 2 * M, height: h + 30 }} pointerEvents="none">
         <Group transform={[{ translateX: M }, { translateY: 12 }]}>
-          <Group transform={[{ translateY: 6 }]} color="rgba(0,0,0,0.12)">
+          <Group transform={[{ translateY: 6 }]} color={qOverlay.shadow}>
             <BlurMask blur={6} style="normal" />
             <Path path={pillPath} />
             <Path path={dotPath} />
@@ -139,8 +141,8 @@ export function QDeleteButton({
             if (armed) { haptic('warning'); onConfirm(); } else { haptic('medium'); arm(true); }
           }}
         >
-          <Animated.Text style={[textStyle, { position: 'absolute' }, out]}>{label}</Animated.Text>
-          <Animated.Text style={[textStyle, { position: 'absolute' }, inn]}>{confirmLabel}</Animated.Text>
+          <Animated.Text maxFontSizeMultiplier={qScale.control} style={[textStyle, { position: 'absolute' }, out]}>{label}</Animated.Text>
+          <Animated.Text maxFontSizeMultiplier={qScale.control} style={[textStyle, { position: 'absolute' }, inn]}>{confirmLabel}</Animated.Text>
         </Pressable>
       </Animated.View>
     </View>

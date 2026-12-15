@@ -98,6 +98,43 @@ for (const theme of themes) {
   }
 }
 
+// 3. Real combinations inside the components (the pairs the code uses, beyond text on surface)
+const combos = [
+  // text on the fill of each button variant
+  ['on-accent', 'accent', 4.5, 'primary button label'],
+  ['accent-ink', 'surface', 4.5, 'ghost / soft tinted text on a card'],
+  ['accent-ink', 'accent-soft', 4.5, 'soft stepper, tab bar selected, soft segment'],
+  ['ink-muted', 'accent-soft', 4.5, 'inactive item on accent-soft'],
+  ['on-accent', 'accent-ink', 4.5, 'badge count'],
+  ['danger', 'surface', 4.5, 'danger button label'],
+  // delete button: bg-colored label on the ink or danger pill
+  ['bg', 'ink', 4.5, 'delete button, armed'],
+  ['bg', 'danger', 4.5, 'delete button, resting'],
+  // chips, check, switch
+  ['ink', 'accent-soft', 4.5, 'chip on'],
+  ['ink-muted', 'surface-sunken', 4.5, 'segment inactive label'],
+  ['success', 'surface-raised', 3, 'toast icon'],
+  ['line-strong', 'surface-raised', 3, 'sheet handle and switch outline'],
+];
+for (const theme of themes) {
+  for (const [fg, bg, min, what] of combos) {
+    const bgHex = valueIn(bg, theme) ?? null;
+    if (!bgHex || !isHex(bgHex) || !isHex(valueIn(fg, theme))) continue;
+    const ratio = contrast(valueIn(fg, theme), bgHex);
+    if (ratio < min) problems.push(`low contrast   ${what}: ${fg} on ${bg} (${theme}): ${ratio.toFixed(2)}:1, needs ${min}:1`);
+  }
+}
+// The finish wave: fixed light text on a fixed dark haze over the page. Worst case is the haze
+// (50%) over the lightest page background; the real haze also has a dark blur under it.
+const HAZE = '#120F0D', ON_HAZE = '#F6F2EA', HAZE_ALPHA = 0.6; // same as qOverlay.hazeAlpha in native/theme.tsx
+const mix = (a, b, t) => '#' + hexToRgb(a).map((v, i) => Math.round((v * (1 - t) + hexToRgb(b)[i] * t) * 255).toString(16).padStart(2, '0')).join('');
+for (const theme of themes) {
+  const bgHex = valueIn('bg', theme);
+  if (!isHex(bgHex)) continue;
+  const ratio = contrast(ON_HAZE, mix(bgHex, HAZE, HAZE_ALPHA));
+  if (ratio < 4.5) problems.push(`low contrast   finish wave text on haze over bg (${theme}): ${ratio.toFixed(2)}:1, needs 4.5:1 (dark blur under it not counted)`);
+}
+
 if (problems.length) {
   console.log(problems.join('\n'));
   process.exit(1);

@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { qText, S, useQ } from './theme';
+import { qScale, qText, S, useQ } from './theme';
 import { QIconButton } from './IconButton';
 
 /** How many: − value +. The value is clamped between `min` (default 0) and `max` (none by
@@ -25,7 +25,7 @@ export function QStepper({
   valueLabel?: string;
   format?: (value: number) => string;
 }) {
-  const { c } = useQ();
+  const { c, strings } = useQ();
   const atMin = value <= min;
   const atMax = max !== undefined && value >= max;
   const set = (v: number) => onChange(Math.min(max ?? Infinity, Math.max(min, v)));
@@ -33,13 +33,13 @@ export function QStepper({
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: S[1] }}>
       {collapse && atMin ? null : (
         <>
-          <QIconButton icon="minus" label={minusLabel ?? `Diminuisci ${label}`} soft={soft} color={soft ? c.accentInk : c.inkMuted} disabled={atMin} onPress={() => set(value - step)} />
-          <Text accessibilityLabel={valueLabel ?? `${label}: ${value}`} style={[qText.numberMd, { color: soft ? c.accentInk : c.ink, minWidth: 32, textAlign: 'center', fontVariant: ['tabular-nums'] }]}>
+          <QIconButton icon="minus" label={minusLabel ?? strings.decrease(label)} soft={soft} color={soft ? c.accentInk : c.inkMuted} disabled={atMin} onPress={() => set(value - step)} />
+          <Text maxFontSizeMultiplier={qScale.control} accessibilityLabel={valueLabel ?? `${label}: ${value}`} style={[qText.numberMd, { color: soft ? c.accentInk : c.ink, minWidth: 32, textAlign: 'center', fontVariant: ['tabular-nums'] }]}>
             {format ? format(value) : value}
           </Text>
         </>
       )}
-      <QIconButton icon="plus" label={plusLabel ?? `Aumenta ${label}`} soft={soft} color={c.accentInk} disabled={atMax} onPress={() => set(value + step)} />
+      <QIconButton icon="plus" label={plusLabel ?? strings.increase(label)} soft={soft} color={c.accentInk} disabled={atMax} onPress={() => set(value + step)} />
     </View>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { cancelAnimation, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { D, qEase, qText, R, S, useQ } from './theme';
 import { qClay, QClayInset } from './clay';
@@ -59,8 +59,8 @@ export function QToast({
       ]}
     >
       <QClayInset shadow={toastClay.inset} radius={R.lg} />
-      {icon ? icon(c.success) : <CircleCheck color={c.success} size={22} />}
-      <Text numberOfLines={1} style={[qText.callout, { color: c.ink, flex: 1 }]}>{shown}</Text>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{icon ? icon(c.success) : <CircleCheck color={c.success} size={22} />}</View>
+      <Text numberOfLines={2} style={[qText.callout, { color: c.ink, flex: 1 }]}>{shown}</Text>
       {actionLabel ? <QButton variant="ghost" small label={actionLabel} onPress={() => { onAction?.(); leave(); }} /> : null}
     </Animated.View>
   );

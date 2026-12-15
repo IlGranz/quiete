@@ -17,7 +17,7 @@ export function useQSheet(): SheetApi {
 /** The bottom sheet: rises softly, follows the finger 1:1 (closes past 100px or with a flick),
  *  closes on the scrim; with several pages its height follows the pages in view as you swipe. */
 export function QSheet({
-  visible, onClose, pages, label, onPageChange,
+  visible, onClose, pages, label, closeLabel, onPageChange,
 }: {
   visible: boolean;
   /** Called once it has left; set visible to false there. */
@@ -25,9 +25,11 @@ export function QSheet({
   pages: React.ReactNode[];
   /** Accessible name of the dialog. */
   label: string;
+  /** Screen-reader label of the scrim that closes the sheet (default: strings.close). */
+  closeLabel?: string;
   onPageChange?: (i: number) => void;
 }) {
-  const { c, reduce, haptic } = useQ();
+  const { c, reduce, haptic, strings } = useQ();
   const { width, height: screenH } = useWindowDimensions();
   const [mounted, setMounted] = useState(visible);
   const [page, setPage] = useState(0);
@@ -113,11 +115,12 @@ export function QSheet({
   return (
     <Modal transparent visible={mounted} animationType="none" onRequestClose={close} statusBarTranslucent>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }, scrim]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => { haptic('light'); close(); }} accessibilityLabel="Chiudi" accessibilityRole="button" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => { haptic('light'); close(); }} accessibilityLabel={closeLabel ?? strings.close} accessibilityRole="button" />
       </Animated.View>
       <Animated.View
         {...pan.panHandlers}
         accessibilityViewIsModal
+        onAccessibilityEscape={close}
         accessibilityLabel={label}
         style={[
           { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '92%', backgroundColor: c.surfaceRaised, borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl, overflow: 'hidden', paddingBottom: S[4] },
@@ -125,7 +128,7 @@ export function QSheet({
           panel,
         ]}
       >
-        <View style={{ width: 72, height: 4, marginTop: 14, marginBottom: 16, alignSelf: 'center', borderRadius: R.full, backgroundColor: c.lineStrong, opacity: 0.6 }} />
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 72, height: 4, marginTop: 14, marginBottom: 16, alignSelf: 'center', borderRadius: R.full, backgroundColor: c.lineStrong, opacity: 0.6 }} />
         <QGround color={c.surfaceRaised}>
           <SheetContext.Provider value={api}>
             <Animated.View style={[{ overflow: 'hidden' }, track]}>
@@ -149,7 +152,7 @@ export function QSheet({
           </SheetContext.Provider>
         </QGround>
         {pages.length > 1 ? (
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, paddingTop: S[4] }}>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, paddingTop: S[4] }}>
             {pages.map((_, i) => <SheetDot key={i} on={i === page} />)}
           </View>
         ) : null}
