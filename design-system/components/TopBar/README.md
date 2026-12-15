@@ -29,4 +29,4 @@ The top bar has no strip: each control is its own clay block floating over the p
 - A strip behind the blocks: they float on the page color.
 - More than one action.
 
-**React Native**: `<QTopBar title="Allenamento" onBack={router.back} right={<QTopBarAction label="Fine" onPress={done} />} topInset={insets.top} />` in `quiete_native.tsx`, usable as the `header` option of the Expo Router stacks and tabs. Set `headerTransparent: true` and give the scroll content a top padding of `qTopBarHeight(topInset)`.
+**React Native**: `<QTopBar title="Allenamento" onBack={router.back} right={<QTopBarAction label="Fine" onPress={done} />} topInset={insets.top} />` in `native/TopBar.tsx`, usable as the `header` option of the Expo Router stacks and tabs. Set `headerTransparent: true` and give the scroll content a top padding of `qTopBarHeight(topInset)`.

@@ -1,0 +1,45 @@
+import { Text, View } from 'react-native';
+import { qText, S, useQ } from './theme';
+import { QIconButton } from './IconButton';
+
+/** How many: − value +. The value is clamped between `min` (default 0) and `max` (none by
+ *  default); at a limit its button is disabled. `collapse`: at `min` only + shows (the item is not
+ *  there yet, and the screen stays calm). The value is number-md with tabular figures, so it never
+ *  jumps; − is ink-muted, + accent-ink. `soft`: the theme's tint, both buttons on accent-soft with
+ *  accent-ink icons and the value in accent-ink (the colors follow the app's theme). */
+export function QStepper({
+  value, onChange, min = 0, max, step = 1, collapse, soft, label, minusLabel, plusLabel, valueLabel, format,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  collapse?: boolean;
+  /** Theme tint: buttons on accent-soft, icons and value in accent-ink. */
+  soft?: boolean;
+  /** What is counted, for the default screen-reader labels. */
+  label: string;
+  minusLabel?: string;
+  plusLabel?: string;
+  valueLabel?: string;
+  format?: (value: number) => string;
+}) {
+  const { c } = useQ();
+  const atMin = value <= min;
+  const atMax = max !== undefined && value >= max;
+  const set = (v: number) => onChange(Math.min(max ?? Infinity, Math.max(min, v)));
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S[1] }}>
+      {collapse && atMin ? null : (
+        <>
+          <QIconButton icon="minus" label={minusLabel ?? `Diminuisci ${label}`} soft={soft} color={soft ? c.accentInk : c.inkMuted} disabled={atMin} onPress={() => set(value - step)} />
+          <Text accessibilityLabel={valueLabel ?? `${label}: ${value}`} style={[qText.numberMd, { color: soft ? c.accentInk : c.ink, minWidth: 32, textAlign: 'center', fontVariant: ['tabular-nums'] }]}>
+            {format ? format(value) : value}
+          </Text>
+        </>
+      )}
+      <QIconButton icon="plus" label={plusLabel ?? `Aumenta ${label}`} soft={soft} color={c.accentInk} disabled={atMax} onPress={() => set(value + step)} />
+    </View>
+  );
+}

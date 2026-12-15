@@ -22,5 +22,5 @@ The empty state fills a list or a screen that has nothing in it yet. It says wha
 **Don't**
 - Use it for an error or while loading: errors go in a Toast, loading is the Skeleton.
 
-**React Native**: `<QEmpty title="Nessuna ricetta ancora" text="Aggiungi la prima." action={{ label: 'Aggiungi una ricetta', onPress }} />` in `quiete_native.tsx`.
+**React Native**: `<QEmpty title="Nessuna ricetta ancora" text="Aggiungi la prima." action={{ label: 'Aggiungi una ricetta', onPress }} />` in `native/Empty.tsx`.
 

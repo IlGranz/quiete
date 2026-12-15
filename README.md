@@ -34,7 +34,7 @@ Every app uses the same token names (`bg`, `surface`, `ink`, `accent`, …); onl
 | `design-system/tokens.json` | The single source of truth for every token |
 | `design-system/README.md`, `motion.md`, `app-themes.md`, `code.md` | The brand book |
 | `design-system/components/` | Per-component guidelines and live previews, plus `bundle.css` (all component styles) and `bundle.js` (their behaviors, no dependencies) |
-| `design-system/assets/Code/` | The code files: `quiete.css` (web), `quiete.tokens.js` and `quiete_native.tsx` (React Native, the native stack of the apps, shipped as the `quiete` package), `quiete_theme.dart` and `quiete_widgets.dart` (Flutter, frozen) |
+| `design-system/assets/Code/` | The code files: `quiete.css` (web), `quiete.tokens.js`, `quiete_native.tsx` and `native/` (React Native, the native stack of the apps, shipped as the `quiete` package: `quiete_native.tsx` is the single entry point and re-exports the components, one file each, from `native/`), `quiete_theme.dart` and `quiete_widgets.dart` (Flutter, frozen) |
 | `design-system/components.json` | The list of components, their web classes, native exports and required states |
 | `design-system/inventory.md` | Where each component came from (the first Pasti e spesa, Pasti e spesa, the gym app), the behaviour at the limits, and what has no reference yet |
 | `scripts/` | Generators for the code files and the preview page, and the checks (`npm run check`: calm colors and component coverage) |
@@ -99,7 +99,7 @@ MaterialApp(theme: QTheme.build(QAppTheme.gymYellow), home: const Home());
 
 ## Releasing the React Native package
 
-The package (`package.json` at the root) ships `quiete_native.tsx` and `quiete.tokens.js` as source; Metro compiles them inside each Expo app. Apps install it from a Git tag, not from the npm registry.
+The package (`package.json` at the root) ships `quiete_native.tsx` (the entry point), the `native/` folder (one file per component) and `quiete.tokens.js` as source; Metro compiles them inside each Expo app. Apps install it from a Git tag, not from the npm registry.
 
 1. Bump `version` in `package.json` and commit.
 2. Tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.

@@ -28,4 +28,4 @@ The check is a small clay box for ticking things off: a shopping-list item, a do
 - Use it for an immediate setting: that is the Switch.
 - Use it as a filter: that is the Chip.
 
-**React Native**: `<QCheck on={on} />` (just the box) and `<QCheckRow title="Latte" meta="Burrito" value="1 l" on={on} strike muted={…} onPress={toggle} trailing={…} last disabled />` in `quiete_native.tsx`. `qChoice(c, on)` returns `{ box, clay, ink }`, the shared source of the choice look, also read by QChip.
+**React Native**: `<QCheck on={on} />` (just the box) and `<QCheckRow title="Latte" meta="Burrito" value="1 l" on={on} strike muted={…} onPress={toggle} trailing={…} last disabled />` in `native/Check.tsx`. `qChoice(c, on)` returns `{ box, clay, ink }`, the shared source of the choice look, also read by QChip.

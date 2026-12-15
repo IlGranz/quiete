@@ -20,5 +20,5 @@ The section label names a group of rows: "Oggi", "Dispensa". It is the `label` t
 **Don't**
 - Use it for the title of a screen (that is the Top bar) or for body text.
 
-**React Native**: `<QLabel>Oggi</QLabel>` in `quiete_native.tsx` (`accessibilityRole="header"`).
+**React Native**: `<QLabel>Oggi</QLabel>` in `native/Label.tsx` (`accessibilityRole="header"`).
 
