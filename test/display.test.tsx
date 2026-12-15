@@ -1,0 +1,61 @@
+import { fireEvent, screen } from '@testing-library/react-native';
+import { QBadge, QCard, QCheckRow, QEmpty, QLabel } from 'quiete';
+import { renderQ } from './helpers';
+
+describe('QBadge', () => {
+  it('is hidden at 0', async () => {
+    await renderQ(<QBadge n={0} />);
+    expect(screen.toJSON()).toBeNull();
+  });
+  it('shows the count, and 99+ above 99', async () => {
+    const { rerender } = await renderQ(<QBadge n={7} />);
+    expect(screen.getByText('7')).toBeTruthy();
+    await rerender(<QBadge n={150} />);
+    expect(screen.getByText('99+')).toBeTruthy();
+  });
+});
+
+describe('QEmpty', () => {
+  it('shows title and text, and runs its one action', async () => {
+    const onPress = jest.fn();
+    await renderQ(<QEmpty title="Niente qui" text="Aggiungi qualcosa" action={{ label: 'Aggiungi', onPress }} />);
+    expect(screen.getByText('Niente qui')).toBeTruthy();
+    expect(screen.getByText('Aggiungi qualcosa')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Aggiungi' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+  it('has no button without an action', async () => {
+    await renderQ(<QEmpty title="Niente qui" />);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
+describe('QLabel', () => {
+  it('is a header', async () => {
+    await renderQ(<QLabel>Oggi</QLabel>);
+    expect(screen.getByRole('header')).toBeTruthy();
+  });
+});
+
+describe('QCard', () => {
+  it('shows its title and meta and is pressable only with onPress', async () => {
+    const onPress = jest.fn();
+    const { rerender } = await renderQ(<QCard title="Cena" meta="20 min" onPress={onPress} />);
+    expect(screen.getByText('Cena')).toBeTruthy();
+    expect(screen.getByText('20 min')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Cena'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    await rerender(<QCard title="Cena" />);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
+describe('QCheckRow', () => {
+  it('reports presses and exposes its checked state', async () => {
+    const onPress = jest.fn();
+    await renderQ(<QCheckRow title="Latte" on={false} onPress={onPress} />);
+    await fireEvent.press(screen.getByText('Latte'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('checkbox')).toHaveProp('accessibilityState', expect.objectContaining({ checked: false }));
+  });
+});

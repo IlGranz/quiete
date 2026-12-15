@@ -63,7 +63,7 @@ The design system is also kept as a Claude design-system artifact; this reposito
 Install the package from this repository, pinned to a release tag, instead of copying the files:
 
 ```sh
-npm i github:IlGranz/quiete#v0.4.1
+npm i github:IlGranz/quiete#v0.5.4
 ```
 
 ```tsx
@@ -101,9 +101,11 @@ MaterialApp(theme: QTheme.build(QAppTheme.gymYellow), home: const Home());
 
 The package (`package.json` at the root) ships `quiete_native.tsx` (the entry point), the `native/` folder (one file per component) and `quiete.tokens.js` as source; Metro compiles them inside each Expo app. Apps install it from a Git tag, not from the npm registry.
 
-1. Bump `version` in `package.json` and commit.
-2. Tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.
+1. Bump `version` in `package.json`, add the entry at the top of `CHANGELOG.md` and update the tag in the install example above. `npm run check` fails until the three agree.
+2. Commit, and when the pull request is merged tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.
 3. In each app: `npm i github:IlGranz/quiete#v0.2.0`.
+
+Tests (`npm test`, Jest with Testing Library) import from `quiete`, the package entry, and run in CI with `npm run check` on every pull request.
 
 ## To revisit
 

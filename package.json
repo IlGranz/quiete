@@ -5,7 +5,8 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "check": "node scripts/check-colors.js && node scripts/check-coverage.js"
+    "check": "node scripts/check-colors.js && node scripts/check-coverage.js && node scripts/check-version.js",
+    "test": "jest"
   },
   "repository": {
     "type": "git",
@@ -34,5 +35,23 @@
     "react-native": ">=0.76",
     "react-native-reanimated": ">=4",
     "react-native-worklets": "*"
+  },
+  "devDependencies": {
+    "@expo-google-fonts/manrope": "^0.4.3",
+    "@react-native/jest-preset": "^0.88.1",
+    "@shopify/react-native-skia": "^2.14.0",
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "^30.0.0",
+    "expo": "~58.1.1",
+    "expo-blur": "~58.0.6",
+    "expo-font": "^58.0.12",
+    "expo-haptics": "~58.0.8",
+    "jest": "^30.5.2",
+    "jest-expo": "^58.0.16",
+    "react": "^19.3.0",
+    "react-native": "^0.88.1",
+    "react-native-reanimated": "^4.7.1",
+    "react-native-worklets": "^0.13.0",
+    "react-test-renderer": "^19.3.0"
   }
 }
