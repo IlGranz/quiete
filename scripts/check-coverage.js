@@ -1,6 +1,7 @@
 // Fails (exit 1) and lists every gap when a component in design-system/components.json is not
 // complete: README, preview, gallery section, web class, States section, disabled rules, native
-// export; or when the native file or bundle.css has a component that no entry lists.
+// export; or when the native entry point or bundle.css has a component that no entry lists.
+// The native public API is what quiete_native.tsx re-exports; the code is in assets/Code/native/.
 // Usage: node scripts/check-coverage.js
 const fs = require('fs');
 const path = require('path');
@@ -8,7 +9,12 @@ const ds = path.join(__dirname, '..', 'design-system');
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const manifest = JSON.parse(read(path.join(ds, 'components.json')));
 const css = read(path.join(ds, 'components/bundle.css'));
-const native = read(path.join(ds, 'assets/Code/quiete_native.tsx'));
+const codeDir = path.join(ds, 'assets/Code');
+const entry = read(path.join(codeDir, 'quiete_native.tsx'));
+const nativeDir = path.join(codeDir, 'native');
+const nativeFiles = fs.readdirSync(nativeDir).filter((f) => /\.tsx?$/.test(f)).sort();
+// all the native sources in one string, each file's declarations kept whole, to read component props
+const native = nativeFiles.map((f) => read(path.join(nativeDir, f))).join('\n');
 const build = read(path.join(__dirname, 'build-preview.js'));
 const gallery = fs.existsSync(path.join(__dirname, '..', 'index.html')) ? read(path.join(__dirname, '..', 'index.html')) : '';
 const gaps = [];
@@ -21,8 +27,12 @@ const hasRule = (cls) => new RegExp('\\.' + esc(cls) + '(?![\\w-])').test(rules)
 const hasDisabledRule = (cls) => new RegExp('\\.' + esc(cls) + '(?![\\w-])[^{,]*(:disabled|\\[aria-disabled)').test(rules)
   || new RegExp('\\.' + esc(cls) + '[\\w-]*(?![\\w-])[^{,]*(:disabled|\\[aria-disabled)').test(rules);
 
-// native exports: "export function QXxx" or "export const QXxx"
-const nativeExports = [...native.matchAll(/^export (?:function|const) (Q[A-Z]\w*)/gm)].map((m) => m[1]);
+// native exports: the Q components re-exported (as values) by the entry point, "export { QXxx, … } from './native/…'"
+const nativeExports = [...entry.matchAll(/^export \{([^}]*)\} from '\.\/native\/[\w]+';/gm)]
+  .flatMap((m) => m[1].split(',').map((x) => x.trim()))
+  .filter((n) => /^Q[A-Z]\w*$/.test(n));
+// every one of them must be declared in native/
+for (const n of nativeExports) if (!new RegExp('^export (?:function|const) ' + n + '\\b', 'm').test(native)) gap('native', `quiete_native.tsx re-exports ${n} but no file in native/ declares it`);
 
 for (const c of manifest.components) {
   const dir = path.join(ds, 'components', c.folder);
@@ -41,7 +51,7 @@ for (const c of manifest.components) {
   }
   if (c.states.includes('disabled') && !hasDisabledRule(c.webClass)) gap(c.name, `bundle.css has no :disabled / [aria-disabled] rule for .${c.webClass}`);
   for (const n of c.native) {
-    if (!nativeExports.includes(n)) { gap(c.name, `quiete_native.tsx does not export ${n}`, true); continue; }
+    if (!nativeExports.includes(n)) { gap(c.name, `quiete_native.tsx does not re-export ${n}`, true); continue; }
     if (c.states.includes('disabled')) {
       // the props of the component: from its declaration to the end of its parameter list / first 40 lines
       const at = native.search(new RegExp('^export (?:function|const) ' + n + '\\b', 'm'));

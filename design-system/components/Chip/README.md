@@ -26,4 +26,4 @@ The chip is a clay pill for filters and multiple choices: when off it is raised 
 - Chips as action buttons: to act, use `Button`.
 - More than one row of chips without scrolling.
 
-**React Native**: `<QChip label="Upper body" on={on} onPress={toggle} disabled />` in `quiete_native.tsx` (the drop starts where the finger touched).
+**React Native**: `<QChip label="Upper body" on={on} onPress={toggle} disabled />` in `native/Chip.tsx` (the drop starts where the finger touched).

@@ -21,6 +21,7 @@
   },
   "files": [
     "design-system/assets/Code/quiete_native.tsx",
+    "design-system/assets/Code/native/",
     "design-system/assets/Code/quiete.tokens.js"
   ],
   "sideEffects": false,

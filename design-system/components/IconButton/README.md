@@ -23,4 +23,4 @@ The icon button is a 44px clay circle with one icon: add, remove, close. For an 
 **Don't**
 - Use it for an action that needs a word: that is the Button.
 
-**React Native**: `<QIconButton icon="plus" label="Aggiungi burrito" onPress={…} color={c.accentInk} flat disabled />` in `quiete_native.tsx`. `icon` is `'plus' | 'minus' | 'close' | 'check'` or `(color, size) => node`.
+**React Native**: `<QIconButton icon="plus" label="Aggiungi burrito" onPress={…} color={c.accentInk} flat disabled />` in `native/IconButton.tsx`. `icon` is `'plus' | 'minus' | 'close' | 'check'` or `(color, size) => node`.

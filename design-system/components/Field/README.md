@@ -34,7 +34,7 @@ The field is transparent with a soft 1.5px `line-field` border, `radius-md` corn
 - Don't use the placeholder as the label: it is only an example.
 - Don't signal an error with color alone: there is always text.
 
-**React Native**: `<QField label="Weight (kg)" value={w} onChangeText={setW} keyboardType="decimal-pad" />` in `quiete_native.tsx`. Inside `QCard` and `QSheet` the label already cuts the border with their color; on any other surface wrap it in `<QGround color={c.surface}>`.
+**React Native**: `<QField label="Weight (kg)" value={w} onChangeText={setW} keyboardType="decimal-pad" />` in `native/Field.tsx`. Inside `QCard` and `QSheet` the label already cuts the border with their color; on any other surface wrap it in `<QGround color={c.surface}>`.
 
 **Flutter** (frozen, no longer updated): `QField(label: 'Opening greeting', hint: 'Hi mum! Here is the list:')` in `quiete_widgets.dart`; wrap card contents in `QGround(color: c.surface, child: …)` so the label cuts the border with the card color.
 

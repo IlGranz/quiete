@@ -1,5 +1,5 @@
 {
-  "_about": "Guard for scripts/check-coverage.js. One entry per component: README folder in design-system/components/, gallery title (scripts/build-preview.js), web class (bundle.css), native exports (quiete_native.tsx), and the states the README must name (subset of normal, on, pressed, disabled, focus, error, loading, empty). nativeInternal and cssInternal list exports and classes that are not components.",
+  "_about": "Guard for scripts/check-coverage.js. One entry per component: README folder in design-system/components/, gallery title (scripts/build-preview.js), web class (bundle.css), native exports (re-exported by quiete_native.tsx from native/), and the states the README must name (subset of normal, on, pressed, disabled, focus, error, loading, empty). nativeInternal and cssInternal list exports and classes that are not components.",
   "nativeInternal": [
     "QClayInset",
     "QGround",

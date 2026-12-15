@@ -22,5 +22,5 @@ The skeleton holds the place of content that is still loading, so the screen doe
 **Don't**
 - Show it for more than a moment on local data, and never together with a spinner.
 
-**React Native**: `<QSkeleton rows={6} box />` in `quiete_native.tsx` (list rows; `box` for a single block).
+**React Native**: `<QSkeleton rows={6} box />` in `native/Skeleton.tsx` (list rows; `box` for a single block).
 

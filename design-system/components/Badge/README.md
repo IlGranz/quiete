@@ -22,4 +22,4 @@ The badge is a count on an icon: items on the list, unread notices.
 **Don't**
 - Put more than one on a screen element, or show a badge with 0.
 
-**React Native**: `<QBadge n={3}>{icon}</QBadge>` in `quiete_native.tsx` (the badge sits over the icon it wraps).
+**React Native**: `<QBadge n={3}>{icon}</QBadge>` in `native/Badge.tsx` (the badge sits over the icon it wraps).
