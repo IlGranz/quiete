@@ -2,6 +2,12 @@
 
 All notable changes to the React Native package. Each version is a Git tag (`vX.Y.Z`) that the apps install with `npm i github:IlGranz/quiete#vX.Y.Z`. The newest version comes first, and `npm run check` fails when it differs from `version` in `package.json`.
 
+## 0.6.0 - 2026-12-15
+
+- New `QMascot`: shows one pose or illustration from `design-system/assets/Mascots/`.
+- `QEmpty`: optional `illustration` and `illustrationWidth` props; calls without them are unchanged.
+- The family artwork (poses, empty-state illustrations, icons, motion frames) is in `design-system/assets/Mascots/`. The package ships poses, illustrations and moments; import one image with `quiete/assets/Mascots/<family>/<file>.png`.
+
 ## 0.5.4 - 2026-12-15
 
 - Choice controls (chip, check box, check row): no border, a stronger lifted shadow.
