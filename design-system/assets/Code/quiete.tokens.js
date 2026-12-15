@@ -34,6 +34,7 @@ export const quiete = {
       "scrim": "rgba(38, 35, 30, 0.32)",
       "shadowClay": "0 10px 24px rgba(92, 72, 40, 0.14), 0 2px 4px rgba(92, 72, 40, 0.06), inset 0 2px 3px rgba(255, 255, 255, 0.9), inset 0 -6px 12px rgba(120, 95, 60, 0.12)",
       "shadowClaySm": "0 4px 10px rgba(92, 72, 40, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.9), inset 0 -3px 6px rgba(120, 95, 60, 0.1)",
+      "shadowClayLift": "0 8px 16px rgba(92, 72, 40, 0.24), 0 2px 4px rgba(92, 72, 40, 0.14), inset 0 2px 2px rgba(255, 255, 255, 0.95), inset 0 -4px 7px rgba(120, 95, 60, 0.16)",
       "shadowClayAccent": "0 10px 20px rgba(79, 107, 69, 0.3), inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -5px 8px rgba(30, 45, 25, 0.35)",
       "shadowClayPressed": "inset 0 3px 8px rgba(92, 72, 40, 0.18), inset 0 -1px 2px rgba(255, 255, 255, 0.7)",
       "shadowFloat": "0 2px 6px rgba(92, 72, 40, 0.06), 0 18px 48px rgba(92, 72, 40, 0.16)"
@@ -62,6 +63,7 @@ export const quiete = {
       "scrim": "rgba(0, 0, 0, 0.6)",
       "shadowClay": "0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.1), inset 0 -6px 12px rgba(0, 0, 0, 0.45)",
       "shadowClaySm": "0 6px 14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1), inset 0 -3px 6px rgba(0, 0, 0, 0.4)",
+      "shadowClayLift": "0 9px 18px rgba(0, 0, 0, 0.75), 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 -3px 5px rgba(0, 0, 0, 0.35)",
       "shadowClayAccent": "0 10px 24px rgba(240, 207, 76, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.55), inset 0 -5px 8px rgba(140, 100, 0, 0.35)",
       "shadowClayPressed": "inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.06)",
       "shadowFloat": "0 12px 40px rgba(0, 0, 0, 0.6)"
@@ -90,6 +92,7 @@ export const quiete = {
       "scrim": "rgba(0, 0, 0, 0.6)",
       "shadowClay": "0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(220, 240, 255, 0.1), inset 0 -6px 12px rgba(0, 0, 0, 0.45)",
       "shadowClaySm": "0 6px 14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(220, 240, 255, 0.1), inset 0 -3px 6px rgba(0, 0, 0, 0.4)",
+      "shadowClayLift": "0 9px 18px rgba(0, 0, 0, 0.75), 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(220, 240, 255, 0.3), inset 0 -3px 5px rgba(0, 0, 0, 0.35)",
       "shadowClayAccent": "0 10px 24px rgba(120, 194, 245, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.5), inset 0 -5px 8px rgba(20, 80, 140, 0.35)",
       "shadowClayPressed": "inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(220, 240, 255, 0.06)",
       "shadowFloat": "0 12px 40px rgba(0, 0, 0, 0.6)"
@@ -118,6 +121,7 @@ export const quiete = {
       "scrim": "rgba(0, 0, 0, 0.6)",
       "shadowClay": "0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(220, 255, 250, 0.08), inset 0 -6px 12px rgba(0, 0, 0, 0.45)",
       "shadowClaySm": "0 6px 14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(220, 255, 250, 0.08), inset 0 -3px 6px rgba(0, 0, 0, 0.4)",
+      "shadowClayLift": "0 9px 18px rgba(0, 0, 0, 0.75), 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(220, 255, 250, 0.28), inset 0 -3px 5px rgba(0, 0, 0, 0.35)",
       "shadowClayAccent": "0 10px 24px rgba(79, 209, 192, 0.3), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -5px 8px rgba(10, 90, 80, 0.4)",
       "shadowClayPressed": "inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(220, 255, 250, 0.06)",
       "shadowFloat": "0 12px 40px rgba(0, 0, 0, 0.6)"

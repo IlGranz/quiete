@@ -6,12 +6,12 @@ The check is a small clay box for ticking things off: a shopping-list item, a do
 
 **Strike** (`q-strike`): a 2px line in the text color drawn left to right across the title and the value, at 55% of the text height, in `dur-slow` · `ease-soft`, while the text turns `ink-muted`. Add `q-checkrow--strike` to the row to use it (a shopping list: ticked = bought). Without it the text keeps its color; mute it yourself when the screen needs it (a pantry list in Pasti e spesa: ticked = missing, so the rows that are *not* ticked are muted). Native: `muted` sets it, and it defaults to on when the row is struck. `q-strike` also works on any inline text; add `is-on` to draw the line.
 
-**Choice style**: the box shares one definition with the Chip in `bundle.css`: background `surface` and a `border-control` `line-strong` border when off; `accent-soft` and the same border width in `accent-soft` when on (nothing moves); `shadow-clay-sm` when off, `shadow-clay-pressed` when on; `ink` when off, `accent-ink` when on. Disabled: opacity 0.4, no shadow, no touches. On native, the helper `qChoice(c, on)` returns `{ box, clay, ink }` and QChip and QCheck both read it.
+**Choice style**: the box shares one definition with the Chip in `bundle.css`: background `surface` with no border when off; `accent-soft` when on; `shadow-clay-lift` when off, `shadow-clay-pressed` when on; `ink` when off, `accent-ink` when on. Disabled: opacity 0.4, no shadow, no touches. On native, the helper `qChoice(c, on)` returns `{ box, clay, ink }` and QChip and QCheck both read it.
 
 **What you provide**: the label (also the `aria-label` of the box), the state, what the tick means in the screen, and `q-checkrow--strike` if the done items should be struck through.
 
 **States**
-- normal: the choice style, off: a 28px box on `surface` with a `line-strong` border, raised, no tick.
+- normal: the choice style, off: a 28px box on `surface`, no border, raised with `shadow-clay-lift`, no tick.
 - on: the choice style, on: `accent-soft`, sunken, with the `accent-ink` tick scaled in; in a row the text mutes, or is struck through with `--strike`.
 - pressed: the box squashes to 0.94; the row squashes to 0.99×0.97.
 - disabled: opacity 0.4, no shadow, no touches (`:disabled` or `aria-disabled="true"`).

@@ -202,25 +202,23 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-field.is-error .q-field__help { color: var(--danger); }
 
 /* ---------- Choice style (chip, check) ----------
-   ONE look for every choice control: off is raised on `surface` with a `line-strong` border;
-   on is sunken, `accent-soft` and `accent-ink`. The border keeps its width in both states, so
-   nothing moves. Change it here and the chip and the check change together. Disabled: opacity .4,
+   ONE look for every choice control: off is raised on `surface` with a strong shadow
+   (`shadow-clay-lift`) and no border, so it looks lifted off the screen; on is sunken,
+   `accent-soft` and `accent-ink`. Nothing changes size between the states. Change it here and the chip and the check change together. Disabled: opacity .4,
    no shadow, no touches. */
 .q-chip, .q-check {
   background: var(--surface);
-  border: var(--border-control) solid var(--line-strong);
-  box-shadow: var(--shadow-clay-sm);
+  border: 0;
+  box-shadow: var(--shadow-clay-lift);
   color: var(--ink);
   transition:
     transform var(--dur-base) var(--ease-settle),
     box-shadow var(--dur-slow) var(--ease-soft),
     background-color var(--dur-slow) var(--ease-soft),
-    border-color var(--dur-slow) var(--ease-soft),
     color var(--dur-slow) var(--ease-soft);
 }
 .q-chip.is-on,
 .q-check.is-on, .q-check[aria-checked="true"], .q-checkrow__main[aria-checked="true"] .q-check {
-  border-color: var(--accent-soft);
   box-shadow: var(--shadow-clay-pressed);
   color: var(--accent-ink);
 }
@@ -229,7 +227,7 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-check:disabled, .q-check[aria-disabled="true"] { opacity: 0.4; box-shadow: none; pointer-events: none; }
 
 /* ---------- Chip (with Drop) ----------
-   The hit area reaches 44px with an invisible ::after (2px above and below the 40px pill, plus the border). */
+   The hit area reaches 44px with an invisible ::after (2px above and below the 40px pill). */
 .q-chip {
   position: relative;
   isolation: isolate;
@@ -252,7 +250,7 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
   clip-path: circle(0% at var(--x, 50%) var(--y, 50%));
   transition: clip-path var(--dur-slow) var(--ease-soft);
 }
-.q-chip::after { content: ""; position: absolute; inset: calc(-2px - var(--border-control)) 0; } /* the border is outside the box it is placed in */
+.q-chip::after { content: ""; position: absolute; inset: -2px 0; }
 .q-chip.is-on::before { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
 .q-chip__check { width: 0; height: 16px; overflow: hidden; transition: width var(--dur-base) var(--ease-soft); color: var(--accent-ink); }
 .q-chip.is-on .q-chip__check { width: 16px; }
@@ -273,7 +271,7 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
-.q-check::before { content: ""; position: absolute; inset: calc(-8px - var(--border-control)); } /* hit area of 44px */
+.q-check::before { content: ""; position: absolute; inset: -8px; } /* hit area of 44px */
 .q-check:active { transform: scale(0.94); }
 .q-check svg { width: 18px; height: 18px; opacity: 0; transform: scale(0.4); transition: opacity var(--dur-base) var(--ease-settle), transform var(--dur-base) var(--ease-settle); }
 .q-check.is-on svg, .q-check[aria-checked="true"] svg, .q-checkrow__main[aria-checked="true"] .q-check svg { opacity: 1; transform: none; }
