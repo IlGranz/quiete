@@ -27,6 +27,6 @@ The loading button shows the whole life of an action in one place: its label shr
 - Don't use it for loading a whole screen whose shape you know: use the skeleton.
 - Don't block the rest of the screen while it runs.
 
-**React Native**: `<QLoadingButton label="Save workout" doneText="Saved" onPress={save} />` in `native/LoadingButton.tsx` (`onPress` returns a Promise).
+**React Native**: `<QLoadingButton label="Save workout" doneText="Saved" onPress={save} />` in `native/LoadingButton.tsx` (`onPress` returns a Promise). Haptics: `pressHaptic` and `successHaptic` (a `QHaptic` or `null`; default medium, light with `soft`, and success); use `successHaptic="light"` for a routine task such as a sync.
 
 **Flutter** (frozen, no longer updated): `QMorphButton(label: 'Save workout', doneText: 'Saved', onPressed: save)`.

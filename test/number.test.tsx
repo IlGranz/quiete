@@ -1,6 +1,6 @@
-import { act, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
-import { QHapticTester, QNumber, qHaptic, qHapticKinds } from 'quiete';
+import { QHapticTester, QLoadingButton, QNumber, qHaptic, qHapticKinds } from 'quiete';
 import { qHapticReset } from '../design-system/assets/Code/native/haptics';
 import { renderQ } from './helpers';
 
@@ -56,5 +56,23 @@ describe('haptics', () => {
   it('QHapticTester is silent when the provider turns haptics off', async () => {
     await renderQ(<QHapticTester kinds={['medium']} />, 'recipes', false);
     expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+});
+
+describe('QLoadingButton haptics', () => {
+  beforeEach(() => { qHapticReset(); jest.clearAllMocks(); });
+  it('plays the success haptic by default', async () => {
+    await renderQ(<QLoadingButton label="Salva" onPress={() => Promise.resolve()} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Salva' }));
+    await act(async () => { await Promise.resolve(); });
+    expect(Haptics.notificationAsync).toHaveBeenCalledWith('success');
+  });
+  it('plays the one asked for with pressHaptic and successHaptic', async () => {
+    await renderQ(<QLoadingButton label="Invia" successHaptic="light" pressHaptic={null} onPress={() => Promise.resolve()} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Invia' }));
+    await act(async () => { await Promise.resolve(); });
+    expect(Haptics.notificationAsync).not.toHaveBeenCalled();
+    expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
+    expect(Haptics.impactAsync).toHaveBeenCalledWith('light');
   });
 });
