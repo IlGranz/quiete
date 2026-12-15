@@ -15,10 +15,58 @@ const comps = [
   ['Toast', 'Toast'], ['Breathe loader', 'Breathe'], ['Motion', 'Motion'], ['Blur stack', 'BlurStack'],
   ['Finish wave', 'FinishWave'], ['Halo', 'Halo'], ['Empty state', 'Empty'], ['Skeleton', 'Skeleton'],
 ];
-const sections = comps.map(([title, c]) => {
+// What each component is for and when to use it (shown above its live preview).
+const info = {
+  Button: ['The main way to ask for something: save, start, send.', 'One primary per screen, at the bottom within thumb reach. Use soft or ghost for the other actions.'],
+  LoadingButton: ['A button that shows its own progress, success and error.', 'Any action that takes time (sync, save, send), so you never need a separate spinner or dialog.'],
+  DeleteButton: ['A destructive action that asks for confirmation in place.', 'Deleting one item: the first tap arms it, the second confirms. No dialog needed.'],
+  IconButton: ['A 44px round button with a single icon.', 'Add, remove, close in a row or a card. If the action needs a word, use a Button.'],
+  Field: ['The text input, with the label that rises on focus.', 'Any typed value: names, notes, links. It is the only flat element on purpose, so it is clear where you type.'],
+  Chip: ['A pill for filters and multiple choices.', 'Filtering a list or picking several options. For a single choice among a few views, use the Segment.'],
+  Check: ['A small box to tick things off, with a full row version.', 'Shopping list items, done sets, tasks.'],
+  Stepper: ['Changes a number by steps with minus and plus.', 'Servings, sets, quantities. Clamped between a min and a max.'],
+  Switch: ['Turns a setting on or off immediately.', 'Settings that apply at once, with no Save button.'],
+  Segment: ['Switches between two to four views of the same content.', 'Day / Week, Recipes / Plan. Not for navigating between screens: that is the Tab bar.'],
+  TabBar: ['The bottom navigation between the app’s main screens.', 'Three to five top-level destinations, always visible on the main screens.'],
+  TopBar: ['Floating title, back button and one action over the page.', 'At the top of every screen: title only on tab screens, with a back button on inner ones.'],
+  ThemeSwitch: ['Changes the whole app theme with a circular reveal.', 'Only where more than one theme is shown (like this page). An app normally keeps one theme.'],
+  Card: ['The clay cushion that holds a piece of content.', 'Group related content; tint it warm, cool or accent to tell types apart. Make it tappable to open details.'],
+  Label: ['A short uppercase heading over a group of rows.', 'Naming sections of a list: Oggi, Dispensa.'],
+  Badge: ['A count on an icon.', 'Items on the list, unread notices. Hidden at 0, shows 99+ above 99.'],
+  Empty: ['What a list or screen shows when it has nothing yet.', 'First use and empty results: say what is missing, kindly, and offer the next step.'],
+  Skeleton: ['A placeholder that holds the space of content still loading.', 'Lists and cards while data arrives, so the screen does not jump. Prefer it to a spinner.'],
+  BottomSheet: ['A short task that rises from the bottom edge.', 'Quick forms and pickers that should not leave the screen. Drag down or tap outside to close.'],
+  Toast: ['Confirms an action and offers Undo, then leaves on its own.', 'After something was done or removed. Not for errors that need a decision.'],
+  Breathe: ['The Quiete loader: a calm breathing cloud of particles.', 'Whenever something loads: screens, sections, inside the loading button.'],
+  Motion: ['The signature moves, live: Breath, Expand, Milestone, Page.', 'A reference for how things enter, open and finish. Use the shared durations and curves.'],
+  BlurStack: ['Shows the last few additions and makes each one feel physical.', 'Logging repeated things like sets or products added to a list.'],
+  FinishWave: ['The one loud moment: a wave that closes something big.', 'End of a workout, a finished week, a completed plan. Once per flow.'],
+  Halo: ['A quiet glow around a card whose task is complete.', 'Every set of an exercise checked, every item done. Not a celebration: that is the Finish wave.'],
+};
+// Categories in the page menu: [id, name, one line, [folders]].
+const cats = [
+  ['actions', 'Actions', 'Buttons you press to do something.', ['Button', 'LoadingButton', 'DeleteButton', 'IconButton']],
+  ['input', 'Input and choices', 'Typing, ticking and choosing values.', ['Field', 'Chip', 'Check', 'Stepper', 'Switch', 'Segment']],
+  ['navigation', 'Navigation', 'Moving around the app and changing theme.', ['TabBar', 'TopBar', 'ThemeSwitch']],
+  ['content', 'Content', 'Holding and labelling what the app shows.', ['Card', 'Label', 'Badge', 'Empty', 'Skeleton']],
+  ['feedback', 'Overlays and feedback', 'Short tasks and confirmations on top of a screen.', ['BottomSheet', 'Toast']],
+  ['motion', 'Motion and loading', 'Loaders and the moments that celebrate.', ['Breathe', 'Motion', 'BlurStack', 'FinishWave', 'Halo']],
+];
+const titleOf = Object.fromEntries(comps.map(([t, c]) => [c, t]));
+for (const [, c] of comps) if (!cats.some((k) => k[3].includes(c)) || !info[c]) throw new Error('Missing category or info for ' + c);
+const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const card = (c) => {
   const html = fs.readFileSync(path.join(proj, 'components', c, 'preview.html'), 'utf8').split('\n').slice(1).join('\n');
-  return `<section class="pv-sec"><h2 class="pv-h">${title}</h2><div class="pv-box">${html}</div></section>`;
-}).join('\n');
+  return `<section class="pv-sec" id="c-${c}"><h2 class="pv-h">${titleOf[c]}</h2>
+<dl class="pv-info"><div><dt>What it is for</dt><dd>${esc(info[c][0])}</dd></div><div><dt>When to use it</dt><dd>${esc(info[c][1])}</dd></div></dl>
+<div class="pv-box">${html}</div></section>`;
+};
+// Each category is kept in a <template> and mounted when chosen, so components that measure
+// themselves (segment, tab bar, top bar, sheet) always start visible.
+const templates = cats.map(([id, name, line, list]) =>
+  `<template id="t-${id}"><header class="pv-cathead"><h1>${name}</h1><p>${line}</p></header>${list.map(card).join('\n')}</template>`).join('\n');
+const menu = cats.map(([id, name, , list]) =>
+  `<a class="pv-tab" href="#${id}" data-cat="${id}"><span>${name}</span><small>${list.length}</small></a>`).join('\n');
 // Move @import lines to the top: they are only valid at the start of a stylesheet.
 const all = (css + '\n' + bundle);
 const imports = [...new Set(all.match(/@import\s+url\([^)]*\)[^;]*;/g) || [])].join('\n');
@@ -29,18 +77,51 @@ const page = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiete — interactive preview</title>
+<meta name="description" content="Quiete, the design system of Recipes, Gym and Health: every component, live, in every theme.">
+<meta property="og:image" content="design-system/assets/Banner/quiete-banner.png">
 <style>
 ${imports}
 ${body}
 /* Preview page chrome */
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
-.pv-top { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.pv-top { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .pv-title { margin: 0; font: 800 24px/28px var(--font-sans); letter-spacing: -0.02em; }
 .pv-themes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.pv-main { max-width: 980px; margin: 0 auto; padding: 8px 24px 64px; }
-.pv-sec { margin-top: 32px; }
+.pv-hero { max-width: 1160px; margin: 0 auto; padding: 24px 24px 0; }
+.pv-hero picture, .pv-hero img { display: block; width: 100%; height: auto; }
+.pv-hero { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; align-items: center; }
+.pv-hero p { margin: 0; }
+.pv-hero img { aspect-ratio: 2172 / 724; border-radius: var(--radius-xl); box-shadow: var(--shadow-clay); background: #f4ede3; }
+.pv-hero p { color: var(--ink-muted); font: 500 15px/22px var(--font-sans); }
+.pv-layout { max-width: 1160px; margin: 0 auto; padding: 24px 24px 64px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start; }
+.pv-menu { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 6px; }
+.pv-tab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; min-height: 44px; box-sizing: border-box; border-radius: var(--radius-full); color: var(--ink); text-decoration: none; font: 600 14px/20px var(--font-sans); background: var(--surface); box-shadow: var(--shadow-clay-sm); }
+.pv-tab small { color: var(--ink-muted); font: 600 12px/16px var(--font-sans); font-variant-numeric: tabular-nums; }
+.pv-tab.is-on { background: var(--accent-soft); color: var(--accent-ink); box-shadow: var(--shadow-clay-pressed); }
+.pv-tab.is-on small { color: inherit; }
+.pv-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pv-main { min-width: 0; }
+.pv-cathead h1 { margin: 0; font: 800 28px/34px var(--font-sans); letter-spacing: -0.02em; }
+.pv-cathead p { margin: 4px 0 0; color: var(--ink-muted); font: 500 15px/22px var(--font-sans); }
+.pv-sec { margin-top: 32px; scroll-margin-top: 90px; }
 .pv-h { margin: 0 0 8px; font: 700 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+.pv-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0 0 12px; }
+.pv-info div { margin: 0; }
+.pv-info dt { font: 700 12px/16px var(--font-sans); color: var(--accent-ink); }
+.pv-info dd { margin: 2px 0 0; font: 500 14px/20px var(--font-sans); color: var(--ink); }
 .pv-box { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-clay-pressed); }
+@media (max-width: 800px) {
+  .pv-top { position: static; padding: 12px 16px; }
+  .pv-hero { padding: 16px 16px 0; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .pv-hero img { border-radius: var(--radius-lg); }
+  .pv-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px 16px 48px; }
+  .pv-menu { position: sticky; top: 0; z-index: 5; flex-direction: row; overflow-x: auto; gap: 8px; margin: 0 -16px; padding: 8px 16px; background: var(--bg); scrollbar-width: none; }
+  .pv-menu::-webkit-scrollbar { display: none; }
+  .pv-tab { flex: none; white-space: nowrap; }
+  .pv-tab small { display: none; }
+  .pv-info { grid-template-columns: minmax(0, 1fr); }
+  .pv-sec { scroll-margin-top: 70px; }
+}
 </style>
 <script>
 ${js}
@@ -60,9 +141,20 @@ ${js}
     </button>
   </div>
 </header>
-<main class="pv-main">
-${sections}
-</main>
+<div class="pv-hero">
+  <picture>
+    <source srcset="design-system/assets/Banner/quiete-banner.webp" type="image/webp">
+    <img src="design-system/assets/Banner/quiete-banner.png" width="2172" height="724" alt="The four Quiete mascots in clay: the Recipes basket with a carrot and a tomato, the blue Quiete pebble, the Gym stack of weights and the green Health heart, all smiling.">
+  </picture>
+  <p>One typeface, one spacing and radius scale, one set of moves and a clay material. Each app keeps its own fixed color theme: pick one above and every component below follows. Choose a category to see what each component is for and when to use it.</p>
+</div>
+<div class="pv-layout">
+  <nav class="pv-menu" id="pv-menu" aria-label="Component categories">
+${menu}
+  </nav>
+  <main class="pv-main" id="pv-main"></main>
+</div>
+${templates}
 <script>
   // Theme chips use the circular reveal of Quiete.theme(); the round switch cycles Recipes / Gym.
   (function () {
@@ -79,6 +171,42 @@ ${sections}
       if (b) Quiete.theme(b.getAttribute('data-t'), b);
     });
     document.documentElement.addEventListener('q-theme', function (e) { mark(e.detail.theme); });
+  })();
+  // Category menu: the hash picks the category (#actions, #input, ...); #c-Name scrolls to a component.
+  (function () {
+    var main = document.getElementById('pv-main');
+    var tabs = document.querySelectorAll('.pv-tab');
+    var first = tabs[0].getAttribute('data-cat');
+    var current = '';
+    function show(id, focus) {
+      if (!document.getElementById('t-' + id)) id = first;
+      if (id !== current) {
+        current = id;
+        main.innerHTML = '';
+        main.appendChild(document.getElementById('t-' + id).content.cloneNode(true));
+        Quiete.mount(main);
+        tabs.forEach(function (t) {
+          var on = t.getAttribute('data-cat') === id;
+          t.classList.toggle('is-on', on);
+          if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+          if (on && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'center' });
+        });
+      }
+      if (focus) {
+        var el = document.getElementById(focus);
+        if (el) el.scrollIntoView();
+      }
+    }
+    function route() {
+      var h = decodeURIComponent(location.hash.slice(1));
+      if (h.indexOf('c-') === 0) {
+        var target = '';
+        document.querySelectorAll('template').forEach(function (t) { if (t.content.getElementById(h)) target = t.id.slice(2); });
+        show(target || first, h);
+      } else show(h || first);
+    }
+    window.addEventListener('hashchange', function () { var was = current; route(); if (current !== was) window.scrollTo(0, document.querySelector('.pv-layout').offsetTop - 80); });
+    route();
   })();
 </script>
 </body>
