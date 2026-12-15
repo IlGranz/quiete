@@ -1,0 +1,10 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["jest"]
+  },
+  "include": ["design-system/assets/Code/**/*.ts", "design-system/assets/Code/**/*.tsx", "test/**/*.ts", "test/**/*.tsx"]
+}
