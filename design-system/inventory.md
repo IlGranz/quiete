@@ -22,7 +22,7 @@ Sources:
 | Check row | whole row 44px+, divider | `RigaSpunta`: whole row, 56px, divider | — | **missing** | `QCheckRow` / `.q-checkrow` |
 | Strike-through on tick | 2px line at 55%, left to right, text to secondary | `Barratura`, same | — | **missing** | `QStrike`, the `strike` option of the check row |
 | Selected look of a choice | chip: accent fill + accent border | box, chip and tick all accent-soft + pressed + accent-ink | tick: same | chip only, written inside the chip | **one style**, `qChoice` / one CSS rule for `.q-chip` and `.q-check` |
-| Off look of a choice | 1.5px border | box: 1.5px line-field; sheet chips: 1px line-strong added by the app | tick: no border | chip: no border, nearly invisible on surface-raised | `qChoice`: 1.5px (`border-control`) line-strong, as the README asks for bordered controls |
+| Off look of a choice | 1.5px border | box: 1.5px line-field; sheet chips: 1px line-strong added by the app | tick: no border | chip: no border, nearly invisible on surface-raised | `qChoice`: no border, strong `shadow-clay-lift` (0.5.4; before it was a 1.5px line-strong border) |
 | Icon button | 44px | `TastoIcona` 44px, raised or flat | `SmallBtn` 36px, `ArrowButton` 40px; disabled = opacity 0.4, no clay | **missing** | `QIconButton` / `.q-iconbtn`, 44px, `flat`, disabled |
 | Count badge | tab badge | `IconaConNumero` on the Lista tab | — | **missing** | `QBadge` / `.q-badge` |
 | Group label | — | `Etichetta` | `SectionTitle` | type class only | `QLabel` (spacing stays with the screen) |

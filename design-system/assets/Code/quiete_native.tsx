@@ -111,7 +111,7 @@ export type QColors = {
   accent: string; onAccent: string; accentInk: string; accentSoft: string;
   tintWarm: string; tintCool: string; focus: string;
   success: string; warning: string; danger: string; scrim: string;
-  shadowClay: string; shadowClaySm: string; shadowClayAccent: string; shadowClayPressed: string; shadowFloat: string;
+  shadowClay: string; shadowClaySm: string; shadowClayLift: string; shadowClayAccent: string; shadowClayPressed: string; shadowFloat: string;
 };
 
 export const qTokens = quiete as unknown as {
@@ -491,15 +491,14 @@ export function QHalo({ on, radius = R.lg, strength = 1, children, style }: {
 /* ---------------------------------------------------------------- Choice style */
 
 /** The one look of a choice control: the chip, the check box and any done tick read it from here, so
- *  changing it changes all of them. Off it is raised (`shadow-clay-sm`) on `surface` with a
- *  `line-strong` border (Quiete: "other controls with a border use line-strong"); on it sinks
- *  (`shadow-clay-pressed`) on `accent-soft`, the border takes the fill's color and the ink turns
- *  `accent-ink`: several signals, not color alone. The border keeps its width (`border-control`) in
- *  both states, so nothing moves. */
+ *  changing it changes all of them. Off it is raised on `surface` with the strong
+ *  `shadow-clay-lift` and no border, so it looks lifted off the screen; on it sinks
+ *  (`shadow-clay-pressed`) on `accent-soft` and the ink turns `accent-ink`: several signals, not
+ *  color alone. Nothing changes size between the states. */
 export function qChoice(c: QColors, on: boolean) {
   return {
-    box: { backgroundColor: on ? c.accentSoft : c.surface, borderWidth: B.control, borderColor: on ? c.accentSoft : c.lineStrong } as ViewStyle,
-    clay: qClay(on ? c.shadowClayPressed : c.shadowClaySm),
+    box: { backgroundColor: on ? c.accentSoft : c.surface } as ViewStyle,
+    clay: qClay(on ? c.shadowClayPressed : c.shadowClayLift),
     ink: on ? c.accentInk : c.ink,
   };
 }
@@ -509,7 +508,7 @@ const DISABLED: ViewStyle = { opacity: 0.4 };
 /* ---------------------------------------------------------------- Chip */
 
 /** A filter or a choice. Its look comes from qChoice; on, accent-soft spreads like a drop from
- *  where the finger touched while the border turns with it. Drawn 40px tall, touchable on 44px.
+ *  where the finger touched. Drawn 40px tall, touchable on 44px.
  *  A long label wraps inside the chip instead of being cut. */
 export function QChip({ label, on, onPress, disabled }: { label: string; on: boolean; onPress: () => void; disabled?: boolean }) {
   const { c, reduce } = useQ();
@@ -523,7 +522,6 @@ export function QChip({ label, on, onPress, disabled }: { label: string; on: boo
   const x = at?.x ?? size.w / 2, y = at?.y ?? size.h / 2;
   const reach = Math.hypot(Math.max(x, size.w - x), Math.max(y, size.h - y)) * 1.1;
   const drop = useAnimatedStyle(() => ({ transform: [{ scale: v.value }] }));
-  const edge = useAnimatedStyle(() => ({ borderColor: interpolateColor(v.value, [0, 1], [off.box.borderColor as string, sel.box.borderColor as string]) }));
   const check = useAnimatedStyle(() => ({ width: 16 * v.value, marginRight: 6 * v.value }));
   return (
     <QPressable
@@ -535,9 +533,8 @@ export function QChip({ label, on, onPress, disabled }: { label: string; on: boo
       accessibilityLabel={label}
       frame={{ alignSelf: 'flex-start', maxWidth: '100%' }}
       style={[
-        { minHeight: 40, paddingHorizontal: S[4], borderRadius: R.full, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', backgroundColor: off.box.backgroundColor, borderWidth: B.control },
+        { minHeight: 40, paddingHorizontal: S[4], borderRadius: R.full, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', backgroundColor: off.box.backgroundColor },
         disabled ? DISABLED : look.clay.outer,
-        edge,
       ]}
     >
       <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} />
@@ -549,7 +546,7 @@ export function QChip({ label, on, onPress, disabled }: { label: string; on: boo
       <Animated.View style={[{ height: 16, overflow: 'hidden' }, check]}>
         <DrawnCheck color={sel.ink} size={16} progress={1} />
       </Animated.View>
-      <Text style={[qText.callout, qFont('600'), { flexShrink: 1, fontSize: 14, lineHeight: 20, paddingVertical: S[2] - B.control, color: look.ink }]}>{label}</Text>
+      <Text style={[qText.callout, qFont('600'), { flexShrink: 1, fontSize: 14, lineHeight: 20, paddingVertical: S[2], color: look.ink }]}>{label}</Text>
     </QPressable>
   );
 }
