@@ -1,6 +1,6 @@
 {
   "name": "quiete",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "description": "Quiete design system: React Native (Expo) components and design tokens",
   "license": "MIT",
   "private": true,
@@ -18,12 +18,19 @@
   "exports": {
     ".": "./design-system/assets/Code/quiete_native.tsx",
     "./tokens": "./design-system/assets/Code/quiete.tokens.js",
+    "./assets/*": "./design-system/assets/*",
     "./package.json": "./package.json"
   },
   "files": [
     "design-system/assets/Code/quiete_native.tsx",
     "design-system/assets/Code/native/",
-    "design-system/assets/Code/quiete.tokens.js"
+    "design-system/assets/Code/quiete.tokens.js",
+    "design-system/assets/Mascots/quiete/",
+    "design-system/assets/Mascots/meals/",
+    "design-system/assets/Mascots/gym/",
+    "design-system/assets/Mascots/health/",
+    "design-system/assets/Mascots/empty/",
+    "design-system/assets/Mascots/moments/"
   ],
   "sideEffects": false,
   "peerDependencies": {

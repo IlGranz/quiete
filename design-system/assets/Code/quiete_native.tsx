@@ -20,6 +20,7 @@
 //   QBlurStack      the last few additions; new cards fly out of the add button
 //   QFinishWave     the one loud moment: an iridescent wave and a dark frosted haze
 //   QBreathe        the particle loader
+//   QMascot         a family mascot or an illustration (QEmpty takes one as `illustration`)
 //
 // Dependencies (install with `npx expo install`): react-native-reanimated (with
 // react-native-worklets), @shopify/react-native-skia, expo-blur, expo-haptics,
@@ -51,6 +52,7 @@ export { QStepper } from './native/Stepper';
 export { QBadge } from './native/Badge';
 export { QLabel } from './native/Label';
 export { QEmpty } from './native/Empty';
+export { QMascot } from './native/Mascot';
 export { QSkeleton } from './native/Skeleton';
 export { QSwitch } from './native/Switch';
 export { QToast } from './native/Toast';

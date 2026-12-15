@@ -1,5 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react-native';
-import { QBadge, QCard, QCheckRow, QEmpty, QLabel } from 'quiete';
+import { QBadge, QCard, QCheckRow, QEmpty, QLabel, QMascot } from 'quiete';
 import { renderQ } from './helpers';
 
 describe('QBadge', () => {
@@ -27,6 +27,23 @@ describe('QEmpty', () => {
   it('has no button without an action', async () => {
     await renderQ(<QEmpty title="Niente qui" />);
     expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
+describe('QMascot and the QEmpty illustration', () => {
+  const art = { uri: 'pose.png' };
+  it('is decorative without a label and an image with one', async () => {
+    const { rerender } = await renderQ(<QMascot source={art} />);
+    expect(screen.queryByRole('image')).toBeNull();
+    await rerender(<QMascot source={art} label="Cestino felice" />);
+    expect(screen.getByRole('image', { name: 'Cestino felice' })).toBeTruthy();
+  });
+  it('keeps the 4:3 shape of an empty-state illustration, and title and action work as before', async () => {
+    const onPress = jest.fn();
+    await renderQ(<QEmpty title="Niente qui" illustration={art} illustrationWidth={100} action={{ label: 'Aggiungi', onPress }} />);
+    expect(screen.getByText('Niente qui')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Aggiungi' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 });
 

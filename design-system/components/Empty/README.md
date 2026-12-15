@@ -4,7 +4,7 @@ The empty state fills a list or a screen that has nothing in it yet. It says wha
 
 **Copy**: kind, and with an action: "Nessuna ricetta ancora. Aggiungi la prima." The button starts with a verb: "Aggiungi una ricetta". No exclamation marks, no blame.
 
-**What you provide**: the title, one line of text, and the action (if there is one that makes sense).
+**What you provide**: the title, one line of text, and the action (if there is one that makes sense). Optionally an illustration: a 4:3 PNG from `assets/Mascots/empty/`, decorative, 12 dp above the title, never cropped or tinted.
 
 **States**
 - normal: a centered title, text and an optional button.
@@ -22,5 +22,5 @@ The empty state fills a list or a screen that has nothing in it yet. It says wha
 **Don't**
 - Use it for an error or while loading: errors go in a Toast, loading is the Skeleton.
 
-**React Native**: `<QEmpty title="Nessuna ricetta ancora" text="Aggiungi la prima." action={{ label: 'Aggiungi una ricetta', onPress }} />` in `native/Empty.tsx`.
+**React Native**: `<QEmpty title="Nessuna ricetta ancora" text="Aggiungi la prima." action={{ label: 'Aggiungi una ricetta', onPress }} />` in `native/Empty.tsx`. With an illustration: `<QEmpty illustration={require('quiete/assets/Mascots/empty/meals-spesa.png')} illustrationWidth={148} title=… />`. The mascot alone is `QMascot` (`native/Mascot.tsx`): `source`, `size` (width, dp), `ratio`, optional `label`. Import the one image you need, so the app bundles only its own family.
 
