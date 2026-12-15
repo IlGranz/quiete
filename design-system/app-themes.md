@@ -9,7 +9,7 @@ Each app has **one fixed theme**. Token names are the same in every app: only th
 | `recipes` | Recipes, shopping list | Natural, light, warm: oat, sage, terracotta | `#f5f1e8` | `#4f6b45` sage |
 | `gym-yellow` | Gym | Dark and focused, yellow energy | `#0c0c0d` | `#f0cf4c` sun |
 | `gym-blue` | Gym (variant) | Dark and fresh, clear light blue | `#0a0c0e` | `#78c2f5` sky |
-| `health` | Health to Sheets | Dark and cool: deep sea green-black, teal | `#0d1514` | `#6cc3b8` teal |
+| `health` | Health to Sheets | Dark and cool: deep sea green-black, teal | `#0d1514` | `#4fd1c0` teal |
 
 ## Creating a theme for a new app
 
