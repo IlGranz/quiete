@@ -4,6 +4,8 @@ The stepper changes a number by steps: servings, sets, quantity. Two icon button
 
 **Attributes**: `data-q-value` (the current value), `data-q-min` (default 0), `data-q-max` (none = no limit), `data-q-increment` (default 1), `data-q-collapse` (see below).
 
+**Soft variant**: add the class `q-stepper--soft` (React Native: `soft`) for the theme's tint: both buttons on `accent-soft`, both icons and the value in `accent-ink`. Use it when a screen is built around the accent (a sage meal counter, say). It changes colors only; the default stays as above.
+
 **Limits**: at the minimum the − button is disabled, at the maximum the + button is disabled. The value is clamped and never goes past a limit. With `data-q-collapse`, at the minimum the − button and the value are hidden and only + shows: the screen stays calm while the item is "not added" (the stepper gets the class `is-collapsed`).
 
 **Behavior**: `bundle.js` handles the clicks on `.q-stepper [data-q-step]` (also on steppers added later), clamps, writes `data-q-value` and the value text, updates the disabled buttons and dispatches `q-change` with `detail.value`, like the segment does. `Quiete.stepper(el)` returns `{ value(), set(n), step(±1) }`. Haptic: light on each step; none when a limit blocks it (the button is disabled).
@@ -27,4 +29,4 @@ The stepper changes a number by steps: servings, sets, quantity. Two icon button
 **Don't**
 - Use it for a long range: for that use a field with `inputmode="numeric"`.
 
-**React Native**: `<QStepper value={n} onChange={setN} min={0} max={10} step={1} collapse label="burrito" minusLabel="…" plusLabel="…" format={(v) => …} />` in `quiete_native.tsx`.
+**React Native**: `<QStepper value={n} onChange={setN} min={0} max={10} step={1} collapse soft label="burrito" minusLabel="…" plusLabel="…" format={(v) => …} />` in `quiete_native.tsx`.

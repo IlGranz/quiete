@@ -351,6 +351,8 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
 .q-stepper__value { min-width: 32px; text-align: center; color: var(--ink); font: 700 24px/28px var(--font-sans); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .q-stepper [data-q-step="-1"] { color: var(--ink-muted); }
 .q-stepper [data-q-step="1"] { color: var(--accent-ink); }
+.q-stepper--soft .q-iconbtn { background: var(--accent-soft); }
+.q-stepper--soft .q-stepper__value, .q-stepper--soft [data-q-step="-1"] { color: var(--accent-ink); }
 .q-stepper.is-collapsed [data-q-step="-1"], .q-stepper.is-collapsed .q-stepper__value { display: none; }
 
 /* ---------- Badge: a count on an icon ----------
