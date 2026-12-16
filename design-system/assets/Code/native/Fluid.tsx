@@ -13,14 +13,12 @@ export type FluidLook = {
   pill: ViewStyle;
   base: string;
   selected: string;
-  /** Drawn inside the pill, so it moves with it and there is only ever one (the tab bar's dimple). */
-  mark?: React.ReactNode;
 };
 /** The fluid move shared by QSegment and QTabBar: the pill sets off slowly, speeds up and lands
  *  softly (ease-fluid over dur-gentle), squashing a little on the way; the labels change color
  *  exactly where it passes (a second copy of the cells, clipped to the pill). */
 export function Fluid({
-  count, index, onChange, look, renderCell, labels, role,
+  count, index, onChange, look, renderCell, labels, role, mark,
 }: {
   count: number;
   index: number;
@@ -29,6 +27,9 @@ export function Fluid({
   renderCell: (i: number, color: string) => React.ReactNode;
   labels: string[];
   role: 'tab' | 'button';
+  /** Drawn inside the pill, so it moves with it and there is only ever one (the tab bar's dimple).
+   *  A prop of its own, not part of `look`: the pill's worklets read `look`. */
+  mark?: React.ReactNode;
 }) {
   const { reduce, haptic } = useQ();
   const [sel, setSel] = useState(index);
@@ -53,10 +54,11 @@ export function Fluid({
     setWidth(w);
     cell.value = (w - 2 * look.pad) / count;
   };
+  const pad = look.pad;
   const pill = useAnimatedStyle(() => {
     const bell = prog.value >= 1 ? 0 : Math.sin(Math.PI * Math.pow(prog.value, 0.8));
     return {
-      left: look.pad + pos.value * cell.value,
+      left: pad + pos.value * cell.value,
       width: cell.value,
       transform: [{ scaleX: 1 + 0.05 * bell }, { scaleY: 1 - 0.1 * bell }],
       // The pill blurs on the way and lands sharp. `filter` blurs on the web and on Android 12+;
@@ -67,7 +69,7 @@ export function Fluid({
   // The colored copy of the cells blurs with the pill.
   const window = useAnimatedStyle(() => {
     const bell = prog.value >= 1 ? 0 : Math.sin(Math.PI * Math.pow(prog.value, 0.8));
-    return { left: look.pad + pos.value * cell.value, width: cell.value, filter: `blur(${(5 * bell).toFixed(2)}px)` };
+    return { left: pad + pos.value * cell.value, width: cell.value, filter: `blur(${(5 * bell).toFixed(2)}px)` };
   });
   const inner = useAnimatedStyle(() => ({ left: -pos.value * cell.value, width: cell.value * count }));
   const row = (color: string) => (
@@ -90,7 +92,7 @@ export function Fluid({
       <QClayInset shadow={trackClay.inset} radius={R.full} />
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: look.pad, bottom: look.pad, borderRadius: R.full }, pillLook, pillClay.outer, pill]}>
         <QClayInset shadow={pillClay.inset} radius={R.full} />
-        {look.mark}
+        {mark}
       </Animated.View>
       <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flex: 1, flexDirection: 'row' }}>{row(look.base)}</View>
       {width > 0 ? (

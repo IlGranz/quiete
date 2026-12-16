@@ -41,7 +41,8 @@ export function QTabBar({ items, index = 0, onChange, style, iconOnly, dimple = 
     pill: { backgroundColor: c.accentSoft, boxShadow: c.shadowClayPressed } as ViewStyle,
     base: c.inkMuted,
     selected: c.accentInk,
-    mark: dimple === 'none' ? null : (
+  };
+  const mark = dimple === 'none' ? null : (
       <View
         pointerEvents="none"
         accessibilityElementsHidden
@@ -52,8 +53,7 @@ export function QTabBar({ items, index = 0, onChange, style, iconOnly, dimple = 
           { backgroundColor: pit.fill, boxShadow: pit.shadow } as ViewStyle,
         ]}
       />
-    ),
-  };
+  );
   return (
     <View style={style}>
       <Fluid
@@ -61,6 +61,7 @@ export function QTabBar({ items, index = 0, onChange, style, iconOnly, dimple = 
         index={index}
         onChange={onChange}
         look={look}
+        mark={mark}
         labels={items.map((it) => it.label)}
         role="tab"
         renderCell={(i, color) => (
