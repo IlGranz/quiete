@@ -19,7 +19,7 @@ export function QPressable({
   squash?: [number, number];
   onPressedChange?: (down: boolean) => void;
   accessibilityLabel?: string;
-  accessibilityRole?: 'button' | 'tab' | 'switch' | 'checkbox' | 'none';
+  accessibilityRole?: 'button' | 'tab' | 'switch' | 'checkbox' | 'radio' | 'none';
   /** For a switch or a checkbox: whether it is on. */
   checked?: boolean;
   /** For a choice (a chip): whether it is picked. */

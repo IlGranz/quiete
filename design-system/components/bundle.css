@@ -751,19 +751,62 @@ html.q-theming * { transition: none !important; }
 .q-slider:disabled::-moz-range-thumb { box-shadow: none; }
 
 /* ---------- Select ----------
-   Looks like a text field, flat, with a chevron. The label sits above the box. It wraps a real
-   <select>, so the list is the system's own (the sheet on native). */
+   C2 Morbido keeps native form handling and keyboard interaction. */
 .q-select { position: relative; display: grid; gap: var(--space-1); }
 .q-select__label { color: var(--ink-muted); font: 400 13px/18px var(--font-sans); }
 .q-select__box { position: relative; display: block; }
-.q-select__input { appearance: none; -webkit-appearance: none; display: block; width: 100%; box-sizing: border-box; min-height: 48px; margin: 0; padding: 11px 40px 11px 12px; border: 1.5px solid var(--line-field); border-radius: var(--radius-md); background: rgba(0, 0, 0, 0); color: var(--ink); font: 400 16px/1.5 var(--font-sans); cursor: pointer; transition: border-color var(--dur-quick) var(--ease-soft); }
-.q-select__input:invalid { color: var(--ink-muted); }
+.q-select__input { appearance: none; display: block; width: 100%; box-sizing: border-box; min-height: 54px; margin: 0; padding: 11px 44px 11px 20px; border: 1.5px solid transparent; border-radius: var(--radius-full); background: var(--surface-sunken); box-shadow: var(--shadow-clay-pressed); color: var(--ink); font: 700 16px/1.5 var(--font-sans); cursor: pointer; transition: border-color var(--dur-quick) var(--ease-soft); }
+.q-select__input:invalid { font-weight: 400; color: var(--ink-muted); }
 .q-select__input:focus, .q-select__input:focus-visible { outline: none; border-color: var(--focus); }
 .q-select__box::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: solid var(--ink-muted); border-width: 0 2px 2px 0; rotate: 45deg; pointer-events: none; }
 .q-select__error { margin: 0; color: var(--danger); font: 400 13px/18px var(--font-sans); }
 .q-select--error .q-select__label { color: var(--danger); }
 .q-select--error .q-select__input { border-color: var(--danger); }
 .q-select__input:disabled { opacity: 0.4; cursor: default; }
+@supports (appearance: base-select) {
+  .q-select__input, .q-select__input::picker(select) { appearance: base-select; }
+  .q-select__input { display: flex; align-items: center; }
+  .q-select__input::picker-icon, .q-select__input option::checkmark { display: none; }
+  .q-select__box:has(:open)::after { rotate: 225deg; margin-top: -2px; }
+  .q-select__input::picker(select) {
+    box-sizing: border-box; width: anchor-size(width); max-height: min(60vh, 410px);
+    margin-block: 10px; padding: 11px; border: 0; border-radius: 36px;
+    background: var(--surface); color: var(--ink); box-shadow: var(--shadow-clay);
+    overscroll-behavior: contain;
+  }
+  .q-select__input option:not([hidden]) {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    box-sizing: border-box; min-height: 52px; margin-block: 2px; padding: 8px 21px;
+    font: 400 16px/1.5 var(--font-sans); border-radius: var(--radius-full);
+    color: var(--ink); cursor: pointer; white-space: normal; overflow-wrap: anywhere;
+  }
+  .q-select__input option:enabled:hover { background: var(--surface-sunken); }
+  .q-select__input option:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .q-select__input option:disabled { opacity: .4; cursor: default; }
+  .q-select__input option:not([hidden]):checked {
+    background: linear-gradient(165deg, color-mix(in srgb, var(--accent), white 6%), var(--accent) 56%, color-mix(in srgb, var(--accent), black 10%));
+    color: var(--on-accent); font-weight: 700;
+    box-shadow: inset 3px 4px 7px rgba(216,237,183,0.24), inset -4px -6px 9px rgba(35,63,42,0.33), 1px 2px 3px rgba(51,73,40,0.16), 3px 6px 10px -3px rgba(64,86,55,0.32);
+  }
+  .q-select__input option:checked::after {
+    content: ""; flex: none; width: 7px; height: 13px; margin: -4px 4px 0 0;
+    border: solid currentColor; border-width: 0 3px 3px 0; rotate: 45deg;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes q-select-enter { from { opacity: 0; translate: 0 -6px; } }
+    .q-select__input:open option:not([hidden]) {
+      animation: q-select-enter 190ms cubic-bezier(.2,.65,.3,1) var(--choice-delay, 114ms) backwards;
+    }
+    .q-select__input option:nth-child(1 of option:not([hidden])) { --choice-delay: 0ms; }
+    .q-select__input option:nth-child(2 of option:not([hidden])) { --choice-delay: 19ms; }
+    .q-select__input option:nth-child(3 of option:not([hidden])) { --choice-delay: 38ms; }
+    .q-select__input option:nth-child(4 of option:not([hidden])) { --choice-delay: 57ms; }
+    .q-select__input option:nth-child(5 of option:not([hidden])) { --choice-delay: 76ms; }
+    .q-select__input option:nth-child(6 of option:not([hidden])) { --choice-delay: 95ms; }
+    .q-select__input option { transition: transform var(--dur-instant) var(--ease-soft); }
+    .q-select__input option:enabled:active { transform: scale(.973, .94); }
+  }
+}
 
 /* ---------- Dialog ----------
    A card in the middle over the scrim. Opens with .is-open: opacity and a scale from 0.96 in

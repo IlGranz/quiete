@@ -77,7 +77,7 @@ The critical review of 0.5.4 found no component for these cases, so the apps wou
 |---|---|---|
 | One choice among a few | `QRadioGroup` / `QRadio` | choice style, round; rows of at least 56px |
 | Number on a line | `QSlider` | role `adjustable`, increment and decrement actions, selection haptic per step |
-| One choice among many | `QSelect` | flat like the field; the list opens in a `QSheet` |
+| One choice among many | `QSelect` | inset field and raised C2 Morbido selection in a `QSheet` |
 | Question to answer | `QDialog` | every text a prop; `destructive`, `dismissible` |
 | Progress | `QProgress` | known value or indeterminate |
 | Separator | `QDivider` | horizontal or vertical, decoration only |

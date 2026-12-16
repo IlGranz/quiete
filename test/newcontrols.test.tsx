@@ -56,6 +56,17 @@ describe('QProgress', () => {
 });
 
 describe('QSelect', () => {
+  it('marks the chosen row, preserves metadata and skips disabled options', async () => {
+    const change = jest.fn();
+    await renderQ(<QSelect label="Esercizio" options={[...options, { value: 'd', label: 'Quattro', meta: 'Extra' }]} value="b" onChange={change} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Esercizio: Due' }));
+    expect(screen.getByRole('radio', { name: 'Due', checked: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Tre' }));
+    expect(change).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Quattro, Extra' }));
+    expect(change).toHaveBeenCalledWith('d');
+  });
+
   it('shows the placeholder, then the chosen label', async () => {
     const { rerender } = await renderQ(<QSelect label="Esercizio" options={options} value={null} onChange={() => {}} placeholder="Scegli" />);
     expect(screen.getByText('Scegli')).toBeTruthy();
