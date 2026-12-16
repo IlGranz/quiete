@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { D, qEase, R, useQ } from './theme';
 import { qClay, QClayInset } from './clay';
 
@@ -38,6 +38,9 @@ export function Fluid({
   const pos = useSharedValue(index);
   const prog = useSharedValue(1);
   const cell = useSharedValue(0);
+  // The mark leaves with the pill and settles in slowly once it has landed, like a print pressed
+  // into the clay: hidden on the way, then a long fade.
+  const seat = useSharedValue(1);
   const go = useCallback((i: number, notify: boolean) => {
     setSel(i);
     if (reduce) { pos.value = i; prog.value = 1; }
@@ -45,9 +48,14 @@ export function Fluid({
       pos.value = withTiming(i, { duration: D.gentle, easing: qEase.fluid });
       prog.value = 0;
       prog.value = withTiming(1, { duration: D.gentle, easing: Easing.linear });
+      const land = D.gentle - 90;
+      seat.value = withTiming(0, { duration: 90 }, (finished) => {
+        // Not when a newer tap interrupted the fade-out: that tap runs its own.
+        if (finished) seat.value = withDelay(land, withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) }));
+      });
     }
     if (notify) onChange?.(i);
-  }, [onChange, pos, prog, reduce]);
+  }, [onChange, pos, prog, reduce, seat]);
   useEffect(() => { if (index !== sel) go(index, false); }, [index]); // eslint-disable-line react-hooks/exhaustive-deps
   const onLayout = (e: LayoutChangeEvent) => {
     const w = e.nativeEvent.layout.width;
@@ -71,6 +79,7 @@ export function Fluid({
     const bell = prog.value >= 1 ? 0 : Math.sin(Math.PI * Math.pow(prog.value, 0.8));
     return { left: pad + pos.value * cell.value, width: cell.value, filter: `blur(${(5 * bell).toFixed(2)}px)` };
   });
+  const seated = useAnimatedStyle(() => ({ opacity: seat.value }));
   const inner = useAnimatedStyle(() => ({ left: -pos.value * cell.value, width: cell.value * count }));
   const row = (color: string) => (
     <View style={{ flexDirection: 'row', flex: 1 }}>
@@ -92,7 +101,7 @@ export function Fluid({
       <QClayInset shadow={trackClay.inset} radius={R.full} />
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: look.pad, bottom: look.pad, borderRadius: R.full }, pillLook, pillClay.outer, pill]}>
         <QClayInset shadow={pillClay.inset} radius={R.full} />
-        {mark}
+        {mark ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, seated]}>{mark}</Animated.View> : null}
       </Animated.View>
       <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flex: 1, flexDirection: 'row' }}>{row(look.base)}</View>
       {width > 0 ? (
