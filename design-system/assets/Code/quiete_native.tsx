@@ -28,6 +28,7 @@
 //   QFinishWave     the one loud moment: an iridescent wave and a dark frosted haze
 //   QBreathe        the particle loader
 //   QMascot         a family mascot or an illustration (QEmpty takes one as `illustration`)
+//   QMascotMotion   a mascot that breathes, blinks and bounces (one gesture at a time)
 //
 // Dependencies (install with `npx expo install`): react-native-reanimated (with
 // react-native-worklets), @shopify/react-native-skia, expo-blur, expo-haptics,
@@ -62,6 +63,8 @@ export { QBadge } from './native/Badge';
 export { QLabel } from './native/Label';
 export { QEmpty } from './native/Empty';
 export { QMascot } from './native/Mascot';
+export { QMascotMotion } from './native/MascotMotion';
+export type { QMotionGesture, QMotionSet } from './native/MascotMotion';
 export { QSkeleton } from './native/Skeleton';
 export { QSwitch } from './native/Switch';
 export { QToast } from './native/Toast';
