@@ -84,6 +84,14 @@ describe('QStepper', () => {
     expect(screen.getByText('1')).toBeTruthy();
   });
 
+  it('rolls its value like a QNumber with roll, and keeps the screen-reader label', async () => {
+    await renderQ(<Harness value={2} roll />);
+    await fireEvent.press(screen.getByLabelText('Aumenta porzioni'));
+    expect(screen.getByLabelText('porzioni: 3')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Diminuisci porzioni'));
+    expect(screen.getByLabelText('porzioni: 2')).toBeTruthy();
+  });
+
   it('stops at min and max', async () => {
     const onChange = jest.fn();
     await renderQ(<Harness value={1} min={1} max={2} onChange={onChange} />);

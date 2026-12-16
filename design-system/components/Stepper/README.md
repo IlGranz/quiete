@@ -29,4 +29,4 @@ The stepper changes a number by steps: servings, sets, quantity. Two icon button
 **Don't**
 - Use it for a long range: for that use a field with `inputmode="numeric"`.
 
-**React Native**: `<QStepper value={n} onChange={setN} min={0} max={10} step={1} collapse soft label="burrito" minusLabel="…" plusLabel="…" format={(v) => …} />` in `native/Stepper.tsx`.
+**React Native**: `<QStepper value={n} onChange={setN} min={0} max={10} step={1} collapse soft roll label="burrito" minusLabel="…" plusLabel="…" format={(v) => …} />` in `native/Stepper.tsx`. `roll` makes the value roll like a QNumber when it changes (use it where the number is the point, such as a count of meals).
