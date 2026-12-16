@@ -124,5 +124,5 @@ export function QMascotMotion({ motion, size = 120, happyStill, holdHappy = fals
     </View>
   );
   if (!tapHappy) return body;
-  return <Pressable accessible={false} importantForAccessibility="no-hide-descendants" onPress={() => setTapped((n) => n + 1)}>{body}</Pressable>;
+  return <Pressable accessible={false} importantForAccessibility={label ? 'auto' : 'no-hide-descendants'} onPress={() => setTapped((n) => n + 1)}>{body}</Pressable>;
 }
