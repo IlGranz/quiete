@@ -2,8 +2,9 @@
 
 All notable changes to the React Native package. Each version is a Git tag (`vX.Y.Z`) that the apps install with `npm i github:IlGranz/quiete#vX.Y.Z`. The newest version comes first, and `npm run check` fails when it differs from `version` in `package.json`.
 
-## Unreleased
+## 0.8.0 - 2026-12-16
 
+- New `QMascotMotion`: a family mascot that moves in the three delicate gestures (Idle breath 900 ms, Blink 180 ms, Happy bounce 520 ms), one at a time: a breath, then a blink, with a rest between; Happy plays when `celebrate` changes or, with `tapHappy`, when the mascot is tapped, and `holdHappy` keeps the still Happy pose after it. It shows the still pose with reduced motion, when `paused` is true or when the app is in the background, and decodes only the frame on screen and the next one. Frames come from `Mascots/motion/<family>`; `node scripts/make-motion.js <family> <folder>` copies only that family's frames into an app and writes the `motion.ts` that lists them.
 - `QButton`: layout style (`flex`, `alignSelf`, margins, `width`, `minWidth`, `maxWidth`, position) now goes to the outer touch area, the box the parent lays out, and the drawn part fills it. Before, `style={{ flex: 1 }}` on a button in a row did nothing, so an app needed a wrapper View. Visual style (colors, padding, shadow) stays on the drawn part. No change for buttons without layout style.
 - `QLoadingButton`: new `pressHaptic` and `successHaptic` props (defaults unchanged: medium or light with `soft`, and success), so a routine task can end with a soft haptic.
 - `QCheckRow`: new `strikeValue` prop (default `true`). With `false`, a struck row crosses out its title only; the value still fades to ink-muted, so a quantity stays readable after the tick.

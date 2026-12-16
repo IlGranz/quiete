@@ -6,6 +6,7 @@
     "QPressable",
     "QUnfold",
     "QMascot",
+    "QMascotMotion",
     "QHapticTester"
   ],
   "cssInternal": [
