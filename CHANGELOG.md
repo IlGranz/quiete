@@ -2,6 +2,10 @@
 
 All notable changes to the React Native package. Each version is a Git tag (`vX.Y.Z`) that the apps install with `npm i github:IlGranz/quiete#vX.Y.Z`. The newest version comes first, and `npm run check` fails when it differs from `version` in `package.json`.
 
+## 0.9.1 - 2026-12-16
+
+- `QMascot`: the breathing mascot keeps its size again. In 0.9.0 it could be drawn far larger than its box on Android, covering the screen and the text beside it. The box and the picture now have a fixed width and height, and width limits such as `maxWidth: '100%'` apply to the box.
+
 ## 0.9.0 - 2026-12-16
 
 - `QMascot` is alive by default: a slow delicate breath (swell and rise, no more than 2.5%) and a small bounce when tapped, so every pose (welcome, focused, attention, happy, proud) and every 4:3 illustration moves and keeps its expression. Nothing runs with reduced motion, while the new `paused` prop is true (the screen is not in view) or when the app is in the background. New props `animated={false}` (stay still), `paused`, `tapBounce`. `QEmpty` gets `paused` and its illustration moves the same way. Layout style (margins, `alignSelf`, flex) goes to the moving wrapper. Idle poses can still use `QMascotMotion` for the frame animation.

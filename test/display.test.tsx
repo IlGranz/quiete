@@ -46,6 +46,29 @@ describe('QMascot and the QEmpty illustration', () => {
     await rerender(<QMascot source={art} label="A" tapBounce={false} />);
     expect(screen.getByRole('image', { name: 'A' })).toBeTruthy();
   });
+  it('keeps its size: the box and the picture have the given width and height, the width limits go to the box', async () => {
+    const { StyleSheet } = require('react-native');
+    const boxOf = (img: { parent: unknown }) => {
+      // The nearest ancestor with a width is the mascot's box (the Pressable in between has none).
+      let n = img.parent as { props: { style?: unknown }; parent: unknown } | null;
+      while (n && StyleSheet.flatten(n.props.style)?.width === undefined) n = n.parent as typeof n;
+      return n ? StyleSheet.flatten(n.props.style) : undefined;
+    };
+    for (const animated of [true, false]) {
+      await renderQ(<QMascot source={art} label="M" size={98} ratio={4 / 3} animated={animated} style={{ maxWidth: '100%', marginBottom: 4 }} />);
+      const img = screen.getByRole('image', { name: 'M' });
+      const pic = StyleSheet.flatten(img.props.style);
+      expect(pic.width).toBe(98);
+      expect(pic.height).toBeCloseTo(73.5);
+      expect(pic.aspectRatio).toBeUndefined();
+      expect(pic.maxWidth).toBeUndefined();
+      const box = boxOf(img);
+      expect(box.width).toBe(98);
+      expect(box.height).toBeCloseTo(73.5);
+      expect(box.maxWidth).toBe('100%');
+      expect(box.marginBottom).toBe(4);
+    }
+  });
   it('keeps the 4:3 shape of an empty-state illustration, and title and action work as before', async () => {
     const onPress = jest.fn();
     await renderQ(<QEmpty title="Niente qui" illustration={art} illustrationWidth={100} action={{ label: 'Aggiungi', onPress }} />);

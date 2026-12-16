@@ -4,8 +4,9 @@ import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, wi
 import { useQ } from './theme';
 
 // Style keys that belong to the box the parent lays out (they go to the moving wrapper); the rest
-// is the picture's own style.
-const LAYOUT = /^(margin|align|flex|position|top|left|right|bottom|zIndex)/;
+// is the picture's own style. Width limits go to the wrapper too, so a percentage such as
+// maxWidth '100%' is measured against the parent.
+const LAYOUT = /^(margin|align|flex|position|top|left|right|bottom|zIndex|width|minWidth|maxWidth)/;
 
 /** A family mascot (or an illustration) from design-system/assets/Mascots/. Pass the image of the
  *  one pose the screen needs, so an app bundles only its own family:
@@ -76,17 +77,21 @@ export function QMascot({ source, size = 120, ratio = 1, label, style, animated 
       accessibilityRole={label ? 'image' : undefined}
       accessibilityLabel={label}
       importantForAccessibility={label ? 'yes' : 'no-hide-descendants'}
-      style={[{ width: size, aspectRatio: ratio }, inner as ImageStyle]}
+      style={[{ width: size, height: size / ratio }, inner as ImageStyle]}
     />
   );
-  if (!live) return <Animated.View style={outer}>{picture}</Animated.View>;
+  // Fixed numbers on both the wrapper and the picture, like QMascotMotion. In 0.9.0 the picture
+  // had only a width and an aspect ratio inside the moving wrapper, and on Android it was drawn far
+  // larger than its box, covering the screen and the text beside it.
+  const box = [{ width: size, height: size / ratio }, outer];
+  if (!live) return <Animated.View style={box}>{picture}</Animated.View>;
   const tap = () => {
     if (!tapBounce) return;
     cancelAnimation(bounce);
     bounce.value = withSequence(withTiming(1, { duration: 140, easing: Easing.out(Easing.quad) }), withSpring(0, { damping: 9, stiffness: 160 }));
   };
   return (
-    <Animated.View style={[outer, move]}>
+    <Animated.View style={[box, move]}>
       {tapBounce ? (
         <Pressable accessible={false} importantForAccessibility={label ? 'auto' : 'no-hide-descendants'} onPress={tap}>{picture}</Pressable>
       ) : picture}
