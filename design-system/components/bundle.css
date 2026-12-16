@@ -346,7 +346,7 @@ textarea.q-field__input { min-height: 140px; resize: vertical; }
    data-q-min and data-q-max, disables the button that would pass a limit, and with data-q-collapse
    hides the - button and the value at the minimum. */
 .q-stepper { display: inline-flex; align-items: center; gap: var(--space-1); }
-.q-stepper__value { min-width: 32px; text-align: center; color: var(--ink); font: 700 24px/28px var(--font-sans); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.q-stepper__value { min-width: 32px; text-align: center; justify-content: center; color: var(--ink); font: 700 24px/28px var(--font-sans); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .q-stepper [data-q-step="-1"] { color: var(--ink-muted); }
 .q-stepper [data-q-step="1"] { color: var(--accent-ink); }
 .q-stepper--soft .q-iconbtn { background: var(--accent-soft); }
