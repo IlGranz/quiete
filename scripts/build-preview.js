@@ -66,10 +66,10 @@ const titleOf = Object.fromEntries(comps.map(([t, c]) => [c, t]));
 for (const [, c] of comps) if (!cats.some((k) => k[3].includes(c)) || !info[c]) throw new Error('Missing category or info for ' + c);
 const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const card = (c) => {
-  const html = fs.readFileSync(path.join(proj, 'components', c, 'preview.html'), 'utf8').split('\n').slice(1).join('\n');
+  const html = fs.readFileSync(path.join(proj, 'components', c, 'preview.html'), 'utf8').split('\n').slice(1).join('\n').replace(/min-height:100%;?/g, '');
   // A preview that sets its own max-width keeps it (full width up to that, centered); the others shrink to their content and are centered.
   const html2 = html.replace(/^(\s*<\w+)([^>]*)>/, (m, a, b) => {
-    const fixed = /max-width/.test(b) || c === 'Motion';
+    const fixed = /max-width/.test(b) || ['Motion', 'BottomSheet', 'BlurStack', 'FinishWave', 'Dialog'].includes(c);
     return /class="/.test(b) ? `${a}${b.replace('class="', `class="${fixed ? 'pv-fixed' : 'pv-fit'} `)}>` : `${a} class="${fixed ? 'pv-fixed' : 'pv-fit'}"${b}>`;
   });
   return `<section class="pv-sec" id="c-${c}"><h2 class="pv-h">${titleOf[c]}</h2>
@@ -128,7 +128,7 @@ html { scroll-behavior: smooth; }
 .pv-info dt { font: 700 12px/16px var(--font-sans); color: var(--accent-ink); }
 .pv-info dd { margin: 2px 0 0; font: 500 14px/20px var(--font-sans); color: var(--ink); }
 .pv-box { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-clay-pressed); display: flex; justify-content: center; }
-.pv-box > * { background: transparent; box-sizing: border-box; max-width: 100%; min-width: 0; min-height: 0 !important; margin-inline: auto !important; flex: 0 1 auto; }
+.pv-box > * { background: transparent; box-sizing: border-box; max-width: 100%; min-width: 0; margin-inline: auto !important; flex: 0 1 auto; }
 .pv-box > .pv-fit { width: fit-content !important; }
 .pv-box > .pv-fixed { width: 100% !important; }
 .pv-box > style, .pv-box > script { display: none; }

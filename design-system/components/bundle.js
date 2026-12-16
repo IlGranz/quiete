@@ -722,10 +722,29 @@
       return { min: num('data-q-min', 0), max: el.hasAttribute('data-q-max') ? num('data-q-max', Infinity) : Infinity, inc: num('data-q-increment', 1) || 1 };
     }
     function clamp(v, l) { return Math.round(Math.min(l.max, Math.max(l.min, v)) * 1e6) / 1e6; }
+    // data-q-roll: the changed characters roll like a Number (up when the value grows, down when it
+    // shrinks), the others stay still. Without it, or with reduced motion, the text just changes.
+    var shown = null, last = null;
+    function show(text, v) {
+      var roll = el.hasAttribute('data-q-roll') && !reduced() && shown !== null && shown !== text;
+      if (!el.hasAttribute('data-q-roll')) { out.textContent = text; shown = text; last = v; return; }
+      out.classList.add('q-number');
+      var dir = last !== null && v < last ? 'down' : 'up', old = shown || '';
+      out.textContent = '';
+      for (var i = 0; i < text.length; i++) {
+        var d = doc.createElement('span');
+        d.className = 'q-number__digit';
+        d.textContent = text.charAt(i);
+        // compare from the right, so 9 -> 10 moves both digits and 10 -> 11 only the last
+        if (roll && text.charAt(i) !== old.charAt(old.length - (text.length - i))) d.classList.add('q-number__digit--' + dir);
+        out.appendChild(d);
+      }
+      shown = text; last = v;
+    }
     function sync() {
       var l = limits(), v = clamp(num('data-q-value', l.min), l);
       el.setAttribute('data-q-value', String(v));
-      if (out) out.textContent = String(v);
+      if (out) show(String(v), v);
       each(el, 'button[data-q-step]', function (b) {
         b.disabled = parseFloat(b.getAttribute('data-q-step')) < 0 ? v <= l.min : v >= l.max;
       });
