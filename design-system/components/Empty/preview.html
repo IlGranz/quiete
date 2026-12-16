@@ -1,8 +1,150 @@
-<!-- @dsCard group="Feedback" height=300 subtitle="Empty state: what is missing, kindly, and the next step" -->
-<div class="q-app" style="padding:24px;min-height:100%;box-sizing:border-box">
-  <div class="q-empty">
+<!-- @dsCard group="Feedback" height=410 subtitle="Empty state: what is missing, kindly, and the next step" -->
+<div class="q-app" style="max-width:480px;padding:24px 0;min-height:100%;box-sizing:border-box">
+  <div class="q-empty" style="padding-inline:8px">
+    <div class="pv-family">
+      <img class="pv-basket" src="../../assets/Mascots/meals/basket-idle.png" alt="" draggable="false">
+      <img class="pv-weights" src="../../assets/Mascots/gym/weights-idle.png" alt="" draggable="false">
+      <img class="pv-heart" src="../../assets/Mascots/health/heart-idle.png" alt="" draggable="false">
+      <button type="button" class="pv-pebble" aria-label="Fai saltare la mascotte di Quiete">
+        <img src="../../assets/Mascots/quiete/pebble-welcome.png" alt="" width="148" height="148" draggable="false">
+      </button>
+    </div>
     <h2 class="q-empty__title">Nessuna ricetta ancora</h2>
     <p class="q-empty__text">Aggiungi la prima.</p>
     <button class="q-btn q-btn--soft">Aggiungi una ricetta</button>
   </div>
 </div>
+
+<style>
+  .pv-family {
+    position: relative;
+    width: min(100%, 356px);
+    height: 148px;
+    margin-bottom: var(--space-1);
+    isolation: isolate;
+  }
+  .pv-family > img {
+    position: absolute;
+    top: 50%;
+    translate: -50% -50%;
+    pointer-events: none;
+    opacity: 0;
+    filter: drop-shadow(0 3px 2px rgb(62 45 24 / 16%));
+  }
+  .pv-family .pv-basket { width: 45%; left: 17%; margin-top: -1%; rotate: -9deg; }
+  .pv-family .pv-weights { width: 47%; left: 60%; z-index: -1; }
+  .pv-family .pv-heart { width: 43%; left: 84%; margin-top: 4%; rotate: 10deg; }
+  .pv-pebble {
+    position: absolute;
+    left: calc(50% - 74px);
+    top: 0;
+    display: block;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .pv-pebble img { display: block; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pv-pebble img { animation: pv-pebble-breath 2.2s cubic-bezier(.37,0,.63,1) infinite alternate; }
+  }
+  @keyframes pv-pebble-breath {
+    from { transform: translateY(0) scale(1); }
+    to { transform: translateY(-1.2%) scale(1.025); }
+  }
+</style>
+<script>
+  (function () {
+    const pebble = document.querySelector('.pv-pebble');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const family = pebble.parentElement;
+    let bounce, taps = [], scene = [];
+    function reset() {
+      taps = [];
+      if (bounce) bounce.cancel();
+      scene.forEach(animation => animation.cancel());
+      scene = [];
+    }
+    function gather() {
+      const w = family.clientWidth;
+      const scale = w * .45 / 148;
+      const pose = 'translate(' + (-w * .13) + 'px,' + (w * .055) + 'px) scale(' + scale + ')';
+      const duration = 5700;
+      const choreographyMs = 6900; // Keep the original step timings relative to the full scene.
+      const ease = 'cubic-bezier(.34,0,.22,1)';
+      scene.push(pebble.animate([
+        { transform: 'none', easing: 'ease-out' },
+        { transform: 'translateY(-7px) scale(1.05)', offset: .04, easing: ease },
+        { transform: pose, offset: .17 },
+        { transform: pose, offset: .87, easing: ease },
+        { transform: 'translateY(-3px) scale(1.02)', offset: .96, easing: 'ease-out' },
+        { transform: 'none' }
+      ], duration));
+      // Rock over the lower edge, alternating weight at each footfall.
+      function walk(selector, start, from, steps, strideMs, sway, lift, leave) {
+        const guest = family.querySelector(selector);
+        const frames = [];
+        function frame(ms, x, y, angle, opacity) {
+          frames.push({
+            offset: ms / choreographyMs, opacity,
+            transformOrigin: '50% 84%',
+            transform: `translate(${x}%, ${y}%) rotate(${angle}deg)`,
+            easing: 'cubic-bezier(.37,0,.63,1)'
+          });
+        }
+        function crossing(at, exiting) {
+          const stride = exiting ? strideMs * .84 : strideMs;
+          const direction = Math.sign(from) * (exiting ? 1 : -1);
+          for (let i = 0; i < steps; i++) {
+            const t = at + i * stride;
+            const x = from * (exiting ? i / steps : 1 - i / steps);
+            const dx = direction * Math.abs(from) / steps;
+            const roll = direction * sway * (i % 2 ? -1 : 1);
+            const visible = !exiting && i === 0 ? 0 : 1;
+            frame(t, x, 0, 0, visible);
+            frame(t + stride * .46, x + dx * .47, -lift, roll, visible || .65);
+            frame(t + stride * .85, x + dx * .95, .55, roll * .12,
+              exiting && i === steps - 1 ? .12 : 1);
+          }
+          frame(at + steps * stride, exiting ? from : 0, 0, 0, exiting ? 0 : 1);
+        }
+        crossing(start, false);
+        crossing(leave, true);
+        scene.push(guest.animate(frames, duration));
+      }
+      walk('.pv-weights', 120, 126, 6, 330, 4.5, 2.4, 4980);
+      walk('.pv-basket', 460, -94, 5, 360, 7, 3.5, 4710);
+      walk('.pv-heart', 1140, 94, 5, 325, 6, 4, 4400);
+      scene[0].onfinish = reset;
+    }
+    function syncMotion() {
+      pebble.disabled = reduced.matches;
+      pebble.style.cursor = reduced.matches ? 'default' : 'pointer';
+      if (reduced.matches) reset();
+    }
+    syncMotion();
+    reduced.addEventListener('change', syncMotion);
+    pebble.addEventListener('click', function () {
+      if (reduced.matches || scene.length) return;
+      const now = performance.now();
+      taps = taps.filter(time => now - time <= 1400);
+      taps.push(now);
+      if (taps.length === 3) {
+        reset();
+        gather();
+        return;
+      }
+      if (bounce) bounce.cancel();
+      bounce = pebble.animate([
+        { transform: 'none', easing: 'ease-out' },
+        { transform: 'translateY(-5%) scale(1.08)', offset: 0.14, easing: 'ease-in-out' },
+        { transform: 'translateY(1.5%) scale(.976)', offset: 0.41, easing: 'ease-in-out' },
+        { transform: 'translateY(-.45%) scale(1.007)', offset: 0.67, easing: 'ease-in-out' },
+        { transform: 'none' }
+      ], 1000);
+    });
+  })();
+</script>

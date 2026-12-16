@@ -66,7 +66,9 @@ const titleOf = Object.fromEntries(comps.map(([t, c]) => [c, t]));
 for (const [, c] of comps) if (!cats.some((k) => k[3].includes(c)) || !info[c]) throw new Error('Missing category or info for ' + c);
 const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const card = (c) => {
-  const html = fs.readFileSync(path.join(proj, 'components', c, 'preview.html'), 'utf8').split('\n').slice(1).join('\n').replace(/min-height:100%;?/g, '');
+  const html = fs.readFileSync(path.join(proj, 'components', c, 'preview.html'), 'utf8').split('\n').slice(1).join('\n').replace(/min-height:100%;?/g, '')
+    .replace(/src="\.\.\/\.\.\/(assets\/Mascots\/[^"]+\.png)"/g, (_, file) =>
+      `src="data:image/png;base64,${fs.readFileSync(path.join(proj, file)).toString('base64')}"`);
   // A preview that sets its own max-width keeps it (full width up to that, centered); the others shrink to their content and are centered.
   const html2 = html.replace(/^(\s*<\w+)([^>]*)>/, (m, a, b) => {
     const fixed = /max-width/.test(b) || ['Motion', 'BottomSheet', 'BlurStack', 'FinishWave', 'Dialog'].includes(c);
