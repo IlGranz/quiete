@@ -2,6 +2,10 @@
 
 All notable changes to the React Native package. Each version is a Git tag (`vX.Y.Z`) that the apps install with `npm i github:IlGranz/quiete#vX.Y.Z`. The newest version comes first, and `npm run check` fails when it differs from `version` in `package.json`.
 
+## 0.9.0 - 2026-12-16
+
+- `QMascot` is alive by default: a slow delicate breath (swell and rise, no more than 2.5%) and a small bounce when tapped, so every pose (welcome, focused, attention, happy, proud) and every 4:3 illustration moves and keeps its expression. Nothing runs with reduced motion, while the new `paused` prop is true (the screen is not in view) or when the app is in the background. New props `animated={false}` (stay still), `paused`, `tapBounce`. `QEmpty` gets `paused` and its illustration moves the same way. Layout style (margins, `alignSelf`, flex) goes to the moving wrapper. Idle poses can still use `QMascotMotion` for the frame animation.
+
 ## 0.8.0 - 2026-12-16
 
 - New `QMascotMotion`: a family mascot that moves in the three delicate gestures (Idle breath 900 ms, Blink 180 ms, Happy bounce 520 ms), one at a time: a breath, then a blink, with a rest between; Happy plays when `celebrate` changes or, with `tapHappy`, when the mascot is tapped, and `holdHappy` keeps the still Happy pose after it. It shows the still pose with reduced motion, when `paused` is true or when the app is in the background, and decodes only the frame on screen and the next one. Frames come from `Mascots/motion/<family>`; `node scripts/make-motion.js <family> <folder>` copies only that family's frames into an app and writes the `motion.ts` that lists them.

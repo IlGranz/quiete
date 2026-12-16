@@ -38,6 +38,14 @@ describe('QMascot and the QEmpty illustration', () => {
     await rerender(<QMascot source={art} label="Cestino felice" />);
     expect(screen.getByRole('image', { name: 'Cestino felice' })).toBeTruthy();
   });
+  it('is alive by default, and also renders paused, still and without tap bounce', async () => {
+    const { rerender } = await renderQ(<QMascot source={art} label="A" />);
+    expect(screen.getByRole('image', { name: 'A' })).toBeTruthy();
+    await rerender(<QMascot source={art} label="A" paused />);
+    await rerender(<QMascot source={art} label="A" animated={false} style={{ marginBottom: 4, alignSelf: 'center', opacity: 0.9 }} />);
+    await rerender(<QMascot source={art} label="A" tapBounce={false} />);
+    expect(screen.getByRole('image', { name: 'A' })).toBeTruthy();
+  });
   it('keeps the 4:3 shape of an empty-state illustration, and title and action work as before', async () => {
     const onPress = jest.fn();
     await renderQ(<QEmpty title="Niente qui" illustration={art} illustrationWidth={100} action={{ label: 'Aggiungi', onPress }} />);

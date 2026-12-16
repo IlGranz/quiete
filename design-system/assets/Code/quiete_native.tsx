@@ -27,7 +27,7 @@
 //   QBlurStack      the last few additions; new cards fly out of the add button
 //   QFinishWave     the one loud moment: an iridescent wave and a dark frosted haze
 //   QBreathe        the particle loader
-//   QMascot         a family mascot or an illustration (QEmpty takes one as `illustration`)
+//   QMascot         a family mascot or an illustration, breathing and bouncing by default (QEmpty takes one)
 //   QMascotMotion   a mascot that breathes, blinks and bounces (one gesture at a time)
 //
 // Dependencies (install with `npx expo install`): react-native-reanimated (with
