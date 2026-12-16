@@ -13,6 +13,8 @@ export type FluidLook = {
   pill: ViewStyle;
   base: string;
   selected: string;
+  /** Drawn inside the pill, so it moves with it and there is only ever one (the tab bar's dimple). */
+  mark?: React.ReactNode;
 };
 /** The fluid move shared by QSegment and QTabBar: the pill sets off slowly, speeds up and lands
  *  softly (ease-fluid over dur-gentle), squashing a little on the way; the labels change color
@@ -88,6 +90,7 @@ export function Fluid({
       <QClayInset shadow={trackClay.inset} radius={R.full} />
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: look.pad, bottom: look.pad, borderRadius: R.full }, pillLook, pillClay.outer, pill]}>
         <QClayInset shadow={pillClay.inset} radius={R.full} />
+        {look.mark}
       </Animated.View>
       <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flex: 1, flexDirection: 'row' }}>{row(look.base)}</View>
       {width > 0 ? (

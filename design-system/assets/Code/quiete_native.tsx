@@ -29,6 +29,7 @@
 //   QBreathe        the particle loader
 //   QMascot         a family mascot or an illustration, breathing and bouncing by default (QEmpty takes one)
 //   QMascotMotion   a mascot that breathes, blinks and bounces (one gesture at a time)
+//   QAbout          the About page card: the mascot on its edge, name, version, "Parte di Quiete", a scene after three taps
 //
 // Dependencies (install with `npx expo install`): react-native-reanimated (with
 // react-native-worklets), @shopify/react-native-skia, expo-blur, expo-haptics,
@@ -64,6 +65,8 @@ export { QLabel } from './native/Label';
 export { QEmpty } from './native/Empty';
 export { QMascot } from './native/Mascot';
 export { QMascotMotion } from './native/MascotMotion';
+export { QAbout, qTapCounter } from './native/About';
+export type { QAboutArt, QAboutScene } from './native/About';
 export type { QMotionGesture, QMotionSet } from './native/MascotMotion';
 export { QSkeleton } from './native/Skeleton';
 export { QSwitch } from './native/Switch';
@@ -82,7 +85,7 @@ export { QText } from './native/Text';
 export type { QTextTone, QTextVariant } from './native/Text';
 export { QStack } from './native/Stack';
 export { QFloatingTabBar, QTabBar, qTabBarSpace } from './native/TabBar';
-export type { QTabItem } from './native/TabBar';
+export type { QTabDimple, QTabItem } from './native/TabBar';
 export { QTopBar, QTopBarAction, qTopBarHeight } from './native/TopBar';
 export { QBreathe } from './native/Breathe';
 export { QLoadingButton } from './native/LoadingButton';

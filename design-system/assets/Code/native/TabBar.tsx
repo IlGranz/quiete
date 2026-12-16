@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { qFont, qScale, qText, S, useQ } from './theme';
+import { qDimple, qFont, qScale, qText, S, useQ } from './theme';
 import { Fluid, type FluidLook } from './Fluid';
 
 export type QTabItem = { label: string; icon: (color: string, size: number) => React.ReactNode };
@@ -23,10 +23,17 @@ export function QFloatingTabBar({ bottomInset = 0, ...props }: React.ComponentPr
   );
 }
 
+/** Where the selected tab's dimple sits: near its top right corner (default), near its bottom right
+ *  corner (when a badge takes the top right, as the counter of a shopping list), or nowhere. */
+export type QTabDimple = 'top' | 'bottom' | 'none';
+
 /** Bottom navigation: 3 to 5 items, a 22px icon and a one-word label each. With iconOnly the
- *  labels are hidden (24px icons) and stay as accessibility labels. */
-export function QTabBar({ items, index = 0, onChange, style, iconOnly }: { items: QTabItem[]; index?: number; onChange?: (i: number) => void; style?: StyleProp<ViewStyle>; iconOnly?: boolean }) {
+ *  labels are hidden (24px icons) and stay as accessibility labels. The selected tab carries one
+ *  small dimple, Sassolino's, pressed into the clay on its right (`dimple`); it is drawn inside the
+ *  pill, so it travels with it and never takes a touch. */
+export function QTabBar({ items, index = 0, onChange, style, iconOnly, dimple = 'top' }: { items: QTabItem[]; index?: number; onChange?: (i: number) => void; style?: StyleProp<ViewStyle>; iconOnly?: boolean; dimple?: QTabDimple }) {
   const { c } = useQ();
+  const pit = qDimple(c.surface);
   const look: FluidLook = {
     pad: S[2],
     cellHeight: 52,
@@ -34,6 +41,18 @@ export function QTabBar({ items, index = 0, onChange, style, iconOnly }: { items
     pill: { backgroundColor: c.accentSoft, boxShadow: c.shadowClayPressed } as ViewStyle,
     base: c.inkMuted,
     selected: c.accentInk,
+    mark: dimple === 'none' ? null : (
+      <View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[
+          { position: 'absolute', right: 10, width: 10, height: 8, borderRadius: 5, transform: [{ rotate: '21deg' }] },
+          dimple === 'bottom' ? { bottom: 9 } : { top: 10 },
+          { backgroundColor: pit.fill, boxShadow: pit.shadow } as ViewStyle,
+        ]}
+      />
+    ),
   };
   return (
     <View style={style}>

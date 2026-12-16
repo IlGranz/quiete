@@ -92,6 +92,18 @@ export const qOverlay = {
   iris: ['#F6C3D8', '#CFC6FF', '#B8DFF2', '#C3ECD6', '#FBE0B6', '#F6C3D8'],
 } as const;
 
+/** The dimple of the selected tab (Sassolino's, pressed into the clay): a shade inside the pill,
+ *  darker at its top, with a thin catch of light under its lower lip. On a light surface it is an
+ *  olive shade with a white lip (the recipes theme); on a dark one, near-black with a faint lip. */
+export function qDimple(surface: string): { fill: string; shadow: string } {
+  const h = surface.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5;
+  return light
+    ? { fill: 'rgba(66,83,47,0.2)', shadow: 'inset 0.6px 1.3px 2.5px rgba(71,81,57,0.3), 0 0.6px 1px rgba(255,255,255,0.58)' }
+    : { fill: 'rgba(0,3,8,0.34)', shadow: 'inset 0.8px 1.7px 2.8px rgba(0,0,0,0.4), 0 0.7px 0.9px rgba(219,241,255,0.09)' };
+}
+
 /** How far system text size may grow a text, by where it sits. `control`: inside a control of fixed
  *  height (a button, a tab, the top bar); `tight`: where there is almost no room (a badge, a
  *  floating field label). Everything else follows the system setting without a limit. */

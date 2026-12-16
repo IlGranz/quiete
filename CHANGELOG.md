@@ -2,6 +2,11 @@
 
 All notable changes to the React Native package. Each version is a Git tag (`vX.Y.Z`) that the apps install with `npm i github:IlGranz/quiete#vX.Y.Z`. The newest version comes first, and `npm run check` fails when it differs from `version` in `package.json`.
 
+## 0.10.0 - 2026-12-16
+
+- `QTabBar` / `QFloatingTabBar`: the selected tab carries one small dimple, Sassolino's, pressed into the clay near its right edge (10 × 8, tilted). It is drawn inside the moving pill, so there is only ever one, it travels with the pill and it takes no touch and no reader focus. New prop `dimple`: `'top'` (default), `'bottom'` (when a badge sits at the top right, like a shopping-list counter) or `'none'`. Segments are unchanged.
+- New `QAbout`: the About page card, layout "Sul bordo". The app's mascot rests on the top edge of a clay card with the app's name, its version (pass the running one), an optional line under it, and the signature "Parte di Quiete" with a small Sassolino. Three taps on the mascot (within 1.4 s of each other) play the app's scene once on one Skia canvas and one clock: `gym` "In equilibrio" (1260 ms), `meals` "Sassolino nel cestino" (930 ms), `health` "Spalla a spalla" (1340 ms). The last pose stays until `focused` turns false; taps during the scene and on the last pose are ignored; reduced motion shows the last pose at once; a screen reader plays it with one activation. `qTapCounter` is the tap counting, exported for tests.
+
 ## 0.9.1 - 2026-12-16
 
 - `QMascot`: the breathing mascot keeps its size again. In 0.9.0 it could be drawn far larger than its box on Android, covering the screen and the text beside it. The box and the picture now have a fixed width and height, and width limits such as `maxWidth: '100%'` apply to the box.

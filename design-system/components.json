@@ -7,7 +7,8 @@
     "QUnfold",
     "QMascot",
     "QMascotMotion",
-    "QHapticTester"
+    "QHapticTester",
+    "QAbout"
   ],
   "cssInternal": [
     "q-app",
